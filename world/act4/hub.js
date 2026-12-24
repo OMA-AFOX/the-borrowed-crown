@@ -7,6 +7,7 @@ export const level = (f) => 19 + Math.round(count(f) * 1.4);
 /** The chapters that have been built so far, and where you come down */
 const LAND = {
   skerry: { to: 'skerry', x: 9, y: 39, face: 'back' },
+  brack: { to: 'brack', x: 14, y: 42, face: 'right' },
 };
 const GREY = { calder: [138, 130, 17], osier: [108, 132, 12], tolley: [84, 146, 12], wending: [52, 122, 12] };
 const silent = (f) => ['calder', ...(count(f) < 3 ? ['osier'] : []), ...(count(f) >= 2 ? ['tolley'] : []), ...(count(f) >= 4 ? ['wending'] : [])];
