@@ -1,5 +1,7 @@
 // The title picture: a sunny hill, the company's wagon with its stage open, and everyone late for the show.
 import { INK, CROWN, bake, person } from './sprites.js';
+import { P, dirt, grass, hash, noise, pick } from './art/ground.js';
+import { bed, bush, pine, tree, weather, wood } from './art/things.js';
 const GOLD = { y: '#ffd23f', l: '#fff3b0', Y: '#c9851f', r: '#e23b50', x: '#35c4b4' };
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const rng = (s) => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296;
@@ -23,14 +25,16 @@ function sky(g, w, h, horizon) {
   }
   g.putImageData(img, 0, 0);
 }
+const CLOUD = P('#8fb0da', '#a9c6e6', '#c4dbf0', '#dcebf8', '#eef6fd', '#ffffff', '#fffdf2');
+/** A heap of cloud, bright on top and blue underneath */
 function cloud(seed, w) {
-  const m = Math.round(w * 0.16), h = Math.round(w * 0.42), [c, g] = layer(w + m * 2, h + 8), r = rng(seed), puffs = [];
-  for (let i = 0; i < 9; i++) { const x = (i + 0.5) / 9; puffs.push([m + x * w, h - 2, Math.round((0.03 + 0.2 * Math.sin(x * Math.PI) + r() * 0.05) * w * 0.75)]); }
-  puffs.forEach(([x, y, q]) => disc(g, '#b9d3ee', x, y - q * 0.55 + 2, q));
-  puffs.forEach(([x, y, q]) => disc(g, '#e6f1fa', x, y - q * 0.62, q));
-  puffs.forEach(([x, y, q]) => disc(g, '#ffffff', x + 1, y - q * 0.75 - 1, Math.round(q * 0.78)));
-  g.clearRect(0, h - 1, w + m * 2, 9);
-  return c;
+  const m = Math.round(w * 0.16), h = Math.round(w * 0.46), W = w + m * 2, [c, g] = layer(W, h), r = rng(seed), img = g.createImageData(W, h), puffs = [];
+  for (let i = 0; i < 16; i++) { const x = (i + 0.5) / 16, q = (0.04 + 0.13 * Math.sin(x * Math.PI) + r() * 0.05) * w; puffs.push([m + x * w, h - q * 0.55 - r() * Math.sin(x * Math.PI) * w * 0.15, q]); }
+  puffs.sort((a, b) => a[1] - b[1]);
+  for (const [px, py, q] of puffs) for (let y = Math.max(0, Math.ceil(py - q)); y < Math.min(h - 1, py + q); y++) for (let x = Math.max(0, Math.ceil(px - q)); x < Math.min(W, px + q); x++) {
+    const a = (x - px) / q, b = (y - py) / q, d = Math.hypot(a, b) + (hash(x, y, seed) - 0.5) * 0.1; if (d > 1) continue; const col = pick(CLOUD, 0.68 - a * 0.24 - b * 0.36 - (y / h) * 0.3 + (noise(x, y, 5, seed) - 0.5) * 0.2, x, y), k = (y * W + x) * 4; for (let n = 0; n < 3; n++) img.data[k + n] = col[n]; img.data[k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); return c;
 }
 function airship() {
   const [c, g] = layer(64, 44);
@@ -76,28 +80,39 @@ export function wagon() {
   for (let i = 0; i < 3; i++) { R(g, INK, 78 - i * 3, 99 + i * 6, 24 + i * 6, 8); R(g, '#e8ae68', 79 - i * 3, 100 + i * 6, 22 + i * 6, 2); R(g, '#9a5a34', 79 - i * 3, 102 + i * 6, 22 + i * 6, 4); }
   return c;
 }
+const PEAK = P('#56609e', '#6873b2', '#7f8bc6', '#9aa6d8', '#b8c3e8'), SNOW = P('#a9b8e4', '#c9d4f2', '#e2e9fa', '#f5f8ff', '#ffffff'), FAR = P('#5aa08a', '#69b196', '#7bc1a2', '#90cfaf', '#a8dcc0'), HILL = P('#3f8f5c', '#4a9e62', '#58ad68', '#69bb6e', '#7fca78'), SEA = P('#2b76bb', '#3585c9', '#4498d6', '#58ace2', '#76c2ec', '#a4def4'), LEAVES = P('#12362e', '#1e5038', '#2f6e42', '#458d4a', '#62ab54', '#8bca64');
 function land(g, w, h, base) {
-  const r = rng(11), hill = (c, top, amp, f, ph) => { for (let x = 0; x < w; x++) { const X = x - w / 2, y = Math.round(top - Math.sin(X * f + ph) * amp - Math.sin(X * f * 2.7 + ph * 2) * amp * 0.35); R(g, typeof c === 'function' ? c(X) : c, x, y, 1, h - y); } };
-  // mountains with snow, hazy with distance
-  for (let x = 0; x < w; x++) { const X = x - w / 2 + 900, p = Math.abs((X % 92) - 46) / 46, q = Math.abs((X % 57) - 28) / 28, y = Math.round(base - 74 + p * 30 + q * 9 + Math.sin(X) * 1), lit = X % 92 < 46; R(g, lit ? '#a9b4e0' : '#8794cf', x, y, 1, 90); if (y < base - 50) R(g, lit ? '#e2e6fa' : '#fffaf0', x, y, 1, Math.max(0, base - 54 - y + (x * 7 % 5))); }
-  hill('#7fc3a6', base - 38, 5, 0.021, 1);
-  // the sea catching the light
-  R(g, '#58b7df', 0, base - 34, w, 16); for (let i = 0; i < w / 5; i++) R(g, i % 3 ? '#9fe0f2' : '#fff6d8', r() * w, base - 33 + r() * 13, 2 + r() * 7, 1);
-  hill('#63b56b', base - 22, 4, 0.028, 4);
-  // a town by the water
-  for (let i = 0; i < 15; i++) { const x = w / 2 + 108 + i * 9 + r() * 4, y = base - 27 + r() * 6, q = 6 + (r() * 3 | 0), roof = ['#d8604a', '#c9531f', '#8d4fc0'][i % 3]; R(g, '#fff1d6', x, y, q, 8); R(g, '#e0c9a6', x + q - 2, y, 2, 8); for (let k = 0; k < 4; k++) R(g, roof, x - 1 + k, y - k - 1, q + 2 - k * 2, 1); R(g, '#4a5fa8', x + 2, y + 3, 1, 2); }
-  R(g, '#fff1d6', w / 2 + 152, base - 46, 7, 26); R(g, '#e0c9a6', w / 2 + 157, base - 46, 2, 26); for (let k = 0; k < 8; k++) R(g, '#22a094', w / 2 + 151 + k / 2, base - 47 - k, 9 - k, 1);
-  // little round trees
-  for (let i = 0; i < w / 9; i++) { const x = r() * w, y = base - 14 + r() * 9, q = 3 + r() * 4 | 0; if (Math.abs(x - w / 2) < 92) continue; R(g, '#5f3327', x - 1, y, 2, q + 2); disc(g, '#2e6b4a', x, y - q + 1, q + 1); disc(g, '#4f9d57', x - 1, y - q, q); disc(g, '#8cc95e', x - 2, y - q - 1, Math.max(1, q >> 1)); }
-  hill('#7cc552', base - 3, 2.5, 0.017, 2); hill('#93d65c', base, 2.5, 0.017, 2);
-  // road, then grass and flowers
-  for (let y = base + 26; y < h; y++) { const k = (y - base - 26) / 60, cx = w / 2 + Math.sin(k * 2.2) * 16, hw = 17 + k * 34; R(g, '#c9a05e', cx - hw - 2, y, hw * 2 + 4, 1); R(g, '#efcf8e', cx - hw, y, hw * 2, 1); }
-  for (let i = 0; i < w * h / 420; i++) { const x = r() * w, y = base + 8 + r() * (h - base - 8), k = (y - base - 26) / 60; if (Math.abs(x - w / 2 - Math.sin(k * 2.2) * 16) < 22 + k * 34 && k > -0.1) { R(g, '#dcb673', x, y, 3, 1); continue; } const c = r() < 0.5 ? '#6fb548' : '#b4ea72'; R(g, c, x, y, 1, 3); R(g, c, x + 2, y + 1, 1, 2); R(g, c, x - 2, y + 1, 1, 2); }
-  for (let i = 0; i < w * h / 700; i++) { const x = r() * w | 0, y = base + 14 + r() * (h - base - 14) | 0, k = (y - base - 26) / 60; if (Math.abs(x - w / 2 - Math.sin(k * 2.2) * 16) < 26 + k * 34) continue; const c = ['#ffffff', '#ffd23f', '#f27c9b', '#b07be0'][i % 4]; R(g, '#3f8a45', x, y + 1, 1, 3); R(g, c, x - 1, y, 3, 1); R(g, c, x, y - 1, 1, 3); R(g, '#d9912a', x, y, 1, 1); }
+  const r = rng(11), top0 = Math.max(0, base - 90), img = g.createImageData(w, h - top0), dot = (x, y, c) => { x = Math.round(x); y = Math.round(y) - top0; if (x < 0 || y < 0 || x >= w || y >= h - top0) return; const k = (y * w + x) * 4; img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255; };
+  const line = (top, amp, f, ph) => (x) => { const X = x - w / 2; return Math.round(top - Math.sin(X * f + ph) * amp - Math.sin(X * f * 2.7 + ph * 2) * amp * 0.35); }, mottle = (x, y, s) => noise(x, y, 30, s) * 0.45 + noise(x, y * 1.6, 6, s + 1) * 0.4 + hash(x >> 1, y, s) * 0.18;
+  const peak = (x) => { const X = x - w / 2 + 900, p = Math.abs((X % 92) - 46) / 46, q = Math.abs((X % 57) - 28) / 28; return base - 76 + p * 32 + q * 9 + (noise(x, 3, 4, 2) - 0.5) * 5; }, far = line(base - 38, 5, 0.021, 1), near = line(base - 22, 4, 0.028, 4), meadow = line(base - 3, 2.5, 0.017, 2);
+  const road = (y) => { const k = (y - base - 26) / 60; return [w / 2 + Math.sin(k * 2.2) * 16, 17 + k * 34]; };
+  for (let x = 0; x < w; x++) {
+    const p = peak(x), f = far(x), n = near(x), m = meadow(x), X = x - w / 2 + 900;
+    for (let y = Math.floor(p); y < h; y++) {
+      if (y >= m) { const [cx, half] = road(y), off = Math.abs(x - cx) - half + (noise(x, y, 7, 3) - 0.5) * 7; dot(x, y, y > base + 24 && off < 0 ? dirt(x, y, off > -3 ? 1.2 : 0) : grass(x, y, y < m + 2 ? -1 : y > base + 22 && off < 3 ? 1.5 : 0.1 - Math.max(0, 14 - (y - m)) / 16)); } else if (y >= n) dot(x, y, pick(HILL, mottle(x, y, 9) - (y - n < 2 ? -0.3 : 0), x, y));
+      else if (y >= base - 34) dot(x, y, y < base - 32 ? SEA[5] : pick(SEA, 0.72 - (y - base + 34) / 34 + (noise(x * 0.5, y * 3, 6, 4) - 0.5) * 0.7, x, y)); else if (y >= f) dot(x, y, pick(FAR, mottle(x, y, 5) - (y - f < 2 ? -0.25 : 0), x, y));
+      else { const lit = X % 92 < 46, ridge = noise(x + (lit ? y : -y) * 0.9, y * 0.4, 5, 7), snow = y < base - 50 - noise(x, 1, 5, 6) * 9 + ridge * 5; dot(x, y, pick(snow ? SNOW : PEAK, (lit ? 0.62 : 0.3) + (ridge - 0.5) * 0.7 - (snow ? 0 : 0.1), x, y)); }
+    }
+  }
+  // woods along the far shore and on the near hill: small round trees, each lit from the left
+  const small = (x, y, q, haze) => { for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) { const d = Math.hypot(i, j) / q + (hash(Math.round(x + i), Math.round(y + j), 3) - 0.5) * 0.25; if (d > 1.02) continue; const c = pick(LEAVES, 0.62 - (i / q) * 0.24 - (j / q) * 0.36 + (hash(Math.round(x + i), Math.round(y + j), 8) - 0.5) * 0.34, i & 3, j & 3); dot(x + i, y - q + j, haze ? c.map((v, n) => v + ([150, 200, 200][n] - v) * haze) : c); } for (let j = 0; j < 3; j++) dot(x, y + j, [84, 54, 40]); };
+  for (let i = 0; i < w / 5; i++) { const x = r() * w; small(x, near(x) + 2 + r() * 2, 2 + r() * 2 | 0, 0.42); }
+  const wood2 = []; for (let i = 0; i < w / 5; i++) { const x = r() * w; if (Math.abs(x - w / 2) > 92) wood2.push([x, base - 13 + r() * 9, 4 + r() * 4 | 0]); } wood2.sort((a, b) => a[1] - b[1]).forEach((q) => small(...q, 0.08));
+  g.putImageData(img, 0, top0);
+  // the town by the water
+  for (let i = 0; i < 17; i++) { const x = Math.round(w / 2 + 106 + i * 9 + r() * 4), y = Math.round(base - 28 + r() * 6), q = 7 + (r() * 3 | 0), roof = [['#7a2836', '#c9524c', '#f09a80'], ['#8a4a22', '#d9803c', '#ffb870'], ['#2c4072', '#5d82c0', '#a4c8ee']][i % 3]; for (let b = 0; b < 9; b++) for (let a = 0; a < q; a++) R(g, a === q - 1 || b === 0 ? '#a98c70' : a % 3 === 0 ? '#8a6444' : hash(a, b, i) > 0.4 ? '#f4e2c0' : '#e2caa2', x + a, y + b, 1, 1); for (let k = 0; k < 5; k++) for (let a = k; a < q + 2 - k; a++) R(g, roof[a === k ? 2 : (a + k) % 3 === 0 ? 0 : 1], x - 1 + a, y - k, 1, 1); R(g, '#3a2a40', x + 3, y + 4, 2, 2); R(g, '#ffe59a', x + 3, y + 4, 1, 1); }
+  const tx = Math.round(w / 2 + 150); for (let b = 0; b < 30; b++) for (let a = 0; a < 9; a++) R(g, a > 6 ? '#a98c70' : (a + (b >> 1) * 3) % 5 === 0 || b % 4 === 0 ? '#cdb28c' : '#f4e6c8', tx + a, base - 50 + b, 1, 1); for (let k = 0; k < 10; k++) for (let a = 0; a < 11 - k; a++) R(g, ['#6fd0c4', '#2f9a94', '#1b6064'][Math.min(2, Math.floor(a / (11 - k) * 3))], tx - 1 + a + (k >> 1), base - 50 - k, 1, 1); R(g, '#3a2a40', tx + 3, base - 42, 3, 5);
+  // tufts and small flowers
+  const open = (x, y) => { const [cx, half] = road(y); return y < base + 20 || Math.abs(x - cx) > half + 7; };
+  for (let i = 0; i < w * h / 700; i++) { const x = r() * w | 0, y = base + 10 + r() * (h - base - 10) | 0; if (!open(x, y)) continue; R(g, '#3f8a3c', x, y - 3, 1, 5); R(g, '#a0df6c', x + 1, y - 1, 1, 3); R(g, '#4c9440', x + 2, y - 5, 1, 7); R(g, '#8cd35c', x + 4, y - 2, 1, 4); }
+  for (let i = 0; i < w * h / 1500; i++) { const X = r() * w, Y = base + 14 + r() * (h - base - 14), c = [['#ffffff', '#c9c2d8'], ['#ffd23f', '#c98a24'], ['#f27c9b', '#b8466c'], ['#b98ae0', '#74489c']][i % 4]; for (let k = 0; k < 5; k++) { const x = Math.round(X + (r() - 0.5) * 22), y = Math.round(Y + (r() - 0.5) * 12); if (y < base + 8 || !open(x, y)) continue; R(g, '#337c46', x, y + 1, 1, 3); R(g, c[0], x - 1, y, 3, 1); R(g, c[0], x, y - 1, 1, 2); R(g, c[1], x + 1, y + 1, 1, 1); R(g, '#ffd23f', x, y, 1, 1); } }
+  // a frame of real trees, bushes and flower beds
+  const at = (t, x, y, q) => { x = Math.round(x); y = Math.round(y); if (q) { g.globalAlpha = 0.27; for (let j = -q[1]; j <= q[1]; j++) { const a = Math.round(Math.sqrt(1 - (j / (q[1] + 0.5)) ** 2) * q[0]); R(g, '#14103a', x + 7 - a, y - 1 + j, a * 2, 1); } g.globalAlpha = 1; } g.drawImage(t.img, x - (t.img.width >> 1), y - t.img.height + (t.foot ?? 0)); };
+  const list = []; for (const d of [-1, 1]) { list.push([pine(d + 3), 172, 34, [14, 4]], [tree(d + 4), 206, 47, [19, 6]], [pine(d + 7), 236, 30, [14, 4]], [tree(d + 8), 268, 56, [19, 6]], [pine(d + 11), 300, 40, [14, 4]], [bush(d + 2), 150, 52, [13, 3]], [bush(d + 5), 186, 60, [13, 3]]); list.splice(-7).forEach(([t, x, y, q]) => at(t, w / 2 + d * x + (d > 0 ? 8 : 0), base + y, q)); at(bed(40, d + 3), w / 2 + d * 62, base + 66); at(bed(34, d + 9), w / 2 + d * 128, base + 78); }
 }
 
 export function makeScene(canvas) {
-  const g = canvas.getContext('2d'), cart = wagon(), ship = airship(), clouds = [cloud(3, 92), cloud(8, 62), cloud(21, 120), cloud(33, 46)];
+  const g = canvas.getContext('2d'), cart = weather(wagon(), 0.5), ship = weather(airship(), 0.5), clouds = [cloud(3, 92), cloud(8, 62), cloud(21, 120), cloud(33, 46)];
   let w, h, base, ground, heavens, last = 0, crownAt = 'float', given = 0;
   // Everyone has a spot of their own. Two of them wander about when nobody's talking
   const actors = Object.fromEntries(Object.keys(cast).map((id) => [id, { x: null, to: null, face: 0, frame: 0, hop: 0 }]));
@@ -119,7 +134,7 @@ export function makeScene(canvas) {
     g.globalAlpha = 0.28; disc(g, '#1f4a38', cx, top + 119, 88, 0.09); g.globalAlpha = 1;
     g.drawImage(cart, cx - 90, top);
     // bunting out to two poles, and lanterns that glow
-    for (const d of [-1, 1]) { const px = cx + d * 128; R(g, INK, px - 1, top + 26, 4, 96); R(g, '#9a5a34', px, top + 27, 2, 95); for (let i = 0; i <= 40; i++) { const k = i / 40, x = cx + d * (88 + 40 * k), y = top + 20 + 8 * k + Math.sin(k * Math.PI) * 11; R(g, INK, x, y, 1, 1); if (i % 8 === 4) { const c = ['#ffd23f', '#f27c9b', '#fffaf0', '#b07be0', '#f5812f'][(i / 8) | 0], s = Math.round(Math.sin(t * 2 + i) * 0.7); for (let q = 0; q < 6; q++) R(g, c, x - 3 + (q >> 1) + (q > 3 ? s : 0), y + 1 + q, 6 - (q >> 1) * 2, 1); } } }
+    for (const d of [-1, 1]) { const px = cx + d * 128; R(g, INK, px - 1, top + 26, 6, 97); wood((c, x, y) => R(g, c, x, y, 1, 1), px, top + 27, 4, 95, 3.2, true); for (let i = 0; i <= 40; i++) { const k = i / 40, x = cx + d * (88 + 40 * k), y = top + 20 + 8 * k + Math.sin(k * Math.PI) * 11; R(g, INK, x, y, 1, 1); if (i % 8 === 4) { const c = ['#ffd23f', '#f27c9b', '#fffaf0', '#b07be0', '#f5812f'][(i / 8) | 0], s = Math.round(Math.sin(t * 2 + i) * 0.7); for (let q = 0; q < 6; q++) R(g, c, x - 3 + (q >> 1) + (q > 3 ? s : 0), y + 1 + q, 6 - (q >> 1) * 2, 1); } } }
     for (const x of [-60, -30, 30, 60]) { const on = Math.sin(t * 9 + x) > -0.6; R(g, INK, cx + x - 3, top + 83, 6, 4); R(g, on ? '#fff3b0' : '#ffd23f', cx + x - 2, top + 82, 4, 3); }
     const dt = Math.min(0.1, Math.max(0, t - last)); last = t;
     const place = (id, order) => {

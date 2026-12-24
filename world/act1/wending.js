@@ -118,7 +118,7 @@ function village() {
   home({ w: 116, style: 'red', walls: 'rose', door: 50, wing: 66, wall: 46, roof: 40, doorColour: ['#4c2420', '#7a3a30', '#a5563f', '#cc7c58'] }, 41, 38.2, null); looks.push({ at: [44 * TI, 37.6 * TI, 32, 14], talk: (a) => a.say(null, 'The barn. Somebody has written “THIS IS THE OTHER COW” on a hay bale.') });
   const m = T.mill(); put(m, 4, 12, { after: (g, X, Y, t) => T.sails(g, X + 32, Y - 66, t) }); pool(4 * TI + 42, 12 * TI - 3, 34, 7);
   // the stage
-  const stage = T.weather(wagon()), sx = 30 * TI - 90, sy = 40 * TI; things.push({ img: stage, x: sx, y: sy, foot: 4, rect: [sx + 8, sy - 30, 164, 28] }); pool(sx + 96, sy - 6, 92, 10); looks.push({ at: [sx + 60, sy - 6, 60, 12], talk: (a) => a.say(null, 'The stage. It’s holding together out of habit.') });
+  const stage = T.weather(wagon(), 0.5), sx = 30 * TI - 90, sy = 40 * TI; things.push({ img: stage, x: sx, y: sy, foot: 4, rect: [sx + 8, sy - 30, 164, 28] }); pool(sx + 96, sy - 6, 92, 10); looks.push({ at: [sx + 60, sy - 6, 60, 12], talk: (a) => a.say(null, 'The stage. It’s holding together out of habit.') });
   things.push({ ...stand(T.PROPS.ladder, sx + 176, sy + 2), when: (f) => f.ladder });
   // the two gardens, exactly alike, and the hedge between them
   for (let i = 0; i < 7; i++) put(T.hedge(18, [0, null, 1][i % 3]), 11.4, 26 + i * 0.72); for (const x of [4.3, 7.6, 12.8, 15.6]) put(T.PROPS.pot, x + 0.4, 30.7); things.push({ ...stand(T.PROPS.ladder, 11.0 * TI, 30.5 * TI), when: (f) => !f.ladder });

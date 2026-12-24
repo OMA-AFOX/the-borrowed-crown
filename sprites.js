@@ -9,7 +9,7 @@ const LEGS = { // rows 7 to 11 of the side view: two mid-walk frames, in trouser
 const TAIL = { front: [14, 11, ['...oo', '..olo', '..oloO', '..oooO', '.ooooO', '.oOooc', '.OOocc', 'oOoccC', 'OOccC', '.OCC']], side: [11, 14, ['......oo', '.....oloo', '....ooooO', '.oooooOcc', 'oooOOOccC', 'OOO..cCC']] };
 export const CAST = {
   tam: {
-    colours: { ...FOX, t: '#35c4b4', T: '#147a7c', w: '#fdf6e6', W: '#b9b3c9', b: '#8f5836', y: '#ffd23f', Y: '#8a5a20', n: '#46559c', N: '#262c5c', m: '#74452c', M: '#3e2219' },
+    colours: { families: 'Ool Cc Tt Ww Bb Nn Mm Yy', ...FOX, t: '#35c4b4', T: '#147a7c', w: '#fdf6e6', W: '#b9b3c9', b: '#8f5836', y: '#ffd23f', Y: '#8a5a20', n: '#46559c', N: '#262c5c', m: '#74452c', M: '#3e2219' },
     front: [
       '..o..........o..', '..oO........Oo..', '..oBo......oBo..', '..oBBooooooBBo..', '..oBollooooOBo..', '...oolloooooO...', '..ooloooooooOo..', '..oOokooookoOO..', '..cooeooooeooc..', '..cccooooooccC..', '...cccckkcccC...', '....cCccccCC....', '.....CCCCCC.....',
       '....tttttttT....', '...wTttttttTw...', '..wWbTTTTTTbWw..', '..wWbbwWWwbBWw..', '..WWBbwwWwbBWW..', '..oOBbbwWbbBOo..', '..oOByyYYyyBOo..', '....nnnnnnNN....', '....nnNkkNnN....', '....nnN..nNN....', '...mmMM..mMMM...', '...mMM....MMM...'],
@@ -20,7 +20,7 @@ export const CAST = {
     tail: TAIL,
   },
   corvin: {
-    colours: { u: '#3a3f7d', U: '#6a74c4', d: '#22234f', a: '#a9b5f2', y: '#ffc53d', Y: '#c9781f', w: '#fffaf0', W: '#bcb4cc', e: '#17101f', r: '#e23b50', R: '#9a1c3f', q: '#ff7d77', g: '#ffd23f', n: '#3a3f7d', N: '#22234f', m: '#e09a2c', M: '#9c5c18' },
+    colours: { families: 'duUa Yy Ww Rrq Mm', feathers: true, u: '#3a3f7d', U: '#6a74c4', d: '#22234f', a: '#a9b5f2', y: '#ffc53d', Y: '#c9781f', w: '#fffaf0', W: '#bcb4cc', e: '#17101f', r: '#e23b50', R: '#9a1c3f', q: '#ff7d77', g: '#ffd23f', n: '#3a3f7d', N: '#22234f', m: '#e09a2c', M: '#9c5c18' },
     front: [
       '.........U......', '......UuU.......', '.....uuUu.......', '....uUUUuuu.....', '...uUaUUuuuu....', '...uUUUuuuuud...', '...uUuuuuuuud...', '...uuwwuuwwud...', '...uuweuuewud...', '...uuweyyewud...', '....uuyyyYud....', '....duuyYuud....', '.....dduudd.....',
       '...wwwwwwwwWW...', '..rqwWwwWwwWrR..', '..rqrwwWWwWrrR..', '.rqrRuUUuudRrR..', '.rqrRuUuuudRrrR.', '.rrrRuUuuudRrrR.', '.rrRRuuuuddRrrR.', '.rrR.uuuudd.RrR.', '.rRR..uddd..RRR.', '.RR...m..M...RR.', '......m..M......', '....mmM.mMM.....'],
@@ -35,7 +35,7 @@ export const CAST = {
     walk: { a: ['....duuurrrrRRR.', '.....dudrrrRRRR.', '.....m..MRRRRR..', '....m....M......', '..mmM...mMM.....'], b: ['....duuurrrrRRR.', '.....dudrrrRRRR.', '......mMRRRRR...', '......m.MM......', '....mmM.........'] },
   },
   ottoline: {
-    colours: { h: '#9a6640', H: '#5c3524', l: '#c48d5c', c: '#fbe6c8', C: '#cfa581', e: '#17101f', p: '#e88a94', y: '#ffd23f', Y: '#c9851f', r: '#e23b50', v: '#9a5bd0', V: '#5d3192', a: '#cb99ee', w: '#fffaf0', W: '#c5bdd4', n: '#8a4cc0', N: '#5d3192', m: '#7a4bb0', M: '#432069' },
+    colours: { families: 'Hhl Cc Yy Vva Ww', h: '#9a6640', H: '#5c3524', l: '#c48d5c', c: '#fbe6c8', C: '#cfa581', e: '#17101f', p: '#e88a94', y: '#ffd23f', Y: '#c9851f', r: '#e23b50', v: '#9a5bd0', V: '#5d3192', a: '#cb99ee', w: '#fffaf0', W: '#c5bdd4', n: '#8a4cc0', N: '#5d3192', m: '#7a4bb0', M: '#432069' },
     front: [
       '.......yy.......', '.....y.yy.y.....', '.....yyrryY.....', '....YYYYYYYY....', '...hllhhhhhhH...', '..hllhhhhhhhhH..', '.HhlhhhhhhhhhHH.', '..hhvvhhhhvvhH..', '..hheehhhheehH..', '..hhccchhccchH..', '...cccceecccC...', '...CccccccccC...', '....CCccccCC....',
       '....wwWwwWwW....', '...awwwWWwwwV...', '..avvwwyyWwvvV..', '..avVavvvvvVvV..', '..hvVavvvvVVvH..', '..hhVVavvvVVhH..', '..hh.avvvvV.hH..', '....avvvvvvV....', '...avvVvvVvvV...', '...avvVvvVvvV...', '..avvvVvvvVvvV..', '..aVVvVVvvVVvV..'],
@@ -46,7 +46,7 @@ export const CAST = {
     skirt: true,
   },
   mortimer: {
-    colours: { k: '#33313f', K: '#1d1b28', w: '#fdfaf0', W: '#c6c2cf', s: '#8f93a8', S: '#5c5f78', e: '#fffaf0', g: '#5cad5c', G: '#2f6e4a', l: '#93d47e', y: '#ffd23f', x: '#a9adbf', X: '#71758e', n: '#4b9653', N: '#2a6044', m: '#7a4a30', M: '#432719' },
+    colours: { families: 'Ss Ww Kk Xx Ggl Nn Mm', k: '#33313f', K: '#1d1b28', w: '#fdfaf0', W: '#c6c2cf', s: '#8f93a8', S: '#5c5f78', e: '#fffaf0', g: '#5cad5c', G: '#2f6e4a', l: '#93d47e', y: '#ffd23f', x: '#a9adbf', X: '#71758e', n: '#4b9653', N: '#2a6044', m: '#7a4a30', M: '#432719' },
     front: [
       '................', '...ss......ss...', '..sSSs....sSSs..', '..sSkkwwwwkkSs..', '...wkkwwwwkkw...', '..wwkkkwwkkkwW..', '..wwkkkwwkkkwW..', '..wwkekwwkekwW..', '..wwkkkwwkkkwW..', '..wwwkkwwkkwwW..', '...wwkkKKkkwW...', '...WwwwwwwwwW...', '....WWwwwwWW....',
       '...xxxXXXXxxX...', '..xxlgxxxxgGxX..', '.xxXlgxxxxgGXxX.', '.xxXlgggggGGXxX.', '.xxXgygggGyGXxX.', '.xxXlgggggGGXxX.', '.kkXlggggGGGXkK.', '.kK.gggggGGG.KK.', '....nnnNNnnN....', '....nnnNNnnN....', '...mmmM..mmMM...', '...mMMM..MMMM...'],
@@ -57,7 +57,7 @@ export const CAST = {
     tool: [15, 6, ['.xxxxx', 'XxxxxX', '.XXXX.', '..mM..', '..mM..', '..mM..', '..mM..', '..mM..', '..mM..', '.kmM..', '.KkM..', '..mM..', '..mM..']],
   },
   pim: {
-    colours: { p: '#7d5238', P: '#4a2c20', a: '#b3825a', c: '#fbe3c2', C: '#d0a37c', e: '#17101f', y: '#ffd23f', w: '#fffaf0', W: '#c5bdd4', t: '#35b5a8', T: '#176a70', r: '#d8415a', R: '#8f1c3f', n: '#5a6aa8', N: '#333d70', m: '#7a4a30', M: '#432719' },
+    colours: { families: 'Cc Ppa Ww Tt Rr Nn Mm', p: '#7d5238', P: '#4a2c20', a: '#b3825a', c: '#fbe3c2', C: '#d0a37c', e: '#17101f', y: '#ffd23f', w: '#fffaf0', W: '#c5bdd4', t: '#35b5a8', T: '#176a70', r: '#d8415a', R: '#8f1c3f', n: '#5a6aa8', N: '#333d70', m: '#7a4a30', M: '#432719' },
     front: [
       '................', '................', '................', '.....p..p.p.....', '...p.pPpaPp.p...', '...pPpaPpapPp...', '..ppapPaPpPapP..', '.pPaPppppppPpPp.', '..ppPccccccPpP..', '.pPpccccccccPpP.', '..pPyyyccyyyPP..', '.pPcyewyyewyCPp.', '..pPyyyccyyyPP..',
       '..ppPcceecCPpP..', '....PCccccCP....', '...ttwwwwwwtT...', '..ttTwwWWwwTtT..', '..tTTwrrrrwTTT..', '..ccrrrrrrrrcC..', '..cCrwwrRwwRcC..', '....rwwrRwwR....', '....rrrRRRRR....', '....nnN..nNN....', '....nnN..nNN....', '...mmMM..mMMM...'],
@@ -67,7 +67,7 @@ export const CAST = {
     plain: { head: { c: 'p', C: 'P', y: 'p', e: 'a', w: 'P' }, body: { e: 'p', c: 't', C: 'T', w: 't', W: 'T', r: 't', R: 'T' } },
   },
   juniper: {
-    colours: { k: INK, o: '#aeb4cc', O: '#6c7196', l: '#dfe4f4', B: '#4b4468', c: '#ffffff', C: '#b9bdd6', e: '#17101f', b: '#8a5030', D: '#54301f', x: '#64e0dc', X: '#1f8a98', y: '#ffd23f', Y: '#d08a22', w: '#f4ead8', a: '#b06c3e', n: '#d9c49a', N: '#94794f', m: '#6b3d27', M: '#38201a' },
+    colours: { families: 'Ool Cc Dba Yy Nn Mm w', k: INK, o: '#aeb4cc', O: '#6c7196', l: '#dfe4f4', B: '#4b4468', c: '#ffffff', C: '#b9bdd6', e: '#17101f', b: '#8a5030', D: '#54301f', x: '#64e0dc', X: '#1f8a98', y: '#ffd23f', Y: '#d08a22', w: '#f4ead8', a: '#b06c3e', n: '#d9c49a', N: '#94794f', m: '#6b3d27', M: '#38201a' },
     front: [
       '..o..........o..', '..oO........Oo..', '..oBo.bbbb.oBo..', '..oBbabbbbbbBo..', '..bbabbbbbbbDD..', '..bDyyyDDyyyDD..', '..byxXyyyyxXyD..', '..oDyyyooyyyDO..', '..oooooooooooO..', '..cclloooolccC..', '...cccceecccC...', '....cCccccCC....', '.....CCCCCC.....',
       '....yyyyyyyY....', '...aYyyyyyYbD...', '..aabwYYYYwbbD..', '..abDbwwwwbDbD..', '..abDabwwbbDbD..', '..abDabbbbbDbD..', '..ooDyyYYyyDOO..', '...ababbbbbbD...', '...ab.nnnN.bD...', '....nnN..nNN....', '....mmM..mMM....', '...mmMM..mMMM...'],
@@ -81,15 +81,36 @@ export const CAST = {
 export const CROWN = ['y..y..y', 'yl.y.Yy', 'ylyyyYy', 'yryxyrY', 'YYYYYYY'];
 export const QUILL = ['wwWW........', '.wwwwWW.....', '.WwwwwwwW...', '..WWwwwwwyy.', '....WWWWW.yy'];
 
-/** Turns rows of letters into a small picture with an outline */
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), css = (a) => `rgb(${a.map((v) => Math.max(0, Math.min(255, Math.round(v))))})`;
+/** Seven shades of one material, from the one to four that were drawn: purple in the darks, warm in the lights */
+function shades(drawn) {
+  const c = drawn.length > 1 ? drawn : [mix(drawn[0], [40, 16, 66], 0.38), drawn[0]], lo = c[0], mid = c[Math.min(1, c.length - 1)], hi = c.at(-1), two = c.length < 3;
+  return [mix(mix(lo, [40, 16, 66], 0.45), [0, 0, 0], 0.12), lo, mix(lo, mid, 0.55), mid, two ? mid : mix(mid, hi, 0.5), mix(hi, [255, 240, 190], two ? 0.35 : 0.12), mix(hi, [255, 250, 225], 0.6)];
+}
+/**
+ * Turns rows of letters into a small picture with an outline. `colours.families` lists the letters that are shades of the same
+ * material, darkest first ('Ool Cc'). With it, the picture gets light from the top left, shadows where one thing overlaps
+ * another, and an outline tinted by what's beside it. The first family is fur, or feathers if `colours.feathers` is set.
+ */
 export function bake(rows, colours, layers = [], w = 28, h = 29, over = []) {
   const a = Array.from({ length: h }, () => Array(w).fill(null));
-  const put = (ox, oy, rs) => rs.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.' && a[y + oy] && x + ox < w) a[y + oy][x + ox] = colours[c] ?? '#f0f'; }));
-  layers.forEach(([x, y, rs]) => put(x + 5, y + 2, rs)); put(5, 2, rows); over.forEach(([x, y, rs]) => put(x + 5, y + 2, rs));
-  const el = document.createElement('canvas'); el.width = w; el.height = h; const g = el.getContext('2d');
+  const put = (ox, oy, rs, z) => rs.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.' && a[y + oy] && x + ox < w) a[y + oy][x + ox] = [c, z]; }));
+  layers.forEach(([x, y, rs]) => put(x + 5, y + 2, rs, 0)); put(5, 2, rows, 1); over.forEach(([x, y, rs]) => put(x + 5, y + 2, rs, 2));
+  const el = document.createElement('canvas'); el.width = w; el.height = h; const g = el.getContext('2d'), at = (x, y) => a[y]?.[x] ?? null, dot = (c, x, y) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+  const beside = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => at(x + i, y + j)).filter(Boolean);
+  if (!colours.families) { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = at(x, y); if (c) dot(colours[c[0]] ?? '#f0f', x, y); else if (beside(x, y).length) dot(colours.outline ?? INK, x, y); } return el; }
+  const fams = colours.families.split(' '), kind = (c) => fams.findIndex((f) => f.includes(c)), ramp = fams.map((f) => shades([...f].map((c) => hex(colours[c])))), part = (x, y) => { const p = at(x, y); return p && `${kind(p[0])}/${p[1]}`; };
+  const LEVEL = [[3], [1.4, 3.3], [1.4, 3, 4.4], [0.9, 2.7, 4.1, 5.3]], LIGHT = [[-1, -1, 0.57], [0, -1, 0.45], [-1, 0, 0.42], [-2, -1, 0.18], [-1, -2, 0.18], [1, 1, -0.6], [0, 1, -0.45], [1, 0, -0.48], [2, 1, -0.18], [1, 2, -0.18]];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const c = a[y][x] || (a[y - 1]?.[x] || a[y + 1]?.[x] || a[y][x - 1] || a[y][x + 1] ? colours.outline ?? INK : null);
-    if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); }
+    const p = at(x, y), f = p ? kind(p[0]) : -1;
+    if (p && f < 0) dot(colours[p[0]] ?? '#f0f', x, y);
+    else if (p) {
+      let v = LEVEL[fams[f].length - 1][fams[f].indexOf(p[0])]; const me = part(x, y), up = at(x, y - 1), face = p[1] === 1 && y > 5 && y < 15; for (const [i, j, k] of LIGHT) if (part(x + i, y + j) !== me) v += k;
+      if (up && kind(up[0]) >= 0 && kind(up[0]) !== f) v -= 0.9;
+      // Fur has short slanting streaks and feathers have long ones. Faces are kept clean
+      if (f === 0 && !face) v += colours.feathers ? ((x + (y >> 2)) % 3 === 0 ? -0.75 : 0.15) : (x * 2 + y * 3) % 7 === 0 ? 0.8 : (x + y * 2) % 5 === 0 ? -0.6 : 0;
+      dot(css(ramp[f][Math.max(0, Math.min(6, Math.round(v)))]), x, y);
+    } else { const near = beside(x, y); if (!near.length) continue; const n = kind(near[0][0]); dot(n < 0 ? INK : css(mix(ramp[n][0], [23, 16, 31], at(x, y + 1) || at(x + 1, y) ? 0.45 : 0.82)), x, y); }
   }
   return el;
 }

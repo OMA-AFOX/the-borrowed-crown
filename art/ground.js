@@ -1,14 +1,14 @@
 // The ground: grass, roads, cobbles, water, crops and floorboards, painted pixel by pixel so nothing looks like a repeated tile.
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const hash = (x, y, s = 0) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s + 11, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+export const hash = (x, y, s = 0) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s + 11, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 /** Smooth noise from 0 to 1. `cell` is the size of a lump, in pixels */
 export function noise(x, y, cell, s = 0) {
   const X = x / cell, Y = y / cell, i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
   return (hash(i, j, s) * (1 - a) + hash(i + 1, j, s) * a) * (1 - b) + (hash(i, j + 1, s) * (1 - a) + hash(i + 1, j + 1, s) * a) * b;
 }
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16);
-const pick = (list, v, x, y) => list[Math.max(0, Math.min(list.length - 1, Math.floor(v * list.length + BAYER[(y & 3) * 4 + (x & 3)] - 0.5)))];
-const P = (...list) => list.map(hex);
+export const pick = (list, v, x, y) => list[Math.max(0, Math.min(list.length - 1, Math.floor(v * list.length + BAYER[(y & 3) * 4 + (x & 3)] - 0.5)))];
+export const P = (...list) => list.map(hex);
 // Lots of close shades: the detail comes from texture, and never from outlines
 const GRASS = P('#4c9440', '#58a345', '#64b04a', '#70bc4e', '#7dc854', '#8cd35c', '#a0df6c'), ROAD = P('#a97c48', '#bd8f56', '#cda267', '#dab47a', '#e6c58d', '#f0d6a4');
 const STONE = P('#6f6a86', '#837e99', '#9792aa', '#aba6bb', '#c0bccc', '#d6d3de'), WARM = P('#7d6c66', '#94807a', '#aa958a', '#bfab9d', '#d3c1b1', '#e4d6c6'), GAP = hex('#4d4863');
@@ -28,16 +28,16 @@ function cobble(x, y) {
   return set[Math.max(0, Math.min(5, Math.round(v)))];
 }
 /** Broken rock, for banks and cliffs */
-function rock(x, y, dark = 0) {
+export function rock(x, y, dark = 0) {
   const c = stoneAt(x, y, 8, 31, 0.85); if (c.edge < 0.09) return ROCK[0]; const v = 3.3 + (c.id - 0.5) * 1.6 - (c.lx * 1.4 + c.ly * 2.4) * 2 + (hash(x >> 1, y, 6) - 0.5) * 1.5 - (c.edge < 0.2 ? 1.1 : 0) - dark;
   return ROCK[Math.max(0, Math.min(6, Math.round(v)))];
 }
 /** Grass is a mottle of many close greens, with short strokes in it */
-function grass(x, y, dark = 0) {
+export function grass(x, y, dark = 0) {
   const v = noise(x, y, 52, 9) * 2.6 + noise(x + y * 0.4, y, 7, 10) * 2.1 + noise(x - y * 0.5, y, 3, 11) * 1.7 + hash(x >> 1, y, 12) * 1.25 - 0.95 - dark, k = Math.max(0, Math.min(6, Math.floor(v)));
   return GRASS[k];
 }
-const dirt = (x, y, dark = 0) => { const c = stoneAt(x, y, 6.5, 41, 1.3), v = 1.5 + noise(x, y, 19, 5) * 1.7 + (hash(x, y, 7) - 0.5) * 1.3 + (c.id > 0.7 && c.edge > 0.16 ? 0.9 - (c.lx + c.ly) * 1.8 : 0) - (c.id > 0.7 && c.edge < 0.16 ? 0.7 : 0) - dark; return ROAD[Math.max(0, Math.min(5, Math.round(v)))]; };
+export const dirt = (x, y, dark = 0) => { const c = stoneAt(x, y, 6.5, 41, 1.3), v = 1.5 + noise(x, y, 19, 5) * 1.7 + (hash(x, y, 7) - 0.5) * 1.3 + (c.id > 0.7 && c.edge > 0.16 ? 0.9 - (c.lx + c.ly) * 1.8 : 0) - (c.id > 0.7 && c.edge < 0.16 ? 0.7 : 0) - dark; return ROAD[Math.max(0, Math.min(5, Math.round(v)))]; };
 /**
  * Paints an outdoor place. m: { w, h (tiles), roads: [{ path, width }], cobbles: [ellipse], ponds: [ellipse], streams: [{ path, width }], crops: [[x, y, w, h]] },
  * all in tiles. An ellipse is [x, y, rx, ry].
