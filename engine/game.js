@@ -16,6 +16,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catc
 
 /**
  * world: { load(placeId) (gets the file a place is in), start, todo(flags) }. `from` starts somewhere in particular: { place, x, y, face, flags }.
+ * `last` is drawn on top of everything, after the darkness.
  * A place can have: arrive(a), played once you're there · set(a), done just before you can see it · foes · lights · night, a colour · wash, a colour · hush, 0 to 1 · air, some weather · backdrop, for fights
  */
 export async function play({ canvas, world, leave, from }) {
@@ -191,7 +192,7 @@ export async function play({ canvas, world, leave, from }) {
     const all = [...things().filter((t) => t.x - cx < W && t.x + t.img.width > cx && t.y - t.img.height - 10 < cy + H && t.y + 12 > cy).map((t) => [t.y, () => { g.drawImage(t.img, Math.round(t.x - cx), Math.round(t.y - cy - t.img.height + (t.foot ?? 0))); t.after?.(g, Math.round(t.x - cx), Math.round(t.y - cy), time); }]), ...[...people(), ...foes.filter((f) => !f.when || f.when(flags)), me].map((p) => [p.y + (p.lift ?? 0), () => body(p)])];
     all.sort((a, b) => a[0] - b[0]); for (const [, f] of all) f(); place.above?.(g, cx, cy, time, W, H, flags);
     const v = (q) => (typeof q === 'function' ? q(flags, time) : q), dim = v(place.night), tint = v(place.wash), grey = v(place.hush); if (tint) wash(g, W, H, tint);
-    if (dim) night(g, W, H, dim, [...(place.lights ?? []), ...(place.moreLights?.(flags, time) ?? []), ...(me.lamp ? [[me.x, me.y - 10, me.lamp]] : []), ...extra.filter((p) => p.lamp).map((p) => [p.x, p.y - 10, p.lamp])].map(([x, y, r, c]) => [x - cx, y - cy, r, c]), time); if (grey) hush(g, W, H, grey); if (place.air && !calm.matches) AIR[place.air](g, cx, cy, time, W, H);
+    if (dim) night(g, W, H, dim, [...(place.lights ?? []), ...(place.moreLights?.(flags, time) ?? []), ...(me.lamp ? [[me.x, me.y - 10, me.lamp]] : []), ...extra.filter((p) => p.lamp).map((p) => [p.x, p.y - 10, p.lamp])].map(([x, y, r, c]) => [x - cx, y - cy, r, c]), time); if (grey) hush(g, W, H, grey); if (place.air && !calm.matches) AIR[place.air](g, cx, cy, time, W, H); place.last?.(g, cx, cy, time, W, H, flags);
     const t = !busy && target(); if (t?.pics || (t && !t.at)) { const x = Math.round(t.x - cx) + 6, y = Math.round(t.y - cy) - (t.tall ?? 37) - (Math.sin(time * 5) > 0 ? 1 : 0); g.fillStyle = INK; g.fillRect(x, y + 1, 13, 7); g.fillRect(x + 1, y, 11, 9); g.fillRect(x + 1, y + 8, 3, 3); g.fillStyle = '#fffaf0'; g.fillRect(x + 1, y + 1, 11, 7); g.fillRect(x + 2, y + 8, 1, 1); g.fillStyle = INK; for (const q of [3, 6, 9]) g.fillRect(x + q, y + 4, 1, 1); }
     if (stick) { const s = 1 / px, x = stick.x * s, y = stick.y * s, n = Math.hypot(stick.dx, stick.dy) || 1, r = Math.min(n * s, 20); g.globalAlpha = 0.35; g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(x, y, 24, 0, 7); g.fill(); g.globalAlpha = 0.7; g.beginPath(); g.arc(x + stick.dx / n * r, y + stick.dy / n * r, 10, 0, 7); g.fill(); g.globalAlpha = 1; }
     veil();

@@ -135,5 +135,5 @@ async function performance2(a) {
   });
   a.set('duke'); a.f.party = ['tam', 'ottoline', 'mortimer', 'pim', 'juniper']; a.level(12); await a.fadeOut(0.4); await a.card('Act 2: The Star', 'I put that crown on his head. I said, “There. Now you’re a king.”'); await onward(a);
 }
-async function onward(a) { await a.card('To be continued.'); a.f.party = ['tam', 'corvin', 'ottoline', 'mortimer', 'pim', 'juniper']; a.set('duke', false); a.set('champion', false); await a.go('calder', 42, 33, 'back', 0.6); }
+async function onward(a) { a.f.hp = {}; await a.go('yard', 30, 17, 'front', 0.4); }
 export default { places: { calder, cal_inn: inn, cal_shop: shop, cal_grand: grand } };

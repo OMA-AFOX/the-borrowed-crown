@@ -1,4 +1,6 @@
 // What's between you and the picture: weather, darkness, lamplight, and the grey of the Hush.
+import { P, hash, noise, pick } from '../art/ground.js';
+import { cloud } from '../scene.js';
 const px = (g, c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
 const drift = (n, f) => (g, cx, cy, t, W, H) => { for (let i = 0; i < n; i++) f(g, i, t, W, H, cx, cy); }, wrap = (v, m) => ((v % m) + m) % m;
 export const AIR = {
@@ -25,3 +27,11 @@ export function night(g, W, H, colour, lights, t) {
 export function wash(g, W, H, colour) { g.globalCompositeOperation = 'multiply'; g.fillStyle = colour; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
 /** Takes the colour out, 0 to 1 */
 export function hush(g, W, H, k) { if (k <= 0) return; g.globalAlpha = k; g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'multiply'; g.globalAlpha = k * 0.28; g.fillStyle = '#9aa2c0'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+
+const SKIES = { day: P('#2f7fd6', '#3f8edf', '#5aa4ea', '#7bbaf0', '#a0d0f4', '#c8e6f8'), night: P('#0a0e2a', '#10163a', '#182048', '#222c5a', '#2f3c70', '#40508a'), dusk: P('#3a2c6a', '#6a3f86', '#a8548a', '#e27a7a', '#f7ab6e', '#ffe0a0') }; let skyAt = '', skyPic, clouds;
+/** Open sky with clouds going past, for anything that flies. kind: 'day', 'night' or 'dusk' */
+export function sky(g, W, H, t, kind = 'day') {
+  if (kind === true) kind = 'night'; else if (!kind) kind = 'day'; const key = `${W}x${H}${kind}`;
+  if (key !== skyAt) { skyAt = key; skyPic = document.createElement('canvas'); skyPic.width = W; skyPic.height = H; const q = skyPic.getContext('2d'), img = q.createImageData(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let c = pick(SKIES[kind], y / H + (noise(x * 0.3, y, 30, 5) - 0.5) * 0.12, x, y); if (kind === 'night' && hash(x, y, 31) > 0.9972) c = [255, 248, 222]; const k = (y * W + x) * 4; img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255; } q.putImageData(img, 0, 0); }
+  g.drawImage(skyPic, 0, 0); clouds ??= [3, 8, 14, 21].map((s, i) => cloud(s, 70 + i * 26)); for (let i = 0; i < 9; i++) { const c = clouds[i % 4], v = 7 + (i % 4) * 6, x = wrap(i * 151 - t * v, W + 260) - 160, y = (i * 67) % Math.max(60, H - 20) - 12; g.globalAlpha = kind === 'night' ? 0.16 : 0.85; g.drawImage(c, Math.round(x), Math.round(y)); } g.globalAlpha = 1;
+}

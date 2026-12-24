@@ -66,6 +66,17 @@ export const CAST = {
       'eccccccCpPpPp...', '.CCcccCCPpP.....', '....wwwttTT.....', '....wwttTTT.....', '..rrwwtTTTT.....', '..rwrcctTTT.....', '..rwrcCTTT......', '..rrRwttTT......', '....nnnNNN......', '.....nnNN.......', '.....nNnN.......', '....mmMMM.......'],
     plain: { head: { c: 'p', C: 'P', y: 'p', e: 'a', w: 'P' }, body: { e: 'p', c: 't', C: 'T', w: 't', W: 'T', r: 't', R: 'T' } },
   },
+  hesper: {
+    colours: { families: 'Ool Cc Bba Ww Nn Mm Ss', k: INK, e: '#17101f', o: '#b8a898', O: '#7c6a62', l: '#e0d4c6', p: '#e8a0a0', c: '#fff6ec', C: '#cbbbae', a: '#6a80bc', b: '#46598f', B: '#2a3560', w: '#eef0fa', W: '#a9b0ce', n: '#5a5f86', N: '#383c60', m: '#6b3d27', M: '#38201a', s: '#e4ecf6', S: '#8f9ab4', y: '#ffd23f' },
+    front: [
+      '...oo......oo...', '...opO....opO...', '...opO....opO...', '...opO....opO...', '...oopO..oopO...', '....ooooooooO...', '...olloooooooO..', '..olloooooooooO.', '..ooekooooekooO.', '..ooeeooooeeooO.', '..occccppccccoO.', '...cccccccccCO..', '....CCcccccCC...',
+      '....wwwwwwwW....', '...wwwWyywwWW...', '..wwbbaabbbwWW..', '..wwbbaabbbwWW..', '..wWbbaabbbWWW..', '..wWbbyybbBWWW..', '..ooBbbbbbBoOW..', '..wWbbbbbbBWWW..', '..wW.nnnN.BwWW..', '..W.nnN..nNN.W..', '....mmM..mMM....', '...mmMM..mMMM...'],
+    side: [
+      '.......oo.oo....', '......opO.opO...', '......opOopO....', '......opOopO....', '......oopoO.....', '.....ooooooO....', '....olloooooO...', '...olloooooooO..', '...oekoooooooO..', '..ooeeoooooooO..', '.pccccooooooO...', '..ccccccoooO....', '....CCCCCO......',
+      '.....wwwwwW.....', '....bwwwwwWW....', '....abwwwwWWW...', '....abbwwwWWW...', '....abbwwwWWWW..', '....yybwwwWWWW..', '....bbooOwWWWW..', '....abbbwwWWWW..', '...abnnnNwWWW...', '.....nNnN.WW....', '....mMmMM.......', '...mmMMMM.......'],
+    plain: { head: { k: 'o', e: 'o', p: 'o', c: 'o', C: 'O' }, body: { b: 'w', a: 'w', B: 'W', y: 'w' } },
+    tool: [-2, 8, ['s.........', 's.........', 's.........', 's.........', 's.........', 's.........', 's.........', 's.........', 's.........', 's.........', 'yy........', 'm.........', 'm.........']],
+  },
   juniper: {
     colours: { families: 'Ool Cc Dba Yy Nn Mm w', k: INK, o: '#aeb4cc', O: '#6c7196', l: '#dfe4f4', B: '#4b4468', c: '#ffffff', C: '#b9bdd6', e: '#17101f', b: '#8a5030', D: '#54301f', x: '#64e0dc', X: '#1f8a98', y: '#ffd23f', Y: '#d08a22', w: '#f4ead8', a: '#b06c3e', n: '#d9c49a', N: '#94794f', m: '#6b3d27', M: '#38201a' },
     front: [
@@ -137,10 +148,12 @@ export function pictures(p) {
     back: steps(back).map((r) => make(r, [], p.tail ? [p.tail.back ?? [6, 12, p.tail.front[2]]] : [])),
   };
 }
+const drawn = {};
 export function person(id) {
+  if (drawn[id]) return drawn[id];
   const p = CAST[id], out = pictures(p);
   if (p.up) out.up = bake([...p.front.slice(0, 13), ...p.up], p.colours, p.wings);
-  return out;
+  return (drawn[id] = out);
 }
 let gold;
 /** The crown, 17 by 10 */

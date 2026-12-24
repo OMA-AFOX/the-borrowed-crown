@@ -6,6 +6,7 @@ import { M } from '../../art/more.js';
 import * as T from '../../art/things.js';
 import { npc } from '../../art/people.js';
 import { FOOD } from '../../battle/people.js';
+import '../../art/foes2.js';
 import { OSIER, DANCE } from '../../music/tunes.js';
 const F = T.FURNITURE, night = (f) => f.lockdone && !f.os_morning;
 /** What somebody says: before the lock, on the night of the party, and the morning after */

@@ -1,6 +1,6 @@
 // Which file every place is in, what's left to do, and the list of chapters. A file is only fetched when somebody goes there.
 import { BATTLE } from '../music/tunes.js';
-const act1 = (n) => () => import(`./act1/${n}.js`), act2 = (n) => () => import(`./act2/${n}.js`);
+const act1 = (n) => () => import(`./act1/${n}.js`), act2 = (n) => () => import(`./act2/${n}.js`), act3 = (n) => () => import(`./act3/${n}.js`);
 const FILES = [
   [act1('wending'), ['village', 'inn', 'bakery', 'hall', 'plumb', 'applegarth']],
   [act1('opening'), ['heathnight', 'roadcamp', 'roofnight']],
@@ -11,10 +11,15 @@ const FILES = [
   [act2('lock'), ['lock1', 'lockgate']],
   [act2('express'), ['express', 'exroof']],
   [act2('calder'), ['calder', 'cal_inn', 'cal_shop', 'cal_grand']],
+  [act3('flight'), ['yard', 'osier3', 'tolley3', 'wending3', 'duckhouse']],
+  [act3('north'), ['heath', 'hut', 'stillhouse', 'still_hall', 'still_cell']],
+  [act3('taken'), ['osierhush', 'engine', 'heart', 'throne', 'calhush', 'shed', 'deck']],
 ];
 const WHERE = Object.fromEntries(FILES.flatMap(([get, ids]) => ids.map((id) => [id, get])));
 export const FIRST = { place: 'heathnight', x: 88, y: 232, face: 'right' };
 const COMPANY = ['tam', 'corvin', 'ottoline', 'mortimer', 'pim'], SIX = [...COMPANY, 'juniper'], T = 16, at = (name, place, x, y, face, flags = {}) => ({ name, place, x: x * T, y: y * T, face, flags });
+const SEVEN = ['tam', 'ottoline', 'mortimer', 'pim', 'juniper', 'hesper'];
+const LATER = { level: 12, bag: { pasty: 4, stew: 3, egg: 2 }, coins: 180, duke: true, champion: true, os: true, lockdone: true, os_morning: true, kneels: 4, party: ['tam', 'ottoline', 'mortimer', 'pim', 'juniper'], gear: { tam: 9, ottoline: 9, mortimer: 10, pim: 7, juniper: 9 } };
 /** Places to start from on the title screen. The flags are what would have happened by then */
 export const CHAPTERS = [
   { act: 'Act 1: The Company', list: [
@@ -32,6 +37,16 @@ export const CHAPTERS = [
     at('The Nightjar Express', 'express', 6, 7.2, 'right', { level: 10, bag: { bun: 2, pasty: 4, stew: 2, egg: 1 }, coins: 340, crowned: true, os_morning: true, lockdone: true, kneels: 1, party: SIX }),
     at('Calder', 'calder', 5, 40.6, 'right', { level: 11, bag: { bun: 2, pasty: 4, stew: 3, egg: 1 }, coins: 520, crowned: true, nightjar: true, kneels: 1, party: SIX }),
     at('The festival', 'calder', 42, 31, 'back', { level: 11, bag: { stew: 4, egg: 2 }, coins: 520, crowned: true, nightjar: true, cal: true, evening: true, cal_talk: true, festival: true, kneels: 1, party: SIX }),
+  ] },
+  { act: 'Act 3: The Crow King', list: [
+    at('Out through the back', 'yard', 30, 17, 'front', { ...LATER }),
+    at('The long walk back', 'osier3', 11, 37, 'back', { ...LATER, yardout: true }),
+    at('The Heath', 'heath', 3, 40, 'right', { ...LATER, level: 13 }),
+    at('The Stillhouse', 'stillhouse', 30, 46, 'back', { ...LATER, level: 14, hesper: true, party: SEVEN }),
+    at('The Hush at Osier', 'osierhush', 11, 37, 'back', { ...LATER, level: 16, hesper: true, rite: true, party: SEVEN }),
+    at('The Crown Engine', 'engine', 5, 14, 'right', { ...LATER, level: 17, hesper: true, rite: true, party: SEVEN }),
+    at('The throne', 'throne', 20, 27, 'back', { ...LATER, level: 18, hesper: true, rite: true, party: SEVEN }),
+    at('The Apology', 'shed', 10, 17, 'back', { ...LATER, level: 18, hesper: true, rite: true, party: SEVEN }),
   ] },
 ];
 export default {

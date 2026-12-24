@@ -1,18 +1,19 @@
 # Progress
 
-**Now:** Acts 1 and 2 can be played from beginning to end, with stand-in battles. "New game" starts at the very beginning. "Chapters" on the title screen starts anywhere that's finished. Arthur hasn't walked round anything after Little Wending yet.
+**Now:** Acts 1, 2 and 3 can be played from beginning to end, with stand-in battles. "New game" starts at the very beginning. "Chapters" on the title screen starts anywhere that's finished. Arthur hasn't walked round anything after Little Wending yet.
 
 | Act | Done | Where |
 | --- | --- | --- |
 | 1 | All thirteen scenes | `world/act1/`: `opening` (scenes 1, 2, 6), `wending` (3 to 5), `hedgerow` (7), `tolley` (8 to 10), `cut` (11 to 13) |
 | 2 | All of it | `world/act2/`: `osier`, `lock`, `express`, `calder` |
-| 3 | Next | Its enemies are drawn already, in `art/foes2.js` |
-| 4, 5 | Not started | |
+| 3 | All of it | `world/act3/`: `flight` (the walk back), `north` (the Heath, Hesper, the Stillhouse), `taken` (the Hush, the Crown Engine, the one minute, the Apology) |
+| 4 | Next | The deck of the *Apology*, in `taken.js`, is where it starts from |
+| 5 | Not started | The ending is Arthur's to make with you |
 
 **Next**
 
 1. Arthur plays what's here and says what he'd change.
-2. Act 3, then the world map, then Act 4. Plan each act scene by scene from section 8 of the spec just before building it.
+2. The world map, then Act 4. Plan each act scene by scene from section 8 of the spec just before building it.
 3. The real battles (step 3 in the spec).
 
 **How a place is made**

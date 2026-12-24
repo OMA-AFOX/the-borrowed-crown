@@ -27,7 +27,7 @@ function sky(g, w, h, horizon) {
 }
 const CLOUD = P('#8fb0da', '#a9c6e6', '#c4dbf0', '#dcebf8', '#eef6fd', '#ffffff', '#fffdf2');
 /** A heap of cloud, bright on top and blue underneath */
-function cloud(seed, w) {
+export function cloud(seed, w) {
   const m = Math.round(w * 0.16), h = Math.round(w * 0.46), W = w + m * 2, [c, g] = layer(W, h), r = rng(seed), img = g.createImageData(W, h), puffs = [];
   for (let i = 0; i < 16; i++) { const x = (i + 0.5) / 16, q = (0.04 + 0.13 * Math.sin(x * Math.PI) + r() * 0.05) * w; puffs.push([m + x * w, h - q * 0.55 - r() * Math.sin(x * Math.PI) * w * 0.15, q]); }
   puffs.sort((a, b) => a[1] - b[1]);
