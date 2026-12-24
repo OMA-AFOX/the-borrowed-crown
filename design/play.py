@@ -3,7 +3,7 @@ import sys,json
 from playwright.sync_api import sync_playwright
 class G:
     def __init__(s,p,w=1440,h=810):
-        s.b=p.chromium.launch(executable_path='/usr/bin/google-chrome'); s.c=s.b.new_page(viewport={'width':w,'height':h}); s.err=[]; s.c.on('pageerror',lambda e:(s.err.append(e.stack[:500]),print('ERR',e.stack[:500])))
+        s.b=p.chromium.launch(executable_path='/usr/bin/google-chrome'); s.c=s.b.new_page(viewport={'width':w,'height':h}); s.err=[]; s.c.on('console',lambda m:(s.err.append(m.text),print('LOG',m.text[:400])) if m.type=='error' and '404' not in m.text and 'ERR_' not in m.text else None); s.c.on('pageerror',lambda e:(s.err.append(e.stack[:500]),print('ERR',e.stack[:500])))
         s.c.goto('http://localhost:8123/#test'); s.c.wait_for_timeout(300); s.J=s.c.evaluate
     def start(s,place,x,y,face='front',flags=None):
         s.J("""async (o)=>{localStorage.clear();const [{play},{default:world}]=await Promise.all([import('/engine/game.js'),import('/world/index.js')]);document.body.classList.add('playing');if(globalThis.game)game.quit();globalThis.game=await play({canvas:document.getElementById('stage'),world,from:o,leave(){}});const st=game.api.sound}""",{'place':place,'x':x*16,'y':y*16,'face':face,'flags':flags or {}})

@@ -13,6 +13,13 @@ export const turns = (name, key, ...sets) => async (a) => a.say(name, ...sets[Ma
 /** A townsperson, at tile x, y. look: [head, fur, body, coat, more] */
 export const folk = (id, look, x, y, talk, o = {}) => ({ id, pics: npc({ head: look[0], fur: look[1], body: look[2], coat: COAT[look[3]] ?? look[3], ...look[4], ...(look[4]?.apron ? { apron: COAT[look[4].apron]?.slice(0, 2) ?? look[4].apron } : {}) }), x: x * TI, y: y * TI, face: 'front', talk, ...o });
 export const friend = (id, x, y, talk, o = {}) => ({ id, pics: person(id), x: x * TI, y: y * TI, face: 'front', talk, ...o });
+const none = document.createElement('canvas'); none.width = none.height = 2;
+/** Something in the way while `when` is true. In tiles */
+export const barrier = (k, x, y, w, h, when) => k.things.push({ img: none, x: x * TI, y: y * TI, rect: [x * TI, y * TI, w * TI, h * TI], when });
+/** Ground you can only walk on while `when` is true */
+export const step = (k, x, y, w, h, when) => k.bridges.push(Object.assign([x * TI, y * TI, w * TI, h * TI], { when }));
+/** Moving water on top of the floor. x, y, w and h are in pixels on the screen. shades: darkest to lightest */
+export function pool(g, x, y, w, h, t, shades = ['#2b7090', '#3682a2', '#4595b2', '#7cc3d4'], a = 1) { x = Math.round(x); y = Math.round(y); g.globalAlpha = a; g.fillStyle = shades[1]; g.fillRect(x, y, w, h); for (let j = 0; j < h; j += 2) { const p = (j * 7919) % 97, q = (j * 5801) % 89; for (let i = 0; i < w; i += 5) { const v = Math.sin(i * 0.11 + p + t * (0.5 + (p % 5) * 0.13)) + Math.sin(i * 0.047 + q - t * 0.7); if (v > -0.5 && v < 0.75) continue; g.fillStyle = shades[v > 1.72 ? 3 : v > 0.75 ? 2 : 0]; g.fillRect(x + i, y + j, Math.min(5, w - i), v > 1.72 ? 1 : 2); } } g.globalAlpha = 1; }
 const rng = (s) => () => ((s = Math.imul(s, 1103515245) + 12345 >>> 0) / 4294967296);
 
 /** o: { title, w, h (tiles), theme, map (for paintGround), cave (for paintCave instead), build(k), people, trees: { kinds, edge, some, bare: [[x, y, r]] }, flowers, seed, ... }. Anything else is passed on to the engine */
@@ -34,7 +41,7 @@ export function outdoor(o) {
     bush(x, y, n = 1) { put(T.bush(n), x, y); pool(x * TI + 15, y * TI - 1, 13, 3); }, tree(x, y, n = 1, kind) { const t = kind === 'pine' ? T.pine(n) : T.tree(n, kind); pool(x * TI + 7, y * TI - 1, kind === 'pine' ? 14 : 19, kind === 'pine' ? 4 : 6); things.push(stand(t, Math.round(x * TI - t.img.width / 2), Math.round(y * TI))); },
     bed: (x, y, W, n) => put(T.bed(W, n), x, y), block: (x, y, W, H) => solids.push([x * TI, y * TI, W * TI, H * TI]),
     /** A chest. gets: { coins, bag: { bun: 2 }, text, take(a) } */
-    chest(x, y, key, gets) { const f = `chest:${key}`; put(M('chest', 0), x, y, { when: (q) => !q[f] }); put(M('chest', 1), x, y, { when: (q) => q[f] }); looks.push({ at: [x * TI, y * TI - 14, 22, 18], when: (q) => !q[f], talk: async (a) => { a.set(f); a.sound.chime(); if (gets.coins) a.coins(gets.coins); for (const [i, n] of Object.entries(gets.bag ?? {})) a.bag(i, n); await gets.take?.(a); await a.say(null, ...[].concat(gets.text)); } }); },
+    chest(x, y, key, gets) { const f = `chest:${key}`; put(M('chest', 0), x, y, { when: (q) => !q[f] && (gets.when?.(q) ?? true) }); put(M('chest', 1), x, y, { when: (q) => q[f] && (gets.when?.(q) ?? true) }); looks.push({ at: [x * TI, y * TI - 14, 22, 18], when: (q) => !q[f] && (gets.when?.(q) ?? true), talk: async (a) => { a.set(f); a.sound.chime(); if (gets.coins) a.coins(gets.coins); for (const [i, n] of Object.entries(gets.bag ?? {})) a.bag(i, n); await gets.take?.(a); await a.say(null, ...[].concat(gets.text)); } }); },
     /** A campfire you can rest at. x, y is its middle */
     camp(x, y, talk) { const none = document.createElement('canvas'); none.width = 26; none.height = 6; const X = Math.round(x * TI), Y = Math.round(y * TI); things.push({ img: none, x: X - 13, y: Y, rect: [X - 11, Y - 5, 22, 6], after: (g2, sx, sy, t) => campfire(g2, sx + 13, sy, t) }); lights.push([X, Y - 6, 80, '#ffd9a0']); looks.push({ at: [X - 14, Y - 12, 28, 16], talk: async (a) => { await talk?.(a); await a.camp(); } }); },
     /** A way out at the edge. `to` is { to, x, y, face } or a talk function */
