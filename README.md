@@ -4,7 +4,7 @@ A role-playing game in the style of the 16-bit classics, about a travelling thea
 
 **Under construction.** For now there's a title screen at [afox.im/experiments/the-borrowed-crown](https://afox.im/experiments/the-borrowed-crown/).
 
-- [IDEA.md](IDEA.md): what the game is, and what's still to decide. It gives away the main twist.
+- [IDEA.md](IDEA.md): what the game is, and what's still to decide. It gives away every twist and the ending.
 
 ## Files
 

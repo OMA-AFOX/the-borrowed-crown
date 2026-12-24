@@ -1,6 +1,6 @@
 # The Borrowed Crown: the idea
 
-A first sketch, not a specification. It gives away the main twist.
+A first sketch, not a specification. It gives away every twist and the ending.
 
 ## Decided by Arthur (December 2026)
 
@@ -9,6 +9,8 @@ A first sketch, not a specification. It gives away the main twist.
 - **Heartfelt, with jokes.**
 - **No random battles.** You see enemies on the map and walk into them, as in Super Mario RPG.
 - **Airships, and travel that opens up** as the game goes on.
+- **Six to ten hours long**, with real depth. Not a forty-hour game.
+- It can start small, with a theatre group, but it has to take twists and turns, get more complex, and grow into **a bigger threat to the world**.
 - From his other games: the hero is usually a fox, and the villain is usually the Crow King.
 
 Everything below is a suggestion.
@@ -25,14 +27,36 @@ You're part of a small travelling theatre. When the company performs a play and 
 
 **What it's about:** wanting to be somebody, and what it costs to let a good thing end.
 
-| Part | What happens | How you travel |
-| --- | --- | --- |
-| Act 1 | On tour with Corvin. Small towns, bad reviews, and the night of the crown. | On foot, with the theatre wagon |
-| Act 2 | His play spreads along the river and the coast. The company falls out and splits up. | A barge, then a train. The stage gets bolted on to each |
-| Act 3 | The whole world is his theatre. Go anywhere, and win back towns and old friends in any order. | Captain Juniper's airship |
-| Finale | You walk on to his stage and give him an ending. | |
+### The bigger threat
 
-He can't die at the end, because Tailwind and Foxglove come later. How he leaves is the most important scene in the game, and it's still open.
+The world is itself a play, the oldest one, performed into being by the First Company. It lasts as long as it's being watched. At the edge of the sky hangs **the Iron**, which is what theatres call the heavy safety curtain. When the watching stops, the Iron comes down, and whatever is behind it is gone.
+
+It has been slipping for years. Early on it's a rumour: a fishing island that isn't on this year's map. By the end you can see it from everywhere.
+
+### Four turns
+
+1. **The crown stays on** (about 1½ hours in). Your friend becomes the villain, and you helped.
+2. **He's not doing it for the applause** (about 4 hours). Behind the scenery you learn what the crown is: the First Company's prop for the part that holds the show together. Corvin saw the Iron the moment he put it on. He's been keeping the world on stage by himself, and it's wearing him away.
+3. **You win, and it's the worst thing you could have done** (about 5 hours). You beat him and take the crown off. The Iron drops. Whole places vanish, including one you've grown fond of. Corvin, with nothing left, joins your party again.
+4. **Tam was written** (about 7 hours). Nobody remembers hiring her. She walked on during the company's first true performance and never walked off. That's why she can play anyone, and why she has no past. If the show ends, so does she.
+
+### Act by act
+
+| Act | Hours | What happens | How you travel | The Iron |
+| --- | --- | --- | --- | --- |
+| 1. On Tour | 0 to 1½ | Small towns, bad reviews, a rehearsal with Corvin, the night of the crown | On foot, with the wagon | A rumour |
+| 2. The King's Men | 1½ to 4 | His play takes the river towns and the capital. Free them one at a time. Some people don't want to be freed | A barge, then a train | A grey line out at sea |
+| 3. Backstage | 4 to 5 | Through a painted door to the ropes and pulleys behind the world. The truth, then the fight with Corvin | On foot, across the back of the sky | It falls |
+| 4. The Empty Seats | 5 to 7½ | An open map. Places are missing, and you choose which to bring back, in any order, by learning their stories and staging them | The airship | A wall you can fly up to |
+| 5. Last Night | 7½ to 8½ | One final performance, with everyone you've helped in it | The wagon again | Overhead |
+
+Side stories take it to about ten hours.
+
+### How it could end
+
+The world needs a story worth watching, and it doesn't have to be a grand one. So Corvin takes the only part nobody else wants: the villain, for good. He'll steal the wind, or the daylight, and he'll always lose to a fox, and people will always want to know what happens next. He walks off wearing a paper crown, laughing for the first time since Act 1.
+
+That's why the Crow King keeps coming back in Tailwind and Foxglove, why he never quite does any harm, and why he never wins. Tam gets to choose her own part, and the game ends before she says what it is. The one who's been watching all along is the player, which the game never says out loud.
 
 ## The company
 
@@ -57,12 +81,48 @@ Names are placeholders. Each has one battle command that nobody else has.
 
 Paper Mario: The Thousand-Year Door already has battles on a stage in front of an audience. To stay clear of it, these fights happen out in the world, with no crowd to please.
 
+## How it gets deeper
+
+Each act adds one idea and then makes you combine it with the earlier ones. Nothing is taught and forgotten.
+
+| Act | New | What it asks of you |
+| --- | --- | --- |
+| 1 | **Cues.** Press on the beat to hit harder or take less | Learn each move's rhythm |
+| 1 | **Costumes.** Each one lends two moves. Use a move enough and that person keeps it | Decide who learns what |
+| 2 | **Parts.** People caught in his play are Guard, Fool, Lover or Villain, and each part has a rule. A Guard always protects. A Fool copies | Read the enemy side as a cast, and break the part that holds it together |
+| 2 | **True names.** Learn who someone was by exploring their town, and you can call them out of the fight without beating them | Look around before you fight |
+| 3 | **Writing plays.** Combine a Place, a Mood and a Turn into your own Limelight scene. *Sea + Farce + Betrayal* floods the field, makes everyone miss, and turns one enemy on the others | Build your own strongest moves |
+| 4 | **Two casts.** Six people, four on stage. Swap mid-fight, and pairs who've been through something together get a **duet** | Plan around the whole company |
+| 4 | **Corvin again.** Hugely strong, but each use costs him a little, and he can't be healed the usual way | Decide when he's worth it |
+| 5 | **Your own plays come back at you.** The last boss uses the scenes you've leaned on most | Know the weakness of your own favourite trick |
+
+**The same fight, early and late.** In the first hour, two of the Crow King's Guards block a road: Tam attacks on the beat, Ottoline starts a Monologue, and you press to block so she isn't interrupted. In the eighth, a Villain is guarded by two Guards and healed by a Lover. Mortimer's Set Change splits the Guards apart. You call one by his real name and he goes home. Pim makes the next cue easier, Tam Stands In for Ottoline's finished Monologue, and the Limelight fills in time for a scene you wrote for exactly this.
+
+**Bosses each break a rule.** One attacks off the beat. One has learned your lines. One can only be beaten by losing gracefully.
+
+## A typical half hour
+
+Arrive somewhere new and find what's wrong with it. Talk to people, and pick up two or three true names. Cross somewhere dangerous, with visible enemies, a puzzle solved by staging a small scene, and a shortcut back. Beat a boss that uses the town's own story. Put on the show, and the town changes for good. Back at the wagon, someone wants a word.
+
 ## Between battles
 
-- **The wagon is home.** Talk to everyone, change costumes, rehearse a play. It grows as you travel.
-- **Costumes** are the equipment. Dress Mortimer as a wizard and he can do a bit of magic, badly.
+- **The wagon is home.** Change costumes, rehearse, write plays, and talk to the company, whose conversations change after every chapter.
+- **Everyone has a story of their own.** Each of the six gets a chapter, and finishing it changes their battle command. Ottoline's fifth farewell is the real one.
 - **Plays** open up the world. Learn "The Ferryman's Wedding" and you can bring a boat to life at a ruined pier.
-- **One big show in each act** that you actually perform, choosing lines and hitting cues while something goes wrong backstage.
+- **One big show in each act** that you actually perform, choosing lines and hitting cues while something goes wrong backstage. Your choices change who turns up at the end.
+- **Choices with a cost.** Some people were happier in his play. You can leave them there, and the game remembers.
+- **Side stories:** a rival theatre company, a critic who follows you around the world, missing pages by the First Company, and a few very hard optional bosses.
+
+## How much there is to make
+
+Rough targets for eight to ten hours, to be tested once Act 1 can be played:
+
+- 10 towns and 9 dangerous places, some of them reused in a changed state
+- About 40 enemies and 14 bosses
+- About 20 costumes, and 18 pieces for writing plays
+- Around 40,000 words of dialogue
+
+That's a lot, so it gets built an act at a time, and each act should be worth playing by itself.
 
 ## Look and sound
 
@@ -74,10 +134,11 @@ Paper Mario: The Thousand-Year Door already has battles on a stage in front of a
 ## To decide with Arthur
 
 1. Does the story feel right, and does Corvin becoming the Crow King fit how he sees him?
-2. How long should it be? Suggestion: build Act 1 first, at about two hours, and make it feel complete by itself.
-3. How should Corvin's story end?
+2. Do the four turns work? The third, where winning makes things worse, carries the most weight.
+3. Is the ending right for Corvin, given the other games?
 4. Does the fox from Tailwind and Foxglove appear? Tam is a different, earlier fox here.
 5. Is there room for the Souldier, or does he stay with Foxglove and his own story?
-6. Names.
+6. Is Tam being written into the world a twist too far? Final Fantasy X does something close to it with its hero.
+7. Names.
 
 **Next step:** once those are settled, write the full specification, then build one town, one road and one battle to see whether it's fun.
