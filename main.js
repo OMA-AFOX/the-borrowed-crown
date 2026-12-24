@@ -27,13 +27,14 @@ const OPENING = [
   ['ottoline', 'I have performed on wetter.'],
   ['pim', 'Nobody knows their lines. I’d know. I haven’t written them.'],
   ['juniper', 'And someone has parked a wagon where I was going to land.'],
-  ['corvin', 'I’ve got my costume, though! Look, a crown. It was at the bottom of the props box.'],
-  ['tam', 'That one isn’t ours, Corvin.'],
+  ['corvin', 'I can’t go on. I’m meant to be a king, and I haven’t even got a crown.'],
+  ['tam', 'There’s one at the bottom of the props box. Here. Now you’re a king.'],
+  ['pim', 'That one … isn’t ours.'],
   ['corvin', 'I’m only borrowing it.'],
   [null, 'The Borrowed Crown is under construction. The curtain goes up when the paint’s dry.'],
 ];
 const COMPANY = [
-  ['tam', 'The understudy. She knows everyone’s part, and nobody has ever asked her to go on.'],
+  ['tam', 'The understudy. He knows everyone’s part, and nobody has ever asked him to go on.'],
   ['corvin', 'Our star. He and Tam grew up together, and he still can’t sit still.'],
   ['ottoline', 'Our leading lady. Retired four times, each with a farewell tour.'],
   ['mortimer', 'Builds the sets and mends the wagon. Has never sat through a whole play.'],
