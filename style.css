@@ -50,3 +50,7 @@ button { all: unset; box-sizing: border-box; cursor: pointer; }
 .pad { position: fixed; z-index: 2; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); padding: 6px 12px 8px; background: #fff1d6; color: #1c1530; font: 21px/1 'Jersey 10', monospace; box-shadow: 0 0 0 2px #1c1530; }
 .pad:hover { background: #ffd23f; }
 @media (max-width: 600px) { .speech { height: calc(var(--text) * 6.4px); } .choice.under { top: calc(max(var(--edge), env(safe-area-inset-top)) + var(--text) * 6.4px + var(--px) * 3); } .choice.above { bottom: calc(max(var(--edge), env(safe-area-inset-bottom)) + var(--text) * 6.4px + var(--px) * 3); } }
+.pad.run { top: auto; bottom: max(18px, env(safe-area-inset-bottom)); padding: 9px 16px 11px; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pad.run small { display: block; margin-top: 3px; font-size: 16px; color: #6a5a6e; }
+.pad.run.on { background: #ffd23f; translate: 0 2px; }
+@media (pointer: coarse) { .pad.run { bottom: max(34px, calc(env(safe-area-inset-bottom) + 20px)); right: 20px; width: 84px; height: 84px; padding: 0; border-radius: 50%; font-size: 26px; } .pad.run small { display: none; } }

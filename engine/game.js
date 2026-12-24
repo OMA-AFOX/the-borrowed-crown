@@ -3,7 +3,7 @@ import { makeUI } from './ui.js';
 import * as sound from './sound.js';
 import { person } from '../sprites.js';
 import { INK } from '../sprites.js';
-const SAVE = 'borrowed-crown-save', WALK = 74, RUN = 128;
+const SAVE = 'borrowed-crown-save', WALK = 74, RUN = 140;
 const TURN = { front: [0, 1], back: [0, -1], left: [-1, 0], right: [1, 0] };
 const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } };
 
@@ -75,24 +75,28 @@ export function play({ canvas, world, leave }) {
   }
 
   // ---- Controls: arrows or WASD, Shift to run, Space or Enter to talk, Esc for the book. On a phone, drag on the left and tap on the right
-  const keys = new Set(), MOVE = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }; let stick = null, touch = false;
+  const keys = new Set(), MOVE = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }; let stick = null, touch = false; const held = new Set(); // whatever is being held down to run: Shift, X or the button
   const down = (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return; sound.wake(); if (!ui.busy) sound.play(place.music);
+    if (e.ctrlKey || e.metaKey || e.altKey) return; sound.wake(); if (ui.busy && (e.key === 'Shift' || e.code === 'KeyX')) held.add(e.code); if (!ui.busy) sound.play(place.music);
     if (ui.busy) { if (!/^(BUTTON)$/.test(document.activeElement?.tagName) && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); if (!e.repeat) ui.press(); } return; }
-    if (MOVE[e.code]) { keys.add(MOVE[e.code]); e.preventDefault(); } else if (e.key === 'Shift') keys.add('run'); else if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { if (document.activeElement?.closest?.('.pad')) return; e.preventDefault(); act(); } else if (e.code === 'Escape' || e.code === 'KeyM') { e.preventDefault(); book(); }
+    if (MOVE[e.code]) { keys.add(MOVE[e.code]); e.preventDefault(); } else if (e.key === 'Shift' || e.code === 'KeyX') held.add(e.code); else if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { if (document.activeElement?.closest?.('.pad')) return; e.preventDefault(); act(); } else if (e.code === 'Escape' || e.code === 'KeyM') { e.preventDefault(); book(); }
   };
-  const up = (e) => { keys.delete(MOVE[e.code]); if (e.key === 'Shift') keys.delete('run'); };
+  const up = (e) => { keys.delete(MOVE[e.code]); held.delete(e.code); if (e.key === 'Shift') { held.delete('ShiftLeft'); held.delete('ShiftRight'); } };
   const press = (e) => { sound.wake(); touch = e.pointerType !== 'mouse'; if (ui.busy) return ui.press(); if (touch && e.clientX < innerWidth * 0.55) { stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; canvas.setPointerCapture?.(e.pointerId); } else act(); };
   const drag = (e) => { if (stick?.id === e.pointerId) { stick.dx = e.clientX - stick.x; stick.dy = e.clientY - stick.y; } }, lift = (e) => { if (stick?.id === e.pointerId) stick = null; };
-  const blur = () => { keys.clear(); stick = null; }, menuButton = Object.assign(document.createElement('button'), { type: 'button', className: 'pad', textContent: 'Menu', onclick: () => { sound.wake(); book(); } });
+  const blur = () => { keys.clear(); held.clear(); stick = null; }, menuButton = Object.assign(document.createElement('button'), { type: 'button', className: 'pad', textContent: 'Menu', onclick: () => { sound.wake(); book(); } });
+  // The run button, for thumbs and mice
+  const runButton = Object.assign(document.createElement('button'), { type: 'button', className: 'pad run', tabIndex: -1, ariaHidden: 'true', innerHTML: 'Run<small>hold Shift</small>' });
+  const runOn = (e) => { e.preventDefault(); sound.wake(); runButton.setPointerCapture?.(e.pointerId); held.add('button'); runButton.classList.add('on'); }, runOff = () => { held.delete('button'); runButton.classList.remove('on'); };
+  runButton.addEventListener('pointerdown', runOn); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) runButton.addEventListener(n, runOff); runButton.addEventListener('contextmenu', (e) => e.preventDefault()); document.body.append(runButton);
   addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', blur); addEventListener('resize', fit); canvas.addEventListener('pointerdown', press); canvas.addEventListener('pointermove', drag); canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); document.body.append(menuButton); canvas.style.touchAction = 'none';
-  function quit() { over = true; save(); sound.stop(); removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', blur); removeEventListener('resize', fit); for (const [n, f] of [['pointerdown', press], ['pointermove', drag], ['pointerup', lift], ['pointercancel', lift]]) canvas.removeEventListener(n, f); menuButton.remove(); ui.remove(); canvas.style.touchAction = ''; leave(); }
+  function quit() { over = true; save(); sound.stop(); removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', blur); removeEventListener('resize', fit); for (const [n, f] of [['pointerdown', press], ['pointermove', drag], ['pointerup', lift], ['pointercancel', lift]]) canvas.removeEventListener(n, f); menuButton.remove(); runButton.remove(); ui.remove(); canvas.style.touchAction = ''; leave(); }
 
   // ---- Every frame
   function update(dt) {
     time += dt; if (!busy) {
-      let dx = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), dy = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0), fast = keys.has('run');
-      if (stick) { const n = Math.hypot(stick.dx, stick.dy); if (n > 9) { const a = Math.round(Math.atan2(stick.dy, stick.dx) / (Math.PI / 4)) * Math.PI / 4; dx = Math.round(Math.cos(a)); dy = Math.round(Math.sin(a)); fast = n > 46; } }
+      let dx = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), dy = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0), fast = held.size > 0;
+      if (stick) { const n = Math.hypot(stick.dx, stick.dy); if (n > 9) { const a = Math.round(Math.atan2(stick.dy, stick.dx) / (Math.PI / 4)) * Math.PI / 4; dx = Math.round(Math.cos(a)); dy = Math.round(Math.sin(a)); fast ||= n > 46; } }
       const ox = me.x, oy = me.y; walk(me, dx, dy, dt, fast ? RUN : WALK);
       if (Math.hypot(me.x - ox, me.y - oy) > 0.01) { trail.unshift([me.x, me.y]); trail.length = Math.min(trail.length, 90); }
       const d = place.doors.find((q) => (!q.when || q.when(flags)) && me.x > q.at[0] && me.x < q.at[0] + q.at[2] && me.y > q.at[1] && me.y < q.at[1] + q.at[3] && (!q.push || TURN[q.push][1] === Math.sign(dy) || TURN[q.push][0] === Math.sign(dx)));
