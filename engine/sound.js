@@ -11,6 +11,11 @@ function voice(kind, f, at, len, vol) {
   else if (kind === 'harp') { osc('triangle'); osc('sine', 3, 0.12); env(0.005, 0.02, 0.9); }
   else if (kind === 'strings') { osc('sawtooth', 1, 0.3, -7); osc('sawtooth', 1, 0.3, 7); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; env(0.18, len * 0.9, 0.35); g.connect(lp).connect(out); return; }
   else if (kind === 'reed') { osc('square', 1, 0.3); osc('triangle', 1, 0.5); env(0.03, len * 0.75, 0.12); }
+  else if (kind === 'brass') { osc('sawtooth', 1, 0.35); osc('square', 1, 0.16, 5); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, at); lp.frequency.linearRampToValueAtTime(2300, at + 0.09); env(0.03, len * 0.8, 0.12); g.connect(lp).connect(out); return; }
+  else if (kind === 'organ') { osc('sine'); osc('sine', 2, 0.5); osc('sine', 3, 0.25); osc('sine', 0.5, 0.6); env(0.05, len * 0.95, 0.2); }
+  else if (kind === 'piano') { osc('triangle', 1, 0.8, -6); osc('square', 1, 0.12, 7); osc('sine', 2, 0.25); env(0.004, 0.05, Math.min(1.4, len + 0.5)); }
+  else if (kind === 'bell') { osc('sine'); osc('sine', 2.76, 0.4); osc('sine', 5.4, 0.14); env(0.003, 0.02, 2.2); }
+  else if (kind === 'drum') { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * 2.4, at); o.frequency.exponentialRampToValueAtTime(f, at + 0.06); o.connect(g); o.start(at); o.stop(at + 0.3); env(0.002, 0.03, 0.14); }
   else { osc('triangle'); osc('sine', 0.5, 0.5); env(0.01, len * 0.5, 0.25); }
   g.connect(out);
 }

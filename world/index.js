@@ -1,0 +1,27 @@
+// Which file every place is in, what's left to do, and the list of chapters. A file is only fetched when somebody goes there.
+import { BATTLE } from '../music/tunes.js';
+const act1 = (n) => () => import(`./act1/${n}.js`);
+const FILES = [
+  [act1('wending'), ['village', 'inn', 'bakery', 'hall', 'plumb', 'applegarth']],
+  [act1('opening'), ['heathnight', 'roadcamp', 'roofnight']],
+  [act1('hedgerow'), ['hedgerow']],
+  [act1('tolley'), ['tolley', 'toll_inn', 'toll_smith', 'toll_odds', 'toll_warden', 'backstage']],
+];
+const WHERE = Object.fromEntries(FILES.flatMap(([get, ids]) => ids.map((id) => [id, get])));
+export const FIRST = { place: 'heathnight', x: 88, y: 232, face: 'right' };
+const COMPANY = ['tam', 'corvin', 'ottoline', 'mortimer', 'pim'], T = 16, at = (name, place, x, y, face, flags = {}) => ({ name, place, x: x * T, y: y * T, face, flags });
+/** Places to start from on the title screen. The flags are what would have happened by then */
+export const CHAPTERS = [
+  { act: 'Act 1: The Company', list: [
+    at('Harrowmere, long ago', 'heathnight', 5.5, 14.5, 'right'),
+    at('Little Wending', 'village', 31.5, 43.4, 'front', { level: 1, bag: { bun: 2 } }),
+    at('The road to Tolley', 'hedgerow', 3, 20.4, 'right', { level: 2, bag: { bun: 3, pasty: 1 }, coins: 30 }),
+    at('Market Tolley', 'tolley', 2, 35.4, 'right', { level: 4, bag: { bun: 3, pasty: 2 }, coins: 260, bess: true, hedge: true }),
+    at('The King in the Corn', 'backstage', 6.5, 8.6, 'back', { level: 4, bag: { bun: 3, pasty: 2 }, coins: 120, tol: true, tolmort: true, herald: true, kingplay: true, page1: true, page2: true, page3: true, gantry: true, tuffet: true, owner: 'both' }),
+  ] },
+];
+export default {
+  start: FIRST, battleMusic: BATTLE, party: COMPANY,
+  async load(id) { if (!WHERE[id]) throw new Error(`No such place: ${id}`); const area = (await WHERE[id]()).default; return () => { const p = area.places[id](); p.todo ??= area.todo; return p; }; },
+  todo: (f, place) => place.todo?.(f) ?? [{ text: 'Carry on', done: false }],
+};

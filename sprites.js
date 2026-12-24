@@ -142,3 +142,6 @@ export function person(id) {
   if (p.up) out.up = bake([...p.front.slice(0, 13), ...p.up], p.colours, p.wings);
   return out;
 }
+let gold;
+/** The crown, 17 by 10 */
+export const crown = () => (gold ??= bake(CROWN, { y: '#ffd23f', l: '#fff3b0', Y: '#c9851f', r: '#e23b50', x: '#35c4b4' }, [], 17, 10));

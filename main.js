@@ -13,7 +13,7 @@ document.body.style.setProperty('--quill', `url(${bake(QUILL, { w: '#fffaf0', W:
 /** Sizes the window in whole art pixels and draws its frame */
 function dress() {
   const wide = Math.floor(innerWidth / px) - 8, small = innerWidth < 600;
-  const w = Math.min(wide, talking ? Math.max(280, Math.ceil((text * 26) / px)) : Math.ceil((text * 11.5) / px)), h = Math.ceil((text * (talking ? (small ? 6.3 : 5) : 6.7)) / px);
+  const w = Math.min(wide, talking ? Math.max(280, Math.ceil((text * 26) / px)) : Math.ceil((text * 11.5) / px)), h = Math.ceil((text * (talking ? (small ? 6.3 : 5) : 7.9)) / px);
   Object.assign(box.style, { width: `${w * px}px`, height: `${h * px}px`, backgroundImage: `url(${frame(w, h, colour).toDataURL()})` });
   document.body.classList.toggle('talking', talking);
   return h;
@@ -24,7 +24,7 @@ function fit() {
   const dpr = devicePixelRatio || 1, W = innerWidth * dpr, H = innerHeight * dpr, tall = innerHeight >= innerWidth;
   const s = Math.max(1, Math.floor(Math.min(W / (tall ? 190 : 380), H / 268)));
   px = s / dpr; text = Math.round(Math.max(20, Math.min(34, px * 8.6)));
-  const panel = text * 6.7;
+  const panel = text * 7.9;
   const w = Math.ceil(W / s), h = Math.ceil(H / s);
   scene.size(w, h, Math.round(panel / px) + 8 + (tall ? Math.round(h * 0.07) : 0));
   canvas.style.width = `${w * px}px`; canvas.style.height = `${h * px}px`;
@@ -41,17 +41,6 @@ let last = 0;
 requestAnimationFrame(function tick(now) { requestAnimationFrame(tick); if (playing || calm.matches || now - last < 48) return; last = now; scene.draw(now / 1000, speaker); });
 
 const NAMES = { tam: 'Tam', corvin: 'Corvin', ottoline: 'Dame Ottoline', mortimer: 'Mortimer', pim: 'Pim', juniper: 'Captain Juniper' };
-const OPENING = [
-  ['mortimer', 'We can’t open yet. The paint’s still wet on the stage.'],
-  ['ottoline', 'I have performed on wetter.'],
-  ['pim', 'Nobody knows their lines. I’d know. I haven’t written them.'],
-  ['juniper', 'And someone has parked a wagon where I was going to land.'],
-  ['corvin', 'I can’t go on. I’m meant to be a king, and I haven’t even got a crown.'],
-  ['tam', 'There’s one at the bottom of the props box. Here. Now you’re a king.', 'give'],
-  ['pim', 'That one … isn’t ours.'],
-  ['corvin', 'I’m only borrowing it.'],
-  [null, 'The Borrowed Crown is under construction. The curtain goes up when the paint’s dry.'],
-];
 const COMPANY = [
   ['tam', 'The understudy. He knows everyone’s part, and nobody has ever asked him to go on.'],
   ['corvin', 'Our star. He and Tam grew up together, and he still can’t sit still.'],
@@ -62,28 +51,35 @@ const COMPANY = [
 ];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
-/** Off to the village. Nothing about it is loaded until somebody asks */
-async function visit(e) {
-  if (e?.target) e.target.textContent = 'One moment …';
-  const [{ play }, { default: world }] = await Promise.all([import('./engine/game.js'), import('./world/act1/wending.js')]);
-  playing = true; document.body.classList.add('playing'); canvas.setAttribute('aria-label', 'Little Wending, seen from above');
-  const game = play({ canvas, world, leave: () => { playing = false; document.body.classList.remove('playing'); fit(); menu(1); } });
+const SAVE = 'borrowed-crown-save', saved = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } };
+/** Into the game itself. Nothing about it is loaded until somebody asks. `from` is where to start, or nothing to carry on */
+async function visit(from, button) {
+  if (button) button.textContent = 'One moment …';
+  const [{ play }, { default: world }] = await Promise.all([import('./engine/game.js'), import('./world/index.js')]);
+  playing = true; document.body.classList.add('playing'); canvas.setAttribute('aria-label', 'The Borrowed Crown, seen from above');
+  const game = await play({ canvas, world, from, leave: () => { playing = false; document.body.classList.remove('playing'); fit(); menu(0); } });
   if (location.hash === '#test') globalThis.game = game;
 }
 function menu(focus = 0) {
-  speaker = null; talking = false; scene.crown('float'); dress();
+  speaker = null; talking = false; document.body.classList.remove('choosing'); scene.crown('float'); dress();
   const item = (name, go) => el('li', {}, el('button', { type: 'button', textContent: name, onclick: go }));
   const paint = item(`Window: ${colour}`, (e) => {
     const names = Object.keys(COLOURS); colour = names[(names.indexOf(colour) + 1) % names.length]; e.target.textContent = `Window: ${colour}`; dress();
     try { localStorage.setItem('borrowed-crown-window', colour); } catch {}
   });
-  const list = el('ul', { className: 'menu' }, item('New game', () => { scene.crown('none'); talk(OPENING, 0); }), item('Little Wending', visit), item('Meet the company', () => talk(COMPANY, 2)), paint);
+  const start = saved() ? [item('Continue', (e) => visit(null, e.target)), item('New game', () => ask('This starts from the beginning. Your saved game will go.', () => fresh()))] : [item('New game', () => fresh())];
+  const list = el('ul', { className: 'menu' }, ...start, item('Chapters', chapters), item('Meet the company', () => talk(COMPANY, 0)), paint);
   box.replaceChildren(list, el('p', { className: 'under', textContent: 'Under construction' }));
   const all = [...list.querySelectorAll('button')];
   list.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); } };
   if (focus !== null) all[focus].focus({ preventScroll: true });
   still();
 }
+const fresh = async () => { const { FIRST } = await import('./world/index.js'); visit({ ...FIRST, flags: {} }); };
+/** A question with a yes and a no */
+function ask(line, yes) { const go = el('button', { type: 'button', textContent: 'Yes, start again', onclick: yes }), no = el('button', { type: 'button', textContent: 'No', onclick: () => menu(1) }); choose(line, [no, go]); }
+function choose(title, buttons) { talking = true; dress(); const list = el('ul', { className: 'menu long' }, ...buttons.map((b) => el('li', {}, b))); box.replaceChildren(el('h2', { textContent: title }), list); list.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); buttons[(buttons.indexOf(document.activeElement) + d + buttons.length) % buttons.length].focus(); } if (e.key === 'Escape') menu(0); }; document.body.classList.add('choosing'); box.style.backgroundImage = ''; const r = box.getBoundingClientRect(), w = Math.ceil(r.width / px), h = Math.ceil(r.height / px); box.style.backgroundImage = `url(${frame(w, h, colour).toDataURL()})`; buttons[0].focus({ preventScroll: true }); }
+async function chapters() { const { CHAPTERS } = await import('./world/index.js'), back = () => el('button', { type: 'button', textContent: 'Back', onclick: () => menu(0) }); choose('Start from any finished chapter. Your saved game moves there too.', [...CHAPTERS.map((a) => el('button', { type: 'button', textContent: a.act, onclick: () => choose(a.act, [...a.list.map((c) => el('button', { type: 'button', textContent: c.name, onclick: (e) => visit(c, e.target) })), el('button', { type: 'button', textContent: 'Back', onclick: chapters })]) })), back()]); }
 function talk(lines, from) {
   let i = -1, timer, full = '', shown = 0;
   const typed = el('span'), rest = el('span', { className: 'rest' }), words = el('p', { ariaHidden: 'true' }, typed, rest), name = el('b', { ariaHidden: 'true' }), live = el('span', { className: 'sr', ariaLive: 'polite' }), go = el('i', { ariaHidden: 'true' });

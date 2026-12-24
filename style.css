@@ -57,3 +57,16 @@ button { all: unset; box-sizing: border-box; cursor: pointer; }
 .win > .back { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; image-rendering: pixelated; }
 .talk .rest { visibility: hidden; }
 .talk i[hidden] { display: none; }
+.orders, .health { translate: none; height: calc(var(--text) * 7.1px); }
+.orders { left: max(8px, calc(50vw - var(--px) * 236)); width: calc(min(100vw - 16px, var(--px) * 472) * 0.42 - 6px); }
+.health { left: auto; right: max(8px, calc(50vw - var(--px) * 236)); width: calc(min(100vw - 16px, var(--px) * 472) * 0.58); }
+.orders.low, .health.low { bottom: max(calc(var(--px) * 3), env(safe-area-inset-bottom)); }
+.orders h2 { margin: 0; font-size: 1em; font-weight: 400; color: #ffe173; white-space: nowrap; } .orders p { margin: 0; text-wrap: pretty; }
+.orders .menu { max-height: calc(var(--text) * 5px); overflow: auto; scrollbar-width: none; } .orders .menu button { white-space: nowrap; }
+.health table { width: 100%; border-collapse: collapse; line-height: 1.12; } .health td { padding: 0; } .health td:nth-child(n+2) { text-align: right; width: 3.2em; } .health td:nth-child(3) { color: #a9b0e0; } .health .now td:first-child { color: #ffe173; } .health .weak td:nth-child(2) { color: #ffb347; } .health .out td { color: #ff8a88; }
+@media (max-width: 600px) { .orders, .health { padding: calc(var(--px) * 5) calc(var(--px) * 7); height: calc(var(--text) * 7.4px); } .health td:nth-child(n+2) { width: 2.2em; } .orders .menu { padding-left: calc(var(--px) * 18); } }
+.card { position: fixed; z-index: 4; left: 50%; top: 50%; translate: -50% -50%; width: max-content; max-width: min(86vw, 24em); text-align: center; font-size: 1.25em; line-height: 1.25; text-wrap: balance; color: #fff1d6; animation: rise 0.7s; transition: opacity 0.4s; } .card.gone { opacity: 0; } .card:focus-visible { outline: none; }
+@keyframes rise { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; transition: none; } }
+.choosing .window { height: auto !important; background-size: 100% 100%; font-size: 1.05em; max-height: 86vh; } .choosing h2 { margin: 0 0 0.35em; font-size: 1em; font-weight: 400; color: #ffe173; text-wrap: pretty; }
+.long { margin: 0; padding-left: calc(var(--px) * 20); width: auto; max-height: 58vh; overflow: auto; scrollbar-width: none; columns: auto 13em; }

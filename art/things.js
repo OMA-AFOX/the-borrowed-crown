@@ -68,7 +68,7 @@ export function house(o) {
   const skin = (x, y, a, b, cols, rows, brace) => (stone ? masonry(put, x, y, a, b, wt, seed) : timbered(put, x, y, a, b, wt, seed, cols, rows, brace));
   // the long part
   skin(x0, y0, w, wall, Math.round(w / 13), wall > 50 ? 4 : 3, (c, r) => (r === 1 && (c + seed) % 3 === 0 ? 1 : r === 1 && (c + seed) % 3 === 1 ? -1 : 0)); masonry(put, x0 - 1, y0 + wall - 6, w + 2, 6, WALLS.stone, 3, 4); put(INK, x0 - 1, y0, 1, wall); put(INK, x0 + w, y0, 1, wall);
-  for (const x of o.windows ?? []) windowAt(put, x0 + x, y0 + wall - 27, { shutters: o.shutters, flowers: o.flowers, awning: R }); for (const x of o.upper ?? []) windowAt(put, x0 + x, y0 + 9, { h: 9, awning: R });
+  for (const x of o.windows ?? []) windowAt(put, x0 + x, y0 + wall - 27, { shutters: o.shutters, flowers: o.flowers, awning: R }); for (const x of o.upper ?? []) windowAt(put, x0 + x, y0 + 9, { h: 9, awning: R }); for (let q = 1; q < (o.floors ?? 1); q++) { for (const x of o.windows ?? []) windowAt(put, x0 + x, y0 + wall - 27 - q * 32, { h: 11, shutters: o.shutters, flowers: q % 2 ? (o.flowers ?? 1) + q : null }); masonry(put, x0, y0 + wall - q * 32 + 1, w, 3, WALLS.cream, 4, 3); }
   if (o.ivy) for (let i = 0; i < 420; i++) { const x = hash(i, 1) * 26 * (1 - hash(i, 2) * 0.6), y = hash(i, 3) * wall; if (hash(Math.floor(x / 5), Math.floor(y / 5), 8) < 0.25) continue; put(['#1f5a3a', '#2f7a46', '#4c9d50', '#7cc460'][Math.floor(hash(i, 5) * 4)], x0 + x, y0 + y, 2, 1 + i % 2); }
   g.globalAlpha = 0.42; put('#1c1030', x0, y0, w, 4); g.globalAlpha = 0.22; put('#1c1030', x0, y0 + 4, w, 4); if (!o.bare) { g.globalAlpha = 0.4; put('#1c1030', wx + wing, y0, 5, wall); } g.globalAlpha = 1;
   // its roof
@@ -199,4 +199,4 @@ export const FURNITURE = {
   window: () => { const [img, put] = sheet(26, 28); windowAt(put, 6, 5, { w: 13, h: 14 }); return img; },
   plant: () => { const [img, put] = sheet(18, 26); blossom(put, 1, 0, 16, 15, 5, 4); for (let y = 0; y < 10; y++) { const q = 6 - (y > 6 ? 1 : 0); for (let x = -q; x < q; x++) put(y === 0 || x === -q || x === q - 1 ? INK : ['#7a3f24', '#a85c34', '#cf8050', '#eba878'][Math.max(0, Math.min(3, Math.round(2.4 - x / 3 + (hash(x + 9, y) - 0.5))))], 9 + x, 15 + y); } return { img, foot: 1, solid: [3, -7, 12, 7] }; },
 };
-export { timbered, masonry };
+export { timbered, masonry, windowAt, doorAt, tile, WALLS, ROOFS };

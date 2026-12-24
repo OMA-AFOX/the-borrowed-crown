@@ -52,13 +52,25 @@ export function makeUI(host) {
   }
   /** Something to read, with a button to close it */
   const read = (title, rows) => new Promise((done) => {
-    const ok = el('button', { type: 'button', textContent: 'Back', onclick: () => { win.remove(); done(); } }), win = el('div', { className: 'book' }, el('h2', { textContent: title }), el('ul', { className: 'todo' }, ...rows.map((r) => el('li', { className: r.done ? 'done' : '', textContent: `${r.done ? '✓' : '·'} ${r.text}` }))), el('ul', { className: 'menu' }, el('li', {}, ok)));
+    const ok = el('button', { type: 'button', textContent: 'Back', onclick: () => { win.remove(); done(); } }), win = el('div', { className: 'book' }, el('h2', { textContent: title }), el('ul', { className: 'todo' }, ...rows.map((r) => el('li', { className: r.done ? 'done' : '', textContent: r.plain ? r.text : `${r.done ? '✓' : '·'} ${r.text}` }))), el('ul', { className: 'menu' }, el('li', {}, ok)));
     open(win, 'middle'); win.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); ok.click(); } }; ok.focus({ preventScroll: true });
   });
   /** The name of a place, shown for a moment */
   function title(name) { const win = open(el('div', { className: 'place', textContent: name, role: 'status' }), 'high'); setTimeout(() => win.classList.add('gone'), 1700); setTimeout(() => win.remove(), 2300); }
+  /** One line alone in the middle of a dark screen. It waits to be pressed, or a few seconds */
+  const card = (line) => new Promise((done) => { const win = el('button', { type: 'button', className: 'card', textContent: line }), end = () => { clearTimeout(timer); now = null; win.classList.add('gone'); setTimeout(() => { win.remove(); done(); }, 420); }, timer = setTimeout(end, 2200 + line.length * 52); layer.append(win); win.onclick = end; now = { press: end }; win.focus({ preventScroll: true }); });
+  /** The windows of a fight: what to do on the left and how everyone is on the right */
+  function fight() {
+    const left = open(el('div', { className: 'orders' }), 'low'), right = open(el('div', { className: 'health' }), 'low'); let given = [];
+    const fill = (win, ...kids) => { [...win.children].forEach((c) => c.className !== 'back' && c.remove()); win.append(...kids); };
+    return {
+      rows(list) { given = list; fill(right, el('table', { ariaLabel: 'The company' }, el('tbody', {}, ...list.map((r) => el('tr', { className: `${r.now ? 'now' : ''} ${r.hp <= 0 ? 'out' : r.hp < r.max / 3 ? 'weak' : ''}` }, el('td', { textContent: r.name }), el('td', { textContent: r.hp }), el('td', { textContent: r.max })))))); },
+      choose(title, options, aim) { return new Promise((done) => { const wait = list(options); fill(left, el('h2', { textContent: title }), list.last); list.last.classList.toggle('two', options.length > 4); if (aim) { const all = [...list.last.querySelectorAll('button')]; all.forEach((b, i) => { b.onfocus = () => aim(i); b.onmouseenter = () => aim(i); }); aim(0); } wait.then((i) => { fill(left); done(i); }); }); },
+      message(line) { fill(left, el('p', { textContent: line, role: 'status' })); }, height: () => Math.round(right.getBoundingClientRect().height / px) + 4, close() { left.remove(); right.remove(); now = null; }, given: () => given,
+    };
+  }
   return {
-    say, menu, read, title, get busy() { return !!layer.querySelector('.speech, .book, .choice'); }, press: () => now?.press(), set low(v) { low = v; },
+    say, menu, read, title, card, fight, get busy() { return !!layer.querySelector('.speech, .book, .choice, .orders, .card'); }, press: () => now?.press(), set low(v) { low = v; },
     size(p, t) { px = p; text = t; layer.style.setProperty('--px', `${p}px`); layer.style.setProperty('--text', t); layer.querySelectorAll('.win').forEach((w) => { w.style.width = w.style.height = ''; dress(w); }); },
     get colour() { return colour; }, nextColour() { const all = Object.keys(COLOURS); colour = all[(all.indexOf(colour) + 1) % all.length]; try { localStorage.setItem('borrowed-crown-window', colour); } catch {} return colour; },
     remove: () => layer.remove(),
