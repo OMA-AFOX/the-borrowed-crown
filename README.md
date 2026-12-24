@@ -2,7 +2,7 @@
 
 A role-playing game in the style of the 16-bit classics, about two childhood friends in a travelling theatre, and an old crown at the bottom of the props box that should have stayed lost.
 
-**Under construction.** For now there's a title screen at [afox.im/experiments/the-borrowed-crown](https://afox.im/experiments/the-borrowed-crown/).
+**Under construction.** The title screen and the first village can be played at [afox.im/experiments/the-borrowed-crown](https://afox.im/experiments/the-borrowed-crown/).
 
 - [IDEA.md](IDEA.md): what the game is, and what's still to decide. It gives away the whole story, including the ending.
 - [SPEC.md](SPEC.md): the full plan. World, map, battles, enemies, bosses and build order.
@@ -15,7 +15,8 @@ Plain HTML, CSS and JavaScript, with nothing to install or build. Run it with `n
 - `sprites.js`: the six characters, drawn as rows of letters, from the front and the side.
 - `window.js`: the text windows.
 - `scene.js`: the title picture, all drawn in code.
-- `main.js`: the menu, the text box and what everyone says.
+- `main.js`: the title screen's menu and its short scene.
+- `engine/`, `world/`, `art/`, `music/`: the game itself. [PROGRESS.md](PROGRESS.md) explains how they fit together.
 - `design/logo.py`: makes the two title pictures.
 - `design/world-map.py`: draws the sketch of the world map.
 - `design/data.mjs`, `check.mjs` and `tables.mjs`: the battle numbers, a simulator that tests them, and the tables in SPEC.md.

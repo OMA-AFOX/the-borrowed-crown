@@ -623,21 +623,27 @@ Music is written in code for a small 16-bit orchestra: strings, woodwind, brass,
 
 ## 17. Build order
 
-Each step ends with something Arthur can play.
+Each step ends with something Arthur can play. **The world comes first and the real battles come later** (agreed December 2026). Timed presses are a proven idea, so they don't need testing before everything else.
 
-| Step | What | The question it answers |
+| Step | What | Done |
 | --- | --- | --- |
-| 1 | **One battle:** Tam, Corvin and Ottoline against three Bramble Hogs, then the Goose | Is the timing fun? |
-| 2 | **One place:** Little Wending, with everyone in it | Is it a nice place to be? |
-| 3 | **Scenes 1 to 6** | Do you like Corvin? |
-| 4 | **The rest of Act 1**, with the first corner of the world map, music, saving and phone controls | Would you want Act 2? |
-| 5 | Act 2, in full | |
-| 6 | Act 3, in full | |
-| 7 | Act 4, a chapter at a time | |
-| 8 | Act 5 and the ending | |
-| 9 | Side stories, the Souldier, and polish | |
+| 1 | **Little Wending**, as the pattern for every other place | First version, waiting for Arthur's thoughts |
+| 2 | **The rest of the world**, in story order starting in the west: places, people, conversations, scenes, music and secrets, with stand-in battles | |
+| 3 | **The real battles**, then Miller's Cut properly balanced, as the pattern for the other nine dangerous places | |
+| 4 | **The other dangerous places**, balanced one by one | |
+| 5 | **The ending**, made together with Arthur | |
+| 6 | Playing it through together, and polish | |
 
-**Act 1 goes on the experiments page by itself** when step 4 is done. The title screen stays up until then.
+**What a battle is given:** who's fighting and their state, the enemies, the place, and any scenes that interrupt it. **What it gives back:** won or lost, everyone's health, food used, coins, experience, and how many times Kneel was used. Nothing outside `battle/` may depend on anything else about it, so it can be rebuilt freely. Until step 3 there's a stand-in: the right screen and characters, and a plain Attack.
+
+**Balancing a dangerous place.** The hard part isn't one fight, it's ten in a row. So:
+
+- The simulator has to walk a whole place from door to boss, carrying health, food and Nerve from fight to fight. **It doesn't do this yet.** At the moment it plays each fight alone, at full health.
+- Each place has a rhythm: easy, easy, hard, a rest, something new, boss. Never more than three or four fights without a campfire or a way to recover.
+- The way through needs about half the fights. The rest can be dodged by someone struggling, or taken on by someone keen.
+- Group sizes, strength and where food is found all live in one file per place, so tuning takes minutes.
+
+**New places are added to the title screen's menu** as they're finished, so they can be tried straight away.
 
 ## 18. If something has to go
 

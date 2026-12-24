@@ -13,7 +13,7 @@ document.body.style.setProperty('--quill', `url(${bake(QUILL, { w: '#fffaf0', W:
 /** Sizes the window in whole art pixels and draws its frame */
 function dress() {
   const wide = Math.floor(innerWidth / px) - 8, small = innerWidth < 600;
-  const w = Math.min(wide, talking ? Math.max(280, Math.ceil((text * 26) / px)) : Math.ceil((text * 11.5) / px)), h = Math.ceil((text * (talking ? (small ? 6.3 : 5) : 5.6)) / px);
+  const w = Math.min(wide, talking ? Math.max(280, Math.ceil((text * 26) / px)) : Math.ceil((text * 11.5) / px)), h = Math.ceil((text * (talking ? (small ? 6.3 : 5) : 6.7)) / px);
   Object.assign(box.style, { width: `${w * px}px`, height: `${h * px}px`, backgroundImage: `url(${frame(w, h, colour).toDataURL()})` });
   document.body.classList.toggle('talking', talking);
   return h;
@@ -24,7 +24,7 @@ function fit() {
   const dpr = devicePixelRatio || 1, W = innerWidth * dpr, H = innerHeight * dpr, tall = innerHeight >= innerWidth;
   const s = Math.max(1, Math.floor(Math.min(W / (tall ? 190 : 380), H / 268)));
   px = s / dpr; text = Math.round(Math.max(20, Math.min(34, px * 8.6)));
-  const panel = text * 5.6;
+  const panel = text * 6.7;
   const w = Math.ceil(W / s), h = Math.ceil(H / s);
   scene.size(w, h, Math.round(panel / px) + 8 + (tall ? Math.round(h * 0.07) : 0));
   canvas.style.width = `${w * px}px`; canvas.style.height = `${h * px}px`;
@@ -34,10 +34,11 @@ function fit() {
   root.setProperty('--logo', tall ? '13%' : `${Math.max(px * 9, (innerHeight - panel) * 0.075)}px`);
   dress(); scene.draw(1.6, speaker, true);
 }
-addEventListener('resize', fit); fit();
+let playing = false;
+addEventListener('resize', () => playing || fit()); fit();
 const still = () => { if (calm.matches) scene.draw(1.6, speaker, true); };
 let last = 0;
-requestAnimationFrame(function tick(now) { requestAnimationFrame(tick); if (calm.matches || now - last < 48) return; last = now; scene.draw(now / 1000, speaker); });
+requestAnimationFrame(function tick(now) { requestAnimationFrame(tick); if (playing || calm.matches || now - last < 48) return; last = now; scene.draw(now / 1000, speaker); });
 
 const NAMES = { tam: 'Tam', corvin: 'Corvin', ottoline: 'Dame Ottoline', mortimer: 'Mortimer', pim: 'Pim', juniper: 'Captain Juniper' };
 const OPENING = [
@@ -61,6 +62,14 @@ const COMPANY = [
 ];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
+/** Off to the village. Nothing about it is loaded until somebody asks */
+async function visit(e) {
+  if (e?.target) e.target.textContent = 'One moment …';
+  const [{ play }, { default: world }] = await Promise.all([import('./engine/game.js'), import('./world/act1/wending.js')]);
+  playing = true; document.body.classList.add('playing'); canvas.setAttribute('aria-label', 'Little Wending, seen from above');
+  const game = play({ canvas, world, leave: () => { playing = false; document.body.classList.remove('playing'); fit(); menu(1); } });
+  if (location.hash === '#test') globalThis.game = game;
+}
 function menu(focus = 0) {
   speaker = null; talking = false; scene.crown('float'); dress();
   const item = (name, go) => el('li', {}, el('button', { type: 'button', textContent: name, onclick: go }));
@@ -68,7 +77,7 @@ function menu(focus = 0) {
     const names = Object.keys(COLOURS); colour = names[(names.indexOf(colour) + 1) % names.length]; e.target.textContent = `Window: ${colour}`; dress();
     try { localStorage.setItem('borrowed-crown-window', colour); } catch {}
   });
-  const list = el('ul', { className: 'menu' }, item('New game', () => { scene.crown('none'); talk(OPENING, 0); }), item('Meet the company', () => talk(COMPANY, 1)), paint);
+  const list = el('ul', { className: 'menu' }, item('New game', () => { scene.crown('none'); talk(OPENING, 0); }), item('Little Wending', visit), item('Meet the company', () => talk(COMPANY, 2)), paint);
   box.replaceChildren(list, el('p', { className: 'under', textContent: 'Under construction' }));
   const all = [...list.querySelectorAll('button')];
   list.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); } };

@@ -1,0 +1,58 @@
+// The windows you read and choose from. They're real page elements, so screen readers and any keyboard can use them.
+import { COLOURS, frame } from '../window.js';
+import { blip } from './sound.js';
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+export function makeUI(host) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let px = 3, text = 26, colour = 'Blue', low = false, now = null;
+  try { colour = localStorage.getItem('borrowed-crown-window') || colour; } catch {}
+  if (!COLOURS[colour]) colour = 'Blue';
+  const layer = el('div', { className: 'ui' }); host.append(layer);
+
+  /** Puts the silver frame round a window, in whole art pixels */
+  function dress(win) {
+    const box = win.getBoundingClientRect(), w = Math.ceil((box.width + 0.5) / px); win.style.width = `${w * px}px`; const h = Math.ceil(win.getBoundingClientRect().height / px); win.style.width = `${w * px}px`; win.style.height = `${h * px}px`;
+    win.style.backgroundImage = `url(${frame(w, h, colour).toDataURL()})`;
+  }
+  const open = (win, spot) => { win.classList.add('win', spot); layer.append(win); dress(win); return win; };
+  const list = (options, start = 0) => new Promise((done) => {
+    const ul = el('ul', { className: 'menu' }), all = options.map((o, i) => { const b = el('button', { type: 'button', textContent: o.name ?? o, onclick: () => done(i) }); ul.append(el('li', {}, b)); return b; });
+    ul.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1, s: 1, w: -1 }[e.key]; if (d) { e.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); blip(520); } };
+    list.last = ul; setTimeout(() => all[start].focus({ preventScroll: true }), 0);
+  });
+
+  /** One page of talk. Resolves when the player moves on. `options` turns it into a question and gives back which was picked */
+  function say(name, line, options) {
+    return new Promise((done) => {
+      const words = el('p', { ariaHidden: 'true' }), who = el('b', { ariaHidden: 'true', textContent: name ?? '', hidden: !name }), live = el('span', { className: 'sr', role: 'status', textContent: `${name ? `${name}: ` : ''}${line}` }), more = el('i', { ariaHidden: 'true' });
+      const page = el('button', { type: 'button', className: 'talk' }, who, words, more), win = el('div', { className: 'speech' }, page, live);
+      let shown = 0, timer; const pitch = 300 + ([...(name ?? 'x')].reduce((s, c) => s + c.charCodeAt(0), 0) % 9) * 34;
+      open(win, low ? 'low' : 'high');
+      const close = (v) => { clearInterval(timer); win.remove(); now = null; done(v); };
+      const full = () => { clearInterval(timer); shown = line.length; words.textContent = line; page.classList.add('done'); if (options) { more.remove(); const wait = list(options), box = open(el('div', { className: 'choice' }, list.last), low ? 'above' : 'under'); wait.then((i) => { box.remove(); close(i); }); } };
+      const press = () => { if (shown < line.length) full(); else if (!options) close(); };
+      page.onclick = press; now = { press };
+      if (calm.matches) full(); else timer = setInterval(() => { shown++; words.textContent = line.slice(0, shown); if (shown % 3 === 1 && name && /\w/.test(line[shown - 1] ?? '')) blip(pitch, 0.03); if (shown >= line.length) full(); }, 22);
+      page.focus({ preventScroll: true });
+    });
+  }
+  /** A list to choose from in the middle of the screen, with some words above it */
+  async function menu(title, options, start) {
+    const wait = list(options, start), win = open(el('div', { className: 'book' }, el('h2', { textContent: title }), list.last), 'middle'), esc = new Promise((r) => { win.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); r(-1); } }; });
+    const i = await Promise.race([wait, esc]); win.remove(); return i;
+  }
+  /** Something to read, with a button to close it */
+  const read = (title, rows) => new Promise((done) => {
+    const ok = el('button', { type: 'button', textContent: 'Back', onclick: () => { win.remove(); done(); } }), win = el('div', { className: 'book' }, el('h2', { textContent: title }), el('ul', { className: 'todo' }, ...rows.map((r) => el('li', { className: r.done ? 'done' : '', textContent: `${r.done ? '✓' : '·'} ${r.text}` }))), el('ul', { className: 'menu' }, el('li', {}, ok)));
+    open(win, 'middle'); win.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); ok.click(); } }; ok.focus({ preventScroll: true });
+  });
+  /** The name of a place, shown for a moment */
+  function title(name) { const win = open(el('div', { className: 'place', textContent: name, role: 'status' }), 'high'); setTimeout(() => win.classList.add('gone'), 1700); setTimeout(() => win.remove(), 2300); }
+  return {
+    say, menu, read, title, get busy() { return !!layer.querySelector('.speech, .book, .choice'); }, press: () => now?.press(), set low(v) { low = v; },
+    size(p, t) { px = p; text = t; layer.style.setProperty('--px', `${p}px`); layer.style.setProperty('--text', t); layer.querySelectorAll('.win').forEach((w) => { w.style.width = w.style.height = ''; dress(w); }); },
+    get colour() { return colour; }, nextColour() { const all = Object.keys(COLOURS); colour = all[(all.indexOf(colour) + 1) % all.length]; try { localStorage.setItem('borrowed-crown-window', colour); } catch {} return colour; },
+    remove: () => layer.remove(),
+  };
+}

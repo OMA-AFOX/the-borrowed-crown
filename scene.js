@@ -46,7 +46,7 @@ function airship() {
   return c;
 }
 /** The wagon is 176 wide. The boards of the stage are 88 down from the top. */
-function wagon() {
+export function wagon() {
   const [c, g] = layer(180, 128);
   // wheels and bed
   for (const x of [34, 146]) { disc(g, INK, x, 106, 17); disc(g, '#9a5a34', x, 106, 15); disc(g, '#5f3327', x, 106, 11); for (let a = 0; a < 8; a++) for (let q = 0; q < 14; q++) R(g, '#c98a4b', x + Math.cos(a * Math.PI / 4) * q - 1, 106 + Math.sin(a * Math.PI / 4) * q, 2, 1); disc(g, '#ffd23f', x, 106, 3); }

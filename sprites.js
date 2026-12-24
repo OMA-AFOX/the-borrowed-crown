@@ -16,6 +16,7 @@ export const CAST = {
     side: [
       '......o...o.....', '.....oO..oO.....', '.....oBo.oBo....', '.....oBBooBBo...', '....olloooooOo..', '...olloooooooO..', '...oooooooooOO..', '...okooooooOoO..', '..ooeooooccoOO..', 'kocccoocccccO...', '.cccccccccCC....', '...CccccCC......', '......CCC.......',
       '.....ttttttT....', '....tTtttttTT...', '....TwbbbbBtTt..', '....wbwwwbB.tTT.', '....bbwwWWB..T..', '....bbwWWBB.....', '....yyooOYB.....', '....nnnnnNN.....', '.....nnnNN......', '.....nNnN.......', '....mMmMM.......', '...mmMMMM.......'],
+    plain: { head: { k: 'o', e: 'o', c: 'o', C: 'O', B: 'O' }, body: { W: 'b', y: 'B', Y: 'B', k: 'n' } },
     tail: TAIL,
   },
   corvin: {
@@ -26,6 +27,8 @@ export const CAST = {
     side: [
       '........uU......', '......uUU.......', '.....uUUuuu.....', '....uUaUuuuu....', '....UaUUuuuud...', '....UUUuuuuud...', '...uUuuuuuuud...', '...uwweuuuudd...', '..yuweuuuuudd...', 'yyyyuuuuuuud....', '.YYYuuuuuudd....', '....uuuuudd.....', '.....duudd......',
       '....wwwwwwWW....', '....wWwwwWwWr...', '....uwwWwWrqrR..', '...uUuuurqrrrR..', '...uUuuurqrrRR..', '...uUuuurrrrRR..', '....uuudrrrrRRR.', '....duuurrrrRRR.', '.....dudrrrRRRR.', '......m.RRRRRR..', '......mM........', '....mmMMM.......'],
+    back: ['.........U......', '......UuU.......', '.....uuUu.......', '....uUUUuuu.....', '...uUaUUuuuu....', '...uUUUuuuuud...', '...uUuuuuuuud...', '...uUuuuuuuud...', '...uuuuuuuuud...', '...uuuuuuuuud...', '....uuuuuuud....', '....duuuuuud....', '.....dduudd.....',
+      '...wwwwwwwwWW...', '..wwWwwWwwWwrR..', '..rqrrrrrrrrrR..', '.rqrrrRrrRrrrRR.', '.rqrrrRrrRrrrRR.', '.rqrrrRrrRrrrRR.', '.rrrrrRrrRrrrRR.', '.rrrrRrrrRrrrRR.', '.rrRrRrrrRrrRRR.', '.RRR.RRRRR.RRR..', '......m..M......', '....mmM.mMM.....'],
     // Both wings thrown up, for a bow or a big speech
     wings: [[-5, 5, ['uu......', 'Uuu.....', 'UUuu....', 'aUUuu...', '.aUUuuu.', '..aUUuuu', '..rqUuuu', '...rqrrr', '....rrrr']], [13, 5, ['......ud', '.....uud', '....uudd', '...uuudd', '.uuuudd.', 'uuuudd..', 'uuudRR..', 'rrrRR...', 'rrRR....']]],
     up: ['...wwwwwwwwWW...', '....wWwwWwwW....', '....uwWWwWud....', '....uUuuuudd....', '....uUuuuudd....', '....uUuuuudd....', '....uuuuuudd....', '....duuuuudd....', '.....duuudd.....', '......m..M......', '......m..M......', '....mmM.mMM.....'],
@@ -39,6 +42,7 @@ export const CAST = {
     side: [
       '.......yy.......', '.....y.yy.y.....', '.....yyrryY.....', '....YYYYYYYY....', '....hllhhhhhH...', '...hllhhhhhhhH..', '...hlhhhhhHhhH..', '...hvvhhhhHHhH..', '..chehhhhhhhhH..', 'eccchhhhhhhhH...', '.cccccchhhhHH...', '..CcccccchH.....', '....CCccCC......',
       '....wwwWwwW.....', '....wwWwwWwV....', '....vwwwwvvV....', '...avvvavvvV....', '...avvvavVvV....', '...avvhhvVVV....', '....vvhHvvV.....', '....avvvvvV.....', '...avvvVvvvV....', '...avvvVvvvVV...', '..avvvVvvvvVVV..', '..aVVvVVvvVVVVV.'],
+    plain: { head: { e: 'h', p: 'h', c: 'h', C: 'H', v: 'h', r: 'Y' }, body: { y: 'v' } },
     skirt: true,
   },
   mortimer: {
@@ -49,6 +53,7 @@ export const CAST = {
     side: [
       '................', '........ss......', '.......sSSs.....', '....wwwkkSSs....', '...wwwkkkkwww...', '..wwwkkkkkwwwW..', '..wwkkkkkkwwwW..', '..wkkekkkwwwwW..', '.wwkkkkkwwwwWW..', 'KwwwkkwwwwwwWW..', '.wwwwwwwwwWW....', '..WWwwwwWWW.....', '....WWWWW.......',
       '....xxxxxXX.....', '...xxlgxxxgX....', '...xlggxxxXG....', '...lgggxxXXG....', '...lgyggxxXG....', '...lgggkkXGG....', '...lgggkKGGG....', '....ggggGGG.....', '....nnnnNNN.....', '.....nnNNN......', '....mmMmMM......', '...mmMMMMM......'],
+    plain: { head: { e: 's', k: 's', K: 'S', w: 's', W: 'S' }, body: { y: 'g' } },
     tool: [15, 6, ['.xxxxx', 'XxxxxX', '.XXXX.', '..mM..', '..mM..', '..mM..', '..mM..', '..mM..', '..mM..', '.kmM..', '.KkM..', '..mM..', '..mM..']],
   },
   pim: {
@@ -59,6 +64,7 @@ export const CAST = {
     side: [
       '................', '................', '................', '.......p..p.....', '.....pPpaPp.p...', '....pPapPpaPpp..', '....paPpapPpPp..', '...ccppPpapPpPp.', '...ccccpPpPapP..', '...cccccpPpPpPp.', '..yyyyycpPapPP..', '..yewyccPpPpPp..', '..yyyyccpPpPP...',
       'eccccccCpPpPp...', '.CCcccCCPpP.....', '....wwwttTT.....', '....wwttTTT.....', '..rrwwtTTTT.....', '..rwrcctTTT.....', '..rwrcCTTT......', '..rrRwttTT......', '....nnnNNN......', '.....nnNN.......', '.....nNnN.......', '....mmMMM.......'],
+    plain: { head: { c: 'p', C: 'P', y: 'p', e: 'a', w: 'P' }, body: { e: 'p', c: 't', C: 'T', w: 't', W: 'T', r: 't', R: 'T' } },
   },
   juniper: {
     colours: { k: INK, o: '#aeb4cc', O: '#6c7196', l: '#dfe4f4', B: '#4b4468', c: '#ffffff', C: '#b9bdd6', e: '#17101f', b: '#8a5030', D: '#54301f', x: '#64e0dc', X: '#1f8a98', y: '#ffd23f', Y: '#d08a22', w: '#f4ead8', a: '#b06c3e', n: '#d9c49a', N: '#94794f', m: '#6b3d27', M: '#38201a' },
@@ -68,6 +74,7 @@ export const CAST = {
     side: [
       '......o...o.....', '.....oO..oO.....', '.....oBbboBo....', '....abbbbbbDo...', '...abbbbbbbbD...', '...yyyDDDDDDD...', '..yxXybbbbbbD...', '...yyyooooDDO...', '..oooooooloOO...', 'eocccoolllllO...', '.cccccccccCC....', '...CccccCC......', '......CCC.......',
       '.....yyyyyY.....', '....yYyyyyYyY...', '....aYYYYbDyyY..', '....abbbabD.YY..', '....abbbabD.....', '....abbabbD.....', '....yyooOYD.....', '....abbbbbD.....', '...abnnnNbDD....', '.....nNnN.......', '....mMmMM.......', '...mmMMMM.......'],
+    plain: { head: { k: 'o', e: 'o', c: 'o', C: 'O', B: 'O', y: 'D', x: 'b', X: 'b' }, body: { w: 'b', Y: 'D', y: 'y' } },
     tail: TAIL,
   },
 };
@@ -75,10 +82,10 @@ export const CROWN = ['y..y..y', 'yl.y.Yy', 'ylyyyYy', 'yryxyrY', 'YYYYYYY'];
 export const QUILL = ['wwWW........', '.wwwwWW.....', '.WwwwwwwW...', '..WWwwwwwyy.', '....WWWWW.yy'];
 
 /** Turns rows of letters into a small picture with an outline */
-export function bake(rows, colours, layers = [], w = 28, h = 29) {
+export function bake(rows, colours, layers = [], w = 28, h = 29, over = []) {
   const a = Array.from({ length: h }, () => Array(w).fill(null));
   const put = (ox, oy, rs) => rs.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.' && a[y + oy] && x + ox < w) a[y + oy][x + ox] = colours[c] ?? '#f0f'; }));
-  layers.forEach(([x, y, rs]) => put(x + 5, y + 2, rs)); put(5, 2, rows);
+  layers.forEach(([x, y, rs]) => put(x + 5, y + 2, rs)); put(5, 2, rows); over.forEach(([x, y, rs]) => put(x + 5, y + 2, rs));
   const el = document.createElement('canvas'); el.width = w; el.height = h; const g = el.getContext('2d');
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const c = a[y][x] || (a[y - 1]?.[x] || a[y + 1]?.[x] || a[y][x - 1] || a[y][x + 1] ? INK : null);
@@ -86,16 +93,31 @@ export function bake(rows, colours, layers = [], w = 28, h = 29) {
   }
   return el;
 }
-/** Every picture of one person: { front: [stand, step, step], side: [stand, step, step], up } */
-export function person(id) {
-  const p = CAST[id], out = {}, tool = p.tool ? [p.tool] : [];
+const blank = '................';
+const swap = (rows, map) => rows.map((r) => [...r].map((c) => map[c] ?? c).join(''));
+/**
+ * Every picture of one person: { front, side, back }, each [stand, step, step].
+ * p: { colours, front, side, back?, plain?, skirt?, walk?, tail?, tool?, child? }. `plain` turns the front into a back by
+ * painting the face out, letter by letter.
+ */
+export function pictures(p) {
+  const tool = p.tool ? [p.tool] : [], back = p.back ?? [...swap(p.front.slice(0, 13), p.plain?.head ?? {}), ...swap(p.front.slice(13), p.plain?.body ?? {})];
+  // A child is the same drawing with a shorter body
+  const small = (rows) => (p.child ? rows.filter((_, y) => ![15, 17, 20].includes(y)) : rows), drop = p.child ? 3 : 0;
   // From the front, a step lifts one foot. A skirt sways instead
-  const lift = (half) => p.front.map((row, y) => (y < 21 ? row : [...row].map((c, x) => ((half ? x >= 8 : x < 8) ? (p.front[y + 1] ?? '................')[x] : c)).join('')));
+  const lift = (rows, half) => rows.map((row, y) => (y < 21 ? row : [...row].map((c, x) => ((half ? x >= 8 : x < 8) ? (rows[y + 1] ?? blank)[x] : c)).join('')));
   const sway = (rows, d) => rows.map((row, y) => (y < 22 ? row : d > 0 ? `.${row.slice(0, 15)}` : `${row.slice(1)}.`));
-  const bodies = p.skirt ? [p.front, sway(p.front, 1), sway(p.front, -1)] : [p.front, lift(0), lift(1)];
-  out.front = bodies.map((rows) => bake(rows, p.colours, [...tool, ...(p.tail ? [p.tail.front] : [])]));
-  const legs = p.walk ?? LEGS, sides = p.skirt ? [p.side, sway(p.side, 1), sway(p.side, -1)] : [p.side, [...p.side.slice(0, 20), ...legs.a], [...p.side.slice(0, 20), ...legs.b]];
-  out.side = sides.map((rows) => bake(rows, p.colours, p.tail ? [p.tail.side] : []));
+  const steps = (rows) => (p.skirt ? [rows, sway(rows, 1), sway(rows, -1)] : [rows, lift(rows, 0), lift(rows, 1)]);
+  const legs = p.walk ?? LEGS, sides = p.skirt ? steps(p.side) : [p.side, [...p.side.slice(0, 20), ...legs.a], [...p.side.slice(0, 20), ...legs.b]];
+  const make = (rows, layers, over) => { const r = small(rows); return bake([...Array(drop).fill(blank), ...r], p.colours, layers.map(([x, y, s]) => [x, y + drop, s]), 28, 29, over.map(([x, y, s]) => [x, y + drop, s])); };
+  return {
+    front: steps(p.front).map((r) => make(r, [...tool, ...(p.tail ? [p.tail.front] : [])], [])),
+    side: sides.map((r) => make(r, p.tail ? [p.tail.side] : [], [])),
+    back: steps(back).map((r) => make(r, [], p.tail ? [p.tail.back ?? [6, 12, p.tail.front[2]]] : [])),
+  };
+}
+export function person(id) {
+  const p = CAST[id], out = pictures(p);
   if (p.up) out.up = bake([...p.front.slice(0, 13), ...p.up], p.colours, p.wings);
   return out;
 }
