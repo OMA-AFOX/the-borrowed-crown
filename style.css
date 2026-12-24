@@ -8,20 +8,26 @@ h1 { position: fixed; left: 0; right: 0; top: var(--logo, 7%); margin: 0; text-a
 h1 img { image-rendering: pixelated; }
 .home { position: fixed; z-index: 2; top: max(14px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); padding: 6px 12px 8px; background: #fff1d6; color: #1c1530; font-size: 21px; line-height: 1; text-decoration: none; box-shadow: 0 0 0 2px #1c1530; }
 .home:hover { background: #ffd23f; }
-.window { position: fixed; left: 50%; bottom: max(calc(var(--px) * 5), env(safe-area-inset-bottom)); translate: -50% 0; width: min(calc(var(--px) * 270), calc(100vw - 24px)); height: var(--box); padding: calc(var(--px) * 5) calc(var(--px) * 8); background: linear-gradient(#a02149, #57123b); border: var(--px) solid #ffd23f; box-shadow: 0 0 0 var(--px) #1c1530, inset 0 0 0 var(--px) #1c1530; display: flex; flex-direction: column; justify-content: center; }
+.window { position: fixed; left: 50%; bottom: max(calc(var(--px) * 5), env(safe-area-inset-bottom)); translate: -50% 0; padding: calc(var(--px) * 6) calc(var(--px) * 10); background-size: 100% 100%; image-rendering: pixelated; display: flex; flex-direction: column; justify-content: center; text-shadow: var(--px) var(--px) 0 #0b0820; }
+.talking .window { bottom: auto; top: max(calc(var(--px) * 5), env(safe-area-inset-top)); font-size: calc(var(--text) * 1.12px); padding: calc(var(--px) * 6) calc(var(--px) * 10); justify-content: flex-start; }
+.talking h1, .talking .home { visibility: hidden; }
 button { all: unset; box-sizing: border-box; cursor: pointer; }
 :focus-visible { outline: 3px solid #fffaf0; outline-offset: 3px; }
 .menu { list-style: none; margin: 0 auto; padding: 0; width: max-content; }
-.menu button { display: block; padding: 0.16em 0.5em 0.16em 1.1em; min-width: 9em; position: relative; }
-.menu button:focus-visible { outline: none; }
-.menu button:hover, .menu button:focus { color: #ffe173; }
-.menu button::before { content: ''; position: absolute; left: 0.3em; top: 50%; translate: 0 -45%; border: 0.24em solid transparent; border-left: 0.36em solid #ffd23f; opacity: 0; }
+.menu button { display: block; padding: 0.02em 0; position: relative; }
+.menu button:focus-visible, .talk:focus-visible { outline: none; }
+.menu button:hover { color: #ffe173; }
+/* The pointer is a quill */
+.menu button::before { content: ''; position: absolute; right: calc(100% - var(--px) * 1); top: 50%; translate: 0 -40%; width: calc(var(--px) * 22); height: calc(var(--px) * 10); background: var(--quill) 0 0 / 100% 100%; image-rendering: pixelated; opacity: 0; }
 .menu:not(:focus-within) li:first-child button::before, .menu button:focus::before { opacity: 1; }
-.under { margin: 0.35em 0 0; text-align: center; color: #ffd9a8; font-size: 0.82em; }
-.talk { display: flex; flex: 1; gap: calc(var(--px) * 6); align-items: center; width: 100%; min-height: 0; }
-.talk canvas { flex: none; width: calc(var(--px) * 28); height: calc(var(--px) * 28); image-rendering: pixelated; }
-.talk .words { flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-.talk b { font-weight: 400; color: #ffe173; }
-.talk p { margin: 0.1em 0 0; text-wrap: pretty; }
-.talk .go { flex: none; align-self: flex-end; color: #ffe173; font-size: 0.85em; }
+.under { margin: 0.2em 0 0; text-align: center; color: #c9cdf0; font-size: 0.8em; }
+.talk { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; position: relative; width: 100%; }
+.talk b { display: block; font-weight: 400; }
+.talk b[hidden] { display: none; }
+.talk p { margin: 0; text-wrap: pretty; }
+.talk b:not([hidden]) + p { padding-left: 0.6em; }
+.talk i { position: absolute; right: 0; bottom: calc(var(--px) * -1); width: calc(var(--px) * 7); height: calc(var(--px) * 4); background: #fffaf0; clip-path: polygon(0 0, 100% 0, 50% 100%); visibility: hidden; }
+.talk.done i { visibility: visible; animation: nudge 0.8s steps(2, jump-none) infinite; }
+@keyframes nudge { to { translate: 0 calc(var(--px) * 2); } }
+@media (prefers-reduced-motion: reduce) { .talk.done i { animation: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

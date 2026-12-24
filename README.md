@@ -12,7 +12,8 @@ A role-playing game in the style of the 16-bit classics, about two childhood fri
 
 Plain HTML, CSS and JavaScript, with nothing to install or build. Run it with `npx serve .`
 
-- `sprites.js`: the six characters, drawn as rows of letters.
+- `sprites.js`: the six characters, drawn as rows of letters, from the front and the side.
+- `window.js`: the text windows.
 - `scene.js`: the title picture, all drawn in code.
 - `main.js`: the menu, the text box and what everyone says.
 - `design/logo.py`: makes the two title pictures.

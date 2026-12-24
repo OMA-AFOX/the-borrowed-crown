@@ -1,5 +1,6 @@
 // The title picture: a sunny hill, the company's wagon with its stage open, and everyone late for the show.
 import { INK, CROWN, bake, person } from './sprites.js';
+const GOLD = { y: '#ffd23f', l: '#fff3b0', Y: '#c9851f', r: '#e23b50', x: '#35c4b4' };
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const rng = (s) => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296;
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -8,8 +9,7 @@ const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Mat
 const disc = (g, c, cx, cy, r, squash = 1) => { g.fillStyle = c; const h = Math.round(r * squash); for (let y = -h; y <= h; y++) { const w = Math.round(Math.sqrt(1 - (y / (h + 0.5)) ** 2) * r); g.fillRect(Math.round(cx - w), Math.round(cy) + y, w * 2, 1); } };
 
 const cast = Object.fromEntries(['tam', 'corvin', 'ottoline', 'mortimer', 'pim', 'juniper'].map((id) => [id, person(id)]));
-const crown = bake(CROWN);
-export const portrait = (id) => cast[id];
+const crown = bake(CROWN, GOLD, [], 17, 10);
 
 function sky(g, w, h, horizon) {
   const stops = [[0, '#2f7fd6'], [0.35, '#58aeea'], [0.62, '#9ad7f2'], [0.82, '#fdeec2'], [1, '#ffd79a']].map(([p, c]) => [p, hex(c)]);
@@ -98,15 +98,20 @@ function land(g, w, h, base) {
 
 export function makeScene(canvas) {
   const g = canvas.getContext('2d'), cart = wagon(), ship = airship(), clouds = [cloud(3, 92), cloud(8, 62), cloud(21, 120), cloud(33, 46)];
-  let w, h, base, ground, heavens;
+  let w, h, base, ground, heavens, last = 0, crownAt = 'float', given = 0;
+  // Everyone has a spot of their own. Two of them wander about when nobody's talking
+  const actors = Object.fromEntries(Object.keys(cast).map((id) => [id, { x: null, to: null, face: 0, frame: 0, hop: 0 }]));
+  const home = (id) => { const edge = Math.min(84, w / 2 - 17), wide = w > 260; return { corvin: [20, 91], ottoline: [-48, 91], mortimer: [edge, 122], juniper: wide ? [114, 130] : [50, 135], pim: [-edge, 123], tam: [-36, 132] }[id]; };
+  const WANDER = { tam: [-52, -10], juniper: [96, 122] };
   const size = (W, H, floor) => {
     w = canvas.width = W; h = canvas.height = H; base = Math.round(H - floor - 56);
     [heavens] = [layer(w, h)].map(([c, q]) => (sky(q, w, h, base), c)); [ground] = [layer(w, h)].map(([c, q]) => (land(q, w, h, base), c));
   };
   const shadow = (x, y, q) => { g.globalAlpha = 0.28; disc(g, '#1f4a38', x, y, q, 0.3); g.globalAlpha = 1; };
+  let was = null, since = -9;
   /** `speaker` hops a little while they talk */
-  const draw = (t, speaker) => {
-    const beat = (o) => (Math.sin(t * 2.4 + o) > 0.2 ? 1 : 0), cx = Math.round(w / 2), top = base - 82;
+  const draw = (t, speaker, still = false) => {
+    const cx = Math.round(w / 2), top = base - 82;
     g.drawImage(heavens, 0, 0);
     clouds.forEach((c, i) => { const span = w + c.width, x = Math.round(((i * 0.31 + 0.12) * span + t * (1.2 + i * 0.5)) % span - c.width); g.drawImage(c, x, Math.round(base * [0.34, 0.08, 0.52, 0.22][i])); });
     const sx = Math.round((t * 5 + w * 0.12) % (w + 90) - 70); g.drawImage(ship, sx, Math.round(base * 0.3 + Math.sin(t * 0.8) * 3)); if (Math.floor(t * 14) % 2) R(g, INK, sx + 14, Math.round(base * 0.3 + Math.sin(t * 0.8) * 3) + 33, 2, 8); else R(g, INK, sx + 14, Math.round(base * 0.3 + Math.sin(t * 0.8) * 3) + 36, 2, 2);
@@ -116,16 +121,36 @@ export function makeScene(canvas) {
     // bunting out to two poles, and lanterns that glow
     for (const d of [-1, 1]) { const px = cx + d * 128; R(g, INK, px - 1, top + 26, 4, 96); R(g, '#9a5a34', px, top + 27, 2, 95); for (let i = 0; i <= 40; i++) { const k = i / 40, x = cx + d * (88 + 40 * k), y = top + 20 + 8 * k + Math.sin(k * Math.PI) * 11; R(g, INK, x, y, 1, 1); if (i % 8 === 4) { const c = ['#ffd23f', '#f27c9b', '#fffaf0', '#b07be0', '#f5812f'][(i / 8) | 0], s = Math.round(Math.sin(t * 2 + i) * 0.7); for (let q = 0; q < 6; q++) R(g, c, x - 3 + (q >> 1) + (q > 3 ? s : 0), y + 1 + q, 6 - (q >> 1) * 2, 1); } } }
     for (const x of [-60, -30, 30, 60]) { const on = Math.sin(t * 9 + x) > -0.6; R(g, INK, cx + x - 3, top + 83, 6, 4); R(g, on ? '#fff3b0' : '#ffd23f', cx + x - 2, top + 82, 4, 3); }
-    const stand = (id, x, y, o, sh = 9) => { const talk = speaker === id && Math.sin(t * 13) > 0; if (sh) shadow(x, y - 1, sh); g.drawImage(cast[id], x - 12, y - 26 - (talk ? 2 : 0) + beat(o) * (talk ? 0 : 1)); };
-    // on stage, with the crown
-    stand('corvin', cx + 20, top + 90, 0.5, 0); g.drawImage(crown, cx + 10, top + 46 + Math.round(Math.sin(t * 2.2) * 1.5) - (speaker === 'corvin' ? 2 : 0));
-    const tw = (t * 1.3) % 2; if (tw < 0.5) { const x = cx + 22, y = top + 47; R(g, '#ffffff', x - 2, y, 5, 1); R(g, '#ffffff', x, y - 2, 1, 5); }
-    stand('ottoline', cx - 50, top + 90, 2, 0);
-    const edge = Math.min(84, w / 2 - 17), wide = w > 260; // on a phone everyone squeezes in
-    stand('mortimer', cx + edge, top + 121, 1.2); stand('juniper', cx + (wide ? 112 : 50), top + (wide ? 129 : 134), 3.1);
-    stand('pim', cx - edge, top + 122, 4); stand('tam', cx - 36, top + 130, 0);
+    const dt = Math.min(0.1, Math.max(0, t - last)); last = t;
+    const place = (id, order) => {
+      const a = actors[id], [hx, hy] = home(id), wander = w > 260 && WANDER[id]; a.x ??= hx;
+      let goal = hx;
+      if (id === 'tam' && crownAt === 'give') goal = 2;
+      else if (!speaker && wander && !still) goal = wander[Math.floor(t / 5 + order) % 2];
+      const gap = goal - a.x, moving = Math.abs(gap) > 0.6 && !still;
+      if (moving) a.x += Math.sign(gap) * Math.min(Math.abs(gap), dt * (speaker ? 42 : 20)); else if (still) a.x = hx;
+      // Facing: the way they're walking, or towards whoever is talking
+      const look = speaker && speaker !== id ? actors[speaker].x - a.x : 0;
+      const dir = moving ? Math.sign(gap) : Math.abs(look) > 6 ? Math.sign(look) : 0;
+      const step = moving ? [0, 1, 0, 2][Math.floor(t * (speaker ? 9 : 6)) % 4] : 0, set = cast[id], big = id === 'corvin' && cheer;
+      const img = big ? set.up : dir ? set.side[step] : set.front[step], hop = speaker === id && t - since < 0.28 ? Math.round(Math.sin(((t - since) / 0.28) * Math.PI) * 4) : 0;
+      const x = Math.round(cx + a.x), y = top + hy;
+      if (hy > 100) shadow(x, y - 1, 8);
+      if (dir > 0) { g.save(); g.translate(x + 14, 0); g.scale(-1, 1); g.drawImage(img, 0, y - 27 - hop); g.restore(); } else g.drawImage(img, x - 13, y - 27 - hop);
+      return [x, y - hop];
+    };
+    if (speaker !== was) { was = speaker; since = t; }
+    const cheer = crownAt === 'worn' && speaker === 'corvin';
+    const [kx, ky] = place('corvin', 0); place('ottoline', 1); place('pim', 2); place('mortimer', 3);
+    const [tx, ty] = place('tam', 0); place('juniper', 1);
+    // The crown: over the stage on the title screen, then handed up from Tam to Corvin
+    const worn = [kx - 8, ky - 30];
+    if (crownAt === 'give' && still) crownAt = 'worn';
+    if (crownAt === 'float') { const fy = top + 38 + (still ? 0 : Math.round(Math.sin(t * 2.2) * 1.5)); g.drawImage(crown, kx - 8, fy); if ((t * 1.3) % 2 < 0.5) { R(g, '#ffffff', kx - 5, fy + 4, 5, 1); R(g, '#ffffff', kx - 3, fy + 2, 1, 5); } }
+    else if (crownAt === 'worn') g.drawImage(crown, ...worn);
+    else if (crownAt === 'give') { if (Math.abs(actors.tam.x - 2) < 1) given ||= t; const k = given ? Math.min(1, (t - given) / 0.7) : 0, from = [tx - 8, ty - 36]; g.drawImage(crown, Math.round(from[0] + (worn[0] - from[0]) * k), Math.round(from[1] + (worn[1] - from[1]) * k - Math.sin(k * Math.PI) * 22)); if (k === 1) crownAt = 'worn'; }
     // petals on the wind
     for (let i = 0; i < 12; i++) { const x = (i * 97 + t * (14 + (i % 4) * 5)) % (w + 20) - 10, y = (i * 53 + t * 7 + Math.sin(t + i) * 9) % (h - 20); R(g, i % 3 ? '#ffc2d1' : '#fff4d6', x, y, Math.sin(t * 4 + i) > 0 ? 2 : 1, 1); }
   };
-  return { size, draw };
+  return { size, draw, crown: (where) => { crownAt = where; given = 0; } };
 }

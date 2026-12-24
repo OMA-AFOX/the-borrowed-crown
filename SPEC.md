@@ -181,7 +181,7 @@ Corvin's crown move, from the crown until the end of Act 2. It costs nothing and
 
 - **Its rhythm is unlike anything else in the game:** three slow beats, a held breath, then one more. *One. Two. Three. … Now.*
 - Two story fights reach a point where the only thing left is to use it: the Stag, and the Duke's Champion.
-- The game counts. Afterwards he takes longer to answer, his portrait changes a little, and the campfire talk goes slightly wrong.
+- The game counts. Afterwards he takes longer to answer, the way he stands changes a little, and the campfire talk goes slightly wrong.
 - **Morrow uses it on you at the end.** Same three beats, same breath. A perfect block turns it aside.
 - **The count only changes words.** Used twice: *"You only asked when you had to. Did that make it all right?"* Three to nine: *"You always had such good reasons."* Ten or more: *"Fourteen times you asked him for more. I counted. He did too."* The last fight is the same for everyone.
 
@@ -447,8 +447,12 @@ About ninety minutes in all. Each is one good idea that takes ten to fifteen min
 
 ## 13. Look
 
-- **Size.** 384 × 216 pixels, scaled by whole numbers, as on the title screen. Tiles are 16 pixels. People are about 18 × 24, and each needs walking in four directions, a battle set of about twelve poses, and eight expressions for talking.
-- **Portraits**, 48 × 48, in the text box for the main cast. Corvin has the most, because you're meant to notice his face changing.
+- **The benchmark is Final Fantasy VI**: how its people are built and shaded, and how its text windows look. The colours and mood stay our own, bright and warm as on the title screen. All the characters and drawings are original.
+- **Size.** 384 × 216 pixels, scaled by whole numbers, as on the title screen. Tiles are 16 pixels.
+- **People** are 16 pixels wide and about 25 tall, with three or four shades of every colour and a dark outline. Everyone needs a front, a side and a back view, each with a standing picture and two steps. The front and side are done for the first six, in `sprites.js`. The main cast also gets acting poses: arms up, head down, surprised, laughing, kneeling, asleep.
+- **People act with their bodies.** They turn to face whoever's speaking, hop when they start to talk, and walk to each other, as in FF6. It does more than a portrait can.
+- **Text windows** sit at the top of the screen: bands of deep blue in a bevelled silver frame, white letters with a hard black shadow, the name on its own line. The player can change the colour. They're drawn by `window.js`, and battles and menus use the same ones.
+- **Portraits**, 48 × 48, only in the Company Book. Corvin's changes as the story goes on, and nobody points it out.
 - **Battles** use larger enemy drawings, up to 128 pixels, still but breathing, with detail the map sprites can't have.
 - **Colour tells the story.** Every region has its own palette. The Hush drains it in front of you, tile by tile. The crown is the only thing in the game with pure gold in it, until the last scene, when the lantern has it.
 - **Light.** Morning, day, evening and night on the map, mostly bright. Lamps, windows and fires glow.
