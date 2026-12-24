@@ -12,13 +12,13 @@
 
 ## 1. The world
 
-**The Round** is a ring of land with a sea in the middle. The sea is called **the Lull**. Nothing lives in it, no wind blows on it, and every map leaves it blank. Sailors won't cross it. Everyone has a different reason why, and none of them is right.
+Two continents, a chain of windy islands between them, and a few places nobody mentions. Most people in the west have never been to the east. They'll tell you about it anyway.
 
-The player sees that blank space on the map from the first hour. It's where Morrow's kingdom used to be.
+Between the two lies a patch of ordinary sea called **the Lull**. The water is oddly still, and birds don't fly over it. Sailors go round. Ask why, and each gives a different reason, and none of them is right. It's where Morrow's kingdom used to be.
 
 **What people know.** There was a plague, long ago, and it ended. There's a nursery rhyme about a king with no head. Beyond that, history starts about four hundred years back, and nobody finds this odd until you point it out.
 
-**What happened.** The kingdom of **Vell** stood on a plain at the heart of the Round. Its court wizard, Morrow, cured the plague, and lost his daughter **Linnet** to it. He poured his grief into a crown so that he could go on working, and found that grief had power in it. He began taking other people's, to bring her back. By the end he'd emptied Vell. His friend **Isaura** trapped him in his own crown and let the sea in over what was left. She founded **the Keepers** and made them swear to forget why. They were good at it.
+**What happened.** The kingdom of **Vell** stood on a great island between the two continents, and ruled a good part of both. Its court wizard, Morrow, cured the plague, and lost his daughter **Linnet** to it. He poured his grief into a crown so that he could go on working, and found that grief had power in it. He began taking other people's, to bring her back. By the end he'd emptied Vell. His friend **Isaura** trapped him in his own crown and sank it under the sea. She founded **the Keepers** and made them swear to forget why. They were good at it.
 
 **The Hush.** When Morrow takes a town's grief, he takes the love it came from as well. Nobody is hurt. People sit down. They'll answer if you speak to them, politely, but they don't remember who the other chair at the table was for. The colour goes out of everything. It isn't a monster you can fight, which is what's frightening about it.
 
@@ -27,7 +27,7 @@ The player sees that blank space on the map from the first hour. It's where Morr
 - In the Hollow Court there's an empty chair at the head of the table. Each town he silences, a shape in it gets clearer. The player sees it between acts.
 - **It's working, and that's the horror of it.** By Act 5 there's a girl in the chair. She's polite. She doesn't know him.
 - **The last thing you learn about him:** the first grief he ever spent was his own, and the love went with it. He hasn't loved her for four hundred years. He only remembers that he was supposed to. He can't tell you what colour her eyes were, and he'd empty the world before he'd admit it.
-- **The sea is the lock.** Isaura drowned Vell to hold him down. The more he takes, the lower the Lull gets. Sharp-eyed players will spot the shoreline moving from Act 3.
+- **The sea is the lock.** Isaura drowned Vell to hold him down. The more he takes, the weaker it gets. From Act 3 sharp-eyed players will see things in the Lull that weren't there before: a dark shape under the water, then a line of foam, then the tip of a spire.
 
 **Who lives here.** Animals of every sort, about as grand and as silly as people. Foxes and crows are common. Magic is rare, and nobody trusts it. There are trains, and newspapers, and airships that mostly work.
 
@@ -41,27 +41,19 @@ The player sees that blank space on the map from the first hour. It's where Morr
 
 ## 2. The map
 
-```
-                          N O R T H
-          ~  ~        /\  /\ THE STILLHOUSE  /\        ~  ~
-      ~          /\  /\  (Keepers' mountain)  /\  /\          ~
-    ~       THE HEATH  . . . . . . . . . . .   ARCHIVE          ~
-          Harrowmere .                       .     \\\
-   ~       (burned)  .    ~  ~  ~  ~  ~  ~    .   THE KITES      ~
-        . . . . . .     ~                  ~    . (cliffs and
-   ~    .              ~     T H E          ~   .  windmills)     ~
-      Little Wending   ~      L U L L       ~   .  Skerry Loft
-   ~    .              ~    (left blank)    ~   .                ~
-      THE PATCHWORK     ~                  ~    BRACK
-   ~   Market Tolley     ~  ~  ~  ~  ~  ~      (three walls)     ~
-        .    Miller's Cut     .             . .  /
-    ~     . . . \            .  Fort Marguerite /              ~
-      ~      OSIER ===== river ===== CALDER ==rail==       ~
-                (stilts)            (the capital)        ~
-          ~  ~        O U T E R   S E A          ~  ~
-```
+![The world map: a green western continent with a snowy north, a drier red eastern one, and islands between them](design/world-map.png)
 
-**The route.** Acts 1 and 2 go from the west round the south to Calder, with the Lull on your left. **In Act 3 you flee back the way you came**, on foot, through the towns you know: Osier, Tolley, Little Wending, then up over the Heath to the North. They've all changed, and so have you. After that you go south again to stop him. The east, with Brack and the Kites, stays out of reach until you can fly.
+*A sketch of the layout. The proper map gets drawn when it's built.*
+
+**The west** is where you start: farmland, then a river, then the capital on the far coast. A wall of mountains cuts off the snowy north, and the only pass through it is up on the Heath. All of it can be reached on foot, by wagon, by barge or by train.
+
+**The east** is drier and redder. You can see its coast from the docks at Calder in Act 2, and there's no way to get there. You need the airship.
+
+**The Kites** are cliff islands between the two, too steep for a boat to land. **Five small islands** are scattered round the edges. Nobody tells you about them.
+
+**The route.** Acts 1 and 2 cross the west from Little Wending to Calder. **In Act 3 you flee back the way you came**, on foot, through the towns you know: Osier, Tolley, Little Wending, then up over the Heath and through the pass to the North. They've all changed, and so have you. After that you go south again to stop him. Act 4 opens the rest of the world at once.
+
+**Act 5: the sea opens.** Vell rises out of the Lull, a new island in the middle of a map you thought you'd finished.
 
 | Region | Feels like | Colours | Towns | Act |
 | --- | --- | --- | --- | --- |
@@ -70,7 +62,8 @@ The player sees that blank space on the map from the first hour. It's where Morr
 | **Calder** | Marble in front, washing lines behind | Cream, navy, brass | Calder | 2 and 3 |
 | **The Heath** | Wind, heather, nobody for miles | Purple, rust, pale sky | Harrowmere | 3 and 4 |
 | **The Kites** | Everything's tied down | White, sea blue, bright cloth | Skerry Loft | 4 |
-| **Brack** | A proud city with a hole in it | Red rock, soot, forge orange | Brack | 4 |
+| **The small islands** | Being the first one there in years | Different every time | None. One person at most | 4 |
+| **The Red Country** | Heat, dust, long roads, big opinions | Red rock, soot, dry gold | Brack, Fort Marguerite | 4 |
 | **The North** | Snow, bells, being told to be quiet | Blue-white, candle yellow | The Stillhouse, the Archive | 3 and 4 |
 | **Vell** | A drowned court, still laid for dinner | Sea green, silver, bone | The Hollow Court | 5 |
 
@@ -79,11 +72,11 @@ The player sees that blank space on the map from the first hour. It's where Morr
 | When | You get | What it changes |
 | --- | --- | --- |
 | Start | **The wagon** | Follows roads. It's also your inn |
-| Act 2 | **A barge**, the *Second Best* | The river, both ways, and three small islands with something on each |
+| Act 2 | **A barge**, the *Second Best* | The river, both ways, and three islets in it with something on each |
 | Act 2 | **The Express** | Between Calder and the river towns, with one mystery on board |
 | Act 3 | **Nothing.** The wagon burns and the trains are his | You walk the whole way back, and it feels like it |
-| Act 4 | **Juniper's airship**, the *Apology* | Anywhere with somewhere to land. Three upgrades: ropes (cliffs), a storm hull (the North), a searchlight (what's hidden at night) |
-| Act 5 | **The Lull drains** | The middle of the map, at last |
+| Act 4 | **Juniper's airship**, the *Apology* | Anywhere with somewhere to land. **Half the world opens at once.** Three upgrades: ropes (cliffs), a storm hull (bad weather, and the furthest islands), a searchlight (what's hidden at night) |
+| Act 5 | **Vell rises** | A new island, where there was only sea |
 
 **The ten towns**
 
@@ -287,15 +280,17 @@ Corvin's crown move, from the crown until the end of Act 2. It does 500% to ever
 
 ### The world map
 
-Between places you cross a painted map of the whole Round, as in FF6, with the party drawn as one small figure.
+Between places you cross a painted map of the whole world, as in FF6, with the party drawn as one small figure.
 
-- **Size:** 192 × 144 tiles. A region takes about 40 seconds to cross on foot, 25 by wagon, and the whole ring about two minutes by air.
+- **Size:** 240 × 150 tiles. A region takes about 40 seconds to cross on foot and 25 by wagon. By air it's about a minute from one side of the world to the other.
+- **The land shows you where to go.** Mountains, rivers and forests are the walls, and there's usually one gap. The game never needs to say "you can't go there yet".
 - **On foot or by wagon** you keep to the land, with a handful of enemies wandering about. The wagon keeps to roads and is safe on them.
 - **By barge** you follow the river and the coast near it.
 - **By air** the view tilts back towards the horizon. You see the towns you've saved lit up, and the silent ones grey.
-- **The blank middle.** If you walk to the shore of the Lull, nobody has anything to say about it. If you try to fly over it, the engine coughs and Juniper turns away without being asked.
+- **The Lull.** Fly over it and nothing happens, except that the music drops out and Juniper stops talking. Come down low and you can see roofs.
 - **Reasons to look about:** every region has three small things that aren't on the way to anywhere. A hermit, a view, a door in a hill.
-- It changes with the time of day, and the shoreline of the Lull creeps inwards from Act 3.
+- **The five small islands** each have one good thing: a hermit who's heard about your reviews, a costume, one of the quiet villages, an optional boss, and one that's only there at night.
+- It changes with the time of day.
 
 ### Shows
 
@@ -451,7 +446,7 @@ About fifteen minutes in all. When he comes back at the end, he remembers the li
 
 ### Act 5: The Crown (about 1 hour 15)
 
-He has enough. The Lull drains, and Vell stands up out of it. In the hall there's a girl in the chair. Everyone you've helped sees you off, and who's there depends on what you did.
+He has enough. The sea opens, and Vell stands up out of the Lull, streaming with water. In the hall there's a girl in the chair. Everyone you've helped sees you off, and who's there depends on what you did.
 
 **The Hollow Court** has six rooms, one for each friend, each asking them to do the thing they couldn't do at the start. Then the throne, and the last piece of Morrow: Pim asks him what colour her eyes were.
 

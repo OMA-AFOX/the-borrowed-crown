@@ -17,6 +17,7 @@ Plain HTML, CSS and JavaScript, with nothing to install or build. Run it with `n
 - `scene.js`: the title picture, all drawn in code.
 - `main.js`: the menu, the text box and what everyone says.
 - `design/logo.py`: makes the two title pictures.
+- `design/world-map.py`: draws the sketch of the world map.
 - `design/data.mjs`, `check.mjs` and `tables.mjs`: the battle numbers, a simulator that tests them, and the tables in SPEC.md.
 
 This repo has no website of its own. [arthur-fox-consulting](https://github.com/OMA-AFOX/arthur-fox-consulting) copies the `main` branch when it's deployed.
