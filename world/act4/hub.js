@@ -8,6 +8,8 @@ export const level = (f) => 19 + Math.round(count(f) * 1.4);
 const LAND = {
   skerry: { to: 'skerry', x: 9, y: 39, face: 'back' },
   brack: { to: 'brack', x: 14, y: 42, face: 'right' },
+  fort: { to: 'fort', x: 13, y: 47.4, face: 'right' },
+  archive: { to: 'archive', x: 11, y: 35, face: 'right' },
 };
 const GREY = { calder: [138, 130, 17], osier: [108, 132, 12], tolley: [84, 146, 12], wending: [52, 122, 12] };
 const silent = (f) => ['calder', ...(count(f) < 3 ? ['osier'] : []), ...(count(f) >= 2 ? ['tolley'] : []), ...(count(f) >= 4 ? ['wending'] : [])];

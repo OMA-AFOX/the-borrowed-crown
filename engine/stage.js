@@ -7,6 +7,15 @@ const FRAME = [0, 1, 0, 2]; let cart;
 /**
  * o: { view, api, place (a backdrop), dim (a colour over it), crowd: [looks for npc], cloth(g, x, y, t): paints the scenery behind the actors, 82 wide and 45 tall, closed: does it start with the curtain shut }
  */
+let camp = null;
+/** A theatre built by soldiers: new planks, tent canvas, very straight */
+function planks() {
+  const c = document.createElement('canvas'); c.width = 200; c.height = 124; const g = c.getContext('2d'), p = (k, x, y, w = 1, h = 1) => { g.fillStyle = k; g.fillRect(x, y, w, h); }, W = ['#3a2620', '#7a4a34', '#a56f42', '#c08a58', '#d8a874'];
+  const board = (x, y, w, h, up) => { p('#17101f', x - 1, y - 1, w + 2, h + 2); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = up ? i : j, v = up ? j : i, k = u % 7, n = (Math.floor(u / 7) * 37 + (v >> 3) * 5) % 9; p(k === 6 ? W[0] : W[k === 0 ? 4 : n < 2 ? 1 : n < 6 ? 2 : 3], x + i, y + j); } };
+  board(14, 87, 172, 35, false); board(36, 26, 23, 62, true); board(141, 26, 23, 62, true); board(30, 18, 140, 23, false);
+  for (let i = 0; i < 160; i++) { const e = Math.abs(i - 80) / 80, top = 2 + Math.round(e * 12), s = Math.floor(i / 10) % 2; for (let j = top; j < 21 + ((i % 10) > 1 && (i % 10) < 8 ? 3 : 0); j++) p(j === top ? '#17101f' : s ? ['#8f1c3f', '#b8284a', '#d8405a'][(i + j) % 3 && j > top + 3 ? 1 : 2] : ['#d8ccb4', '#efe6d2', '#fffaec'][j > 16 ? 0 : (i * 3 + j) % 4 ? 1 : 2], 20 + i, j); }
+  for (const x of [40, 156]) { p('#17101f', x - 3, 44, 9, 11); p('#ffd23f', x - 2, 45, 7, 8); p('#fff6d8', x, 47, 3, 4); } for (let x = 20; x < 182; x += 18) { p('#17101f', x - 1, 84, 7, 6); p('#c9851f', x, 85, 5, 4); p('#ffe9a0', x + 1, 84, 3, 2); } return c;
+}
 export function makeStage(o) {
   const { view, api } = o, actors = [], marks = [], tam = { id: 'tam', name: 'Tam', pics: person('tam'), x: -74, y: 91, face: 'right', step: 0 }; cart ??= weather(wagon(), 0.5); let back, size = '', time = 0, curtain = o.closed ? 1 : 0, wanted = curtain, mood = null, light = 1, flash = 0, petals = 0;
   const crowd = (o.crowd ?? []).map((look, i, all) => { const n = Math.min(9, Math.ceil(all.length / 2)), row = Math.floor(i / n), left = all.length - row * n, wide = Math.min(n, left); return { pics: api.looks(look), x: ((i % n) - (wide - 1) / 2) * 27 + (row ? 9 : 0) + ((i * 7) % 5), row, seed: (i * 13) % 7, y: 0, gone: 0, step: 0 }; });
@@ -27,7 +36,7 @@ export function makeStage(o) {
     g.drawImage(back, 0, 0); if (o.dim) { g.globalCompositeOperation = 'multiply'; g.fillStyle = o.dim; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
     // light spilling off the stage on to the grass
     g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { g.globalAlpha = 0.05 * light; g.fillStyle = '#ffd27a'; g.beginPath(); g.ellipse(cx, base + 10, 150 - i * 20, 44 - i * 6, 0, 0, 7); g.fill(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    g.drawImage(cart, cx - 90, top); g.save(); g.beginPath(); g.rect(cx - 41, top + 41, 82, 45); g.clip(); o.cloth?.(g, cx - 41, top + 41, t); g.restore();
+    if (o.camp) { camp ??= planks(); g.drawImage(camp, cx - 100, top); } else g.drawImage(cart, cx - 90, top); g.save(); g.beginPath(); g.rect(cx - 41, top + 41, 82, 45); g.clip(); o.cloth?.(g, cx - 41, top + 41, t); g.restore();
     const put = (a) => { const x = Math.round(cx + a.x), jump = a.hop && t - a.hop < 0.26 ? Math.round(Math.sin((t - a.hop) / 0.26 * Math.PI) * 4) : 0, y = Math.round(top + a.y - jump - (a.lift ?? 0)); if (a.draw) return a.draw(g, x, y, t, a); if (a.lie) { g.save(); g.translate(x, y - 6); g.rotate(Math.PI / 2); g.drawImage(a.pics.front[0], -13, -14); g.restore(); return; } const side = a.face !== 'front', img = a.up && a.pics.up ? a.pics.up : (side ? a.pics.side : a.pics.front)[FRAME[Math.floor(a.step) % 4]], sink = a.kneel ? 6 : 0; if (a.face === 'right') { g.save(); g.translate(x + 14, 0); g.scale(-1, 1); g.drawImage(img, 0, 0, 28, 29 - sink, 0, y - 27 + sink, 28, 29 - sink); g.restore(); } else g.drawImage(img, 0, 0, 28, 29 - sink, x - 13, y - 27 + sink, 28, 29 - sink); if (a.crown) g.drawImage(crown(), x - 8, y - 31 + sink); a.holds?.(g, x, y, t); };
     actors.filter((a) => !a.out).forEach(put);
     if (curtain > 0.01) for (const d of [-1, 1]) { const w = Math.round(64 * curtain); for (let i = 0; i < w; i++) { const x = d < 0 ? cx - 63 + i : cx + 62 - i, k = (i + (d < 0 ? 0 : 3)) % 9; g.fillStyle = ['#6a1230', '#8f1c3f', '#b8284a', '#d8405a', '#e2606a', '#d8405a', '#b8284a', '#8f1c3f', '#7a1636'][k]; g.fillRect(x, top + 30, 1, 61); if (k === 4) { g.fillStyle = '#ffd23f'; g.fillRect(x, top + 87, 1, 3); } } }
