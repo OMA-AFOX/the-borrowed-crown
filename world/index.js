@@ -21,6 +21,7 @@ const FILES = [
   [act4('archive'), ['archive', 'reading', 'stacks']],
   [act4('still'), ['still4', 'still_hall4', 'crypt']],
   [act4('harrow'), ['harrow', 'harrow_eve', 'harrow_fire']],
+  [act4('after'), ['osier4', 'tolley4', 'wending4', 'hermit', 'pettigrews', 'quiet', 'field']],
   // act 4
 ];
 const WHERE = Object.fromEntries(FILES.flatMap(([get, ids]) => ids.map((id) => [id, get])));
@@ -65,6 +66,7 @@ export const CHAPTERS = [
     at('Pim: the Archive', 'archive', 11, 35, 'right', { ...ALOFT }),
     at('Hesper: the Stillhouse', 'still4', 30, 46, 'back', { ...ALOFT }),
     at('Harrowmere', 'harrow', 12, 38, 'right', { ...ALOFT, level: 27, ch_ju: true, ch_mo: true, ch_ot: true, ch_pi: true, ch_he: true, party: ['tam', 'ottoline', 'mortimer', 'juniper', 'hesper', 'pim'] }),
+    at('Osier, lit again', 'osier4', 9.6, 36.6, 'right', { ...ALOFT, level: 23, ch_ju: true, ch_mo: true, ch_ot: true, osierback: true }),
     // chapters
   ] },
 ];

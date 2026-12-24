@@ -46,7 +46,7 @@ function eve() {
     }, todo: () => [{ text: 'Go home', done: false }] });
   p.doors.push({ at: [0, 15.2 * TI, 60 * TI, 10], when: (f) => f.lampdown && !f.lookback, talk: back }, { at: [30 * TI, 0, 12, 30 * TI], when: (f) => f.lampdown && !f.lookback, talk: back }); return p;
 }
-async function back(a) { a.set('lookback'); a.me.face = 'left'; await a.cam(12, 13, 1.4); await a.wait(0.8); await a.say(null, 'You can still see it. It’s ever so small, from here. The wind’s got up.'); await a.wait(0.6); await a.cam(null, null, 0.8); await a.ask('Tam', '(It’s on the edge a bit. I could go back and move it.)', [{ name: 'Go back', off: true }, '“It’ll be all right.”']); await a.wait(0.5); }
+async function back(a) { a.set('lookback'); a.me.face = 'left'; await a.cam(12, 13, 1.4); await a.wait(0.8); await a.say(null, 'You can still see it. It’s ever so small, from here. The wind’s got up.'); await a.wait(0.6); await a.cam(); await a.ask('Tam', '(It’s on the edge a bit. I could go back and move it.)', [{ name: 'Go back', off: true }, '“It’ll be all right.”']); await a.wait(0.5); }
 const ASK = [['An ash child', 'Whose lantern was it?'], ['An ash child', 'Was it on the edge a bit?'], ['An ash child', 'Did you go back?'], ['An ash child', 'You could have gone back.'], ['An ash child', 'It was only twenty paces.']];
 const caught = async (a) => { const [w, l] = ASK[Math.min(once(a, 'ashes'), 4)]; a.hush(); a.dark(0.7); await a.wait(0.3); await a.say(w, l); await a.fadeOut(0.5); a.me.x = 50.6 * TI; a.me.y = 30.4 * TI; for (const q of a.foes) { [q.x, q.y] = q.home; q.pause = 1e9; } await a.wait(0.4); a.dark(0); a.tune(LANTERN_ALONE); await a.fadeIn(0.5); for (const q of a.foes) q.pause = 0; };
 function blaze() {

@@ -12,12 +12,18 @@ const LAND = {
   archive: { to: 'archive', x: 11, y: 35, face: 'right' },
   stillhouse: { to: 'still4', x: 30, y: 46, face: 'back' },
   harrowmere: { to: 'harrow', x: 12, y: 38, face: 'right', when: (f) => count(f) === 5, why: 'Tam doesn’t want to' },
+  osier: { to: 'osier4', x: 9.6, y: 36.6, face: 'right', when: (f) => count(f) >= 3, why: 'It’s gone silent' },
+  tolley: { to: 'tolley4', x: 65, y: 36, face: 'left', when: (f) => count(f) < 2, why: 'It’s gone silent' },
+  wending: { to: 'wending4', x: 29, y: 42, face: 'back' },
+  hermit: { to: 'hermit', x: 10, y: 19.4, face: 'right' }, pettigrews: { to: 'pettigrews', x: 10, y: 19.4, face: 'right' }, quiet: { to: 'quiet', x: 10, y: 27, face: 'right' }, field: { to: 'field', x: 11, y: 24, face: 'right' },
 };
+/** Places that aren't in anybody's atlas */
+const EXTRA = (f) => [{ id: 'hermit', name: 'A very small island', x: 24, y: 175, pic: 'hut' }, { id: 'quiet', name: 'A quiet village', x: 164, y: 177, pic: 'village' }, { id: 'pettigrews', name: 'A beach, with a curtain', x: 300, y: 169, pic: 'hut' }, { id: 'field', name: 'An empty field', x: 58, y: 73, pic: 'heather', secret: true, when: () => count(f) >= 2 }];
 const GREY = { calder: [138, 130, 17], osier: [108, 132, 12], tolley: [84, 146, 12], wending: [52, 122, 12] };
 const silent = (f) => ['calder', ...(count(f) < 3 ? ['osier'] : []), ...(count(f) >= 2 ? ['tolley'] : []), ...(count(f) >= 4 ? ['wending'] : [])];
 export async function takeOff(a) {
   const { f } = a, gone = silent(f), r = await a.fly({
-    from: f.shipat ?? [148, 110], grey: gone.map((k) => GREY[k]), shut: (id) => (LAND[id] ? (LAND[id].when && !LAND[id].when(f) ? LAND[id].why : null) : gone.includes(id) ? 'It’s gone silent' : { harrowmere: 'Tam doesn’t want to' }[id] ?? 'There’s nowhere to land yet'),
+    from: f.shipat ?? [148, 110], grey: [...gone.map((k) => GREY[k]), ...(f.morrow11 ? [] : [[164, 177, 9]])], extra: EXTRA(f), shut: (id) => (LAND[id] ? (LAND[id].when && !LAND[id].when(f) ? LAND[id].why : null) : gone.includes(id) ? 'It’s gone silent' : { harrowmere: 'Tam doesn’t want to' }[id] ?? 'There’s nowhere to land yet'),
   }); if (!r.place) return; a.set('shipat', r.at); const l = LAND[r.place]; await a.go(l.to, l.x, l.y, l.face ?? 'front', 0.6);
 }
 export const deckTodo = (f) => (f.ch_ta ? [{ text: 'The sea’s waiting. (Act 5 isn’t built yet. Everything else is still there to explore)', done: false }] : count(f) === 5 ? [{ text: 'Harrowmere', done: false }] : f.act3 ? Object.entries(CHAPTERS).map(([k, where]) => ({ text: { ju: 'Juniper: tell Robin’s children the truth, at ', mo: 'Mortimer: go back to ', ot: 'Ottoline: see her daughter, at ', pi: 'Find Pim. He may have gone back to ', he: 'Hesper: ask the Abbot about the missing page, at ' }[k] + where, done: !!f[`ch_${k}`] })) : [{ text: 'Rest', done: false }]);
