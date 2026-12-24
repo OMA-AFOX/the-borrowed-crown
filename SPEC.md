@@ -629,8 +629,8 @@ Each step ends with something Arthur can play. **The world comes first and the r
 
 | Step | What | Done |
 | --- | --- | --- |
-| 1 | **Little Wending**, as the pattern for every other place | First version, waiting for Arthur's thoughts |
-| 2 | **The rest of the world**, in story order starting in the west: places, people, conversations, scenes, music and secrets, with stand-in battles | |
+| 1 | **Little Wending**, as the pattern for every other place | Done, and Arthur loves how it looks |
+| 2 | **The rest of the world**, in story order starting in the west: places, people, conversations, scenes, music and secrets, with stand-in battles | First version, up to the last door. Most side stories are still to come |
 | 3 | **The real battles**, then Miller's Cut properly balanced, as the pattern for the other nine dangerous places | |
 | 4 | **The other dangerous places**, balanced one by one | |
 | 5 | **The ending**, made together with Arthur | |

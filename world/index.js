@@ -22,7 +22,7 @@ const FILES = [
   [act4('still'), ['still4', 'still_hall4', 'crypt']],
   [act4('harrow'), ['harrow', 'harrow_eve', 'harrow_fire']],
   [act4('after'), ['osier4', 'tolley4', 'wending4', 'hermit', 'pettigrews', 'quiet', 'field']],
-  // act 4
+  [() => import('./act5/vell.js'), ['vell', 'dinner', 'sixrooms', 'hollow']],
 ];
 const WHERE = Object.fromEntries(FILES.flatMap(([get, ids]) => ids.map((id) => [id, get])));
 export const FIRST = { place: 'heathnight', x: 88, y: 232, face: 'right' };
@@ -67,7 +67,9 @@ export const CHAPTERS = [
     at('Hesper: the Stillhouse', 'still4', 30, 46, 'back', { ...ALOFT }),
     at('Harrowmere', 'harrow', 12, 38, 'right', { ...ALOFT, level: 27, ch_ju: true, ch_mo: true, ch_ot: true, ch_pi: true, ch_he: true, party: ['tam', 'ottoline', 'mortimer', 'juniper', 'hesper', 'pim'] }),
     at('Osier, lit again', 'osier4', 9.6, 36.6, 'right', { ...ALOFT, level: 23, ch_ju: true, ch_mo: true, ch_ot: true, osierback: true }),
-    // chapters
+  ] },
+  { act: 'Act 5: The Crown', list: [
+    at('Vell, and six rooms', 'vell', 12, 46, 'right', { ...ALOFT, level: 28, ch_ju: true, ch_mo: true, ch_ot: true, ch_pi: true, ch_he: true, ch_ta: true, margside: true, party: ['tam', 'ottoline', 'mortimer', 'juniper', 'hesper', 'pim'] }),
   ] },
 ];
 export default {

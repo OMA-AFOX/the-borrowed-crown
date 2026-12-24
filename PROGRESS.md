@@ -1,20 +1,29 @@
 # Progress
 
-**Now:** Acts 1, 2 and 3 can be played from beginning to end, with stand-in battles. "New game" starts at the very beginning. "Chapters" on the title screen starts anywhere that's finished. Arthur hasn't walked round anything after Little Wending yet.
+**Now:** the whole story can be played with stand-in battles, from the first scene to the door of the throne room. "New game" starts at the very beginning. "Chapters" on the title screen starts anywhere. **The story stops at that door on purpose**: what's behind it is the ending, and Arthur wants to make that together. He hasn't walked round anything after Little Wending yet.
 
 | Act | Done | Where |
 | --- | --- | --- |
 | 1 | All thirteen scenes | `world/act1/`: `opening` (scenes 1, 2, 6), `wending` (3 to 5), `hedgerow` (7), `tolley` (8 to 10), `cut` (11 to 13) |
 | 2 | All of it | `world/act2/`: `osier`, `lock`, `express`, `calder` |
 | 3 | All of it | `world/act3/`: `flight` (the walk back), `north` (the Heath, Hesper, the Stillhouse), `taken` (the Hush, the Crown Engine, the one minute, the Apology) |
-| 4 | Next | The deck of the *Apology*, in `taken.js`, is where it starts from |
-| 5 | Not started | The ending is Arthur's to make with you |
+| 4 | All of it | `world/act4/`: `hub` (the map, what's open, what happens after each chapter), `skerry` (Juniper), `brack` (Mortimer), `fort` (Ottoline), `archive` (Pim), `still` (Hesper), `harrow` (Tam), `dark` (Corvin inside the crown, six scenes), `after` (the old towns again, three islands, the Souldier's field) |
+| 5 | Up to the last door | `world/act5/vell.js`: Vell, the dinner table, the six rooms. **Not made:** the throne, Morrow, and everything after |
 
 **Next**
 
 1. Arthur plays what's here and says what he'd change.
-2. The world map, then Act 4. Plan each act scene by scene from section 8 of the spec just before building it.
-3. The real battles (step 3 in the spec).
+2. The ending, together. Morrow's last piece (12, the colour of her eyes) belongs in the throne room.
+3. The real battles (step 3 in the spec), then the dungeons, balanced one at a time.
+4. Still to add, whenever: seven of the nine side stories, the costumes' abilities, the last two small islands, the airship's upgrades, a true version of the Company Book.
+
+**Things that depend on what the player did**
+
+- `margside`: Ottoline put the parasol down and listened, so Marguerite and her army turn up at Vell. If she didn't, they don't.
+- `souldier`: the Souldier has been beaten. One line of Corvin's should be different in the ending because of it (see IDEA.md).
+- `hermit`, `pet4`: the hermit and the Pettigrews come to Vell if you've met them.
+- `morrow1` to `morrow11`: the pieces of Morrow's story. The twelfth is in the throne room.
+- `ch_ju`, `ch_mo`, `ch_ot`, `ch_pi`, `ch_he`, `ch_ta`: chapters finished. Market Tolley goes silent after two, Osier comes back after three, Little Wending goes silent after four, Harrowmere opens after five, and Vell rises after Harrowmere.
 
 **How a place is made**
 
@@ -22,9 +31,13 @@
 - Outdoor places and dungeons use `outdoor()` from `engine/kit.js`: a map, `build(k)` to put things in it, `people`, `foes`, `arrive(a)` for a scene when you get there, and `todo(f)` for what's left to do. `k` has houses, tall fronts with stairs, decks, bridges, palaces, scaffolding, chests, campfires, lamps and exits. `world/act2/osier.js` is a good example of a town, and `world/act2/lock.js` of a dungeon.
 - Rooms use `room()` from `engine/room.js`.
 - Conversations and scenes are functions given `a`: `a.say`, `a.ask`, `a.set(flag)`, `a.f`, `a.actor`, `a.walk`, `a.cam`, `a.go(place)`, `a.fight([...])`, `a.stage(...)`, `a.shop(...)`. The list is in `engine/game.js`. An option can be `{ name, off: true }`, which is there to be seen and can't be picked. That's for the lantern.
-- `engine/stage.js` runs the plays. `music/tunes.js` has the music. `art/foes.js` and `art/foes2.js` have the enemies, made from lists of shapes.
+- `engine/stage.js` runs the plays. `music/tunes.js` has the music. `art/foes.js` to `art/foes4.js` have the enemies (a place has to import the file its enemies are in), made from lists of shapes.
 - `battle/standin.js` is the stand-in for real battles: a plain Attack, Guard, Food and Kneel. Nothing outside `battle/` knows how it works, so it can be replaced freely.
 - Three rules for writing: everyone has something going on that isn't about you, nobody just gives directions, and the second time you talk to someone they say something new.
+
+- The world map is painted by `art/world.js` and flown over in `engine/fly.js`. To make somewhere you can land, add it to `LAND` in `world/act4/hub.js`.
+- An enemy with `touch(a)` does that when it catches you, and there's no fight (the ash children). `asleep` ones can be woken (the crypt).
+- `k.ledge` makes a cliff shelf, `k.floor(..., like)` lays a floor in another region's colours, and `a.stage({ camp: true })` uses the soldiers' theatre, because the wagon burned.
 
 **Before publishing a place**, play it with a script. `design/play.py` has the helpers: start anywhere, click through talk, check that every person, door and thing can be reached (`reach`), and take a picture of the whole map (`full`).
 
