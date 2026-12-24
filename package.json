@@ -1,0 +1,1 @@
+{ "name": "the-borrowed-crown", "private": true, "type": "module", "scripts": { "start": "npx serve ." } }
