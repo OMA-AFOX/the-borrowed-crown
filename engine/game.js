@@ -66,7 +66,7 @@ export async function play({ canvas, world, leave, from }) {
   const kids = {}; function looksLike(w) { if (typeof w !== 'string') return npc(w); if (CAST[w]) return person(w); const id = w.split('-')[0]; return kids[id] ??= pictures({ ...CAST[id], child: true, tool: null, tail: CAST[id].tail && { ...CAST[id].tail, front: [CAST[id].tail.front[0], CAST[id].tail.front[1] - 1, CAST[id].tail.front[2]] } }); }
   // What a conversation or a scene can do. Every `talk` and `arrive` is given this. Places in scenes are in tiles
   const api = {
-    f: flags, me, wait, sound, ui, prepare, free: (x, y) => free(x, y, me), get busy() { return busy; }, looks: (l) => looksLike(l),
+    f: flags, me, wait, sound, ui, prepare, free: (x, y) => free(x, y, me), get busy() { return busy; }, get foes() { return foes; }, looks: (l) => looksLike(l),
     async say(name, ...lines) { ui.low = scene?.low ?? me.y - cam[1] < H * 0.47; const p = people().find((q) => q.name === name) ?? (name === 'Tam' ? me : null); if (p && !p.lie) p.hop = time; let r; for (const l of lines) r = await ui.say(name, l); return r; },
     ask(name, line, options) { ui.low = scene?.low ?? me.y - cam[1] < H * 0.47; return ui.say(name, line, options); },
     set(k, v = true) { flags[k] = v; save(); }, find: (id) => people().find((p) => p.id === id),
@@ -175,7 +175,7 @@ export async function play({ canvas, world, leave, from }) {
   function chase(dt) {
     for (const p of foes) {
       if (p.when && !p.when(flags)) continue; const dx = me.x - p.x, dy = me.y - p.y, near = Math.hypot(dx, dy);
-      if (near < 15 && time - fired > 1.6) { const facing = p.face === 'left' ? dx < 0 : dx > 0, first = p.asleep ? 'us' : !facing && Math.abs(dx) > 5 ? 'us' : undefined; run(async (a) => { p.pause = time + 3; const r = await a.fight(p.group ?? [p.kind], { first, map: true, level: typeof p.level === 'function' ? p.level(flags) : p.level, ...p.fight }); if (r?.won) { flags[`won:${place.id}:${p.id}`] = true; foes = foes.filter((q) => q !== p); await p.after?.(a); } else p.pause = time + 4; }); return; }
+      if (near < 15 && time - fired > 1.6 && p.touch) { if (!(p.pause > time)) run((a) => p.touch(a, p)); return; } if (near < 15 && time - fired > 1.6) { const facing = p.face === 'left' ? dx < 0 : dx > 0, first = p.asleep ? 'us' : !facing && Math.abs(dx) > 5 ? 'us' : undefined; run(async (a) => { p.pause = time + 3; const r = await a.fight(p.group ?? [p.kind], { first, map: true, level: typeof p.level === 'function' ? p.level(flags) : p.level, ...p.fight }); if (r?.won) { flags[`won:${place.id}:${p.id}`] = true; foes = foes.filter((q) => q !== p); await p.after?.(a); } else p.pause = time + 4; }); return; }
       if (p.asleep || p.pause > time) { p.step = 0; continue; } const keen = near < (p.sees ?? 74) && time - fired > 2.5, goal = keen ? [me.x, me.y] : (p.goal ??= [p.home[0] + (Math.random() - 0.5) * 2 * (p.roam ?? 30), p.home[1] + (Math.random() - 0.5) * 1.4 * (p.roam ?? 30)]);
       if (keen && !p.keen) { p.hop = time; sound.blip(660, 0.05, 0.06); } p.keen = keen; const gx = goal[0] - p.x, gy = goal[1] - p.y, n = Math.hypot(gx, gy), speed = keen ? p.speed ?? 58 : 22;
       if (n < 3 || (Math.hypot(p.x - p.home[0], p.y - p.home[1]) > (p.far ?? 130) && keen)) { p.goal = p.keen ? [...p.home] : null; p.pause = time + 0.6 + Math.random() * 2; continue; }

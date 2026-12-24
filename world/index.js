@@ -14,11 +14,13 @@ const FILES = [
   [act3('flight'), ['yard', 'osier3', 'tolley3', 'wending3', 'duckhouse']],
   [act3('north'), ['heath', 'hut', 'stillhouse', 'still_hall', 'still_cell']],
   [act3('taken'), ['osierhush', 'engine', 'heart', 'throne', 'calhush', 'shed', 'deck']],
-  [act4('dark'), ['dark1', 'dark2', 'dark3', 'dark4', 'dark5']],
+  [act4('dark'), ['dark1', 'dark2', 'dark3', 'dark4', 'dark5', 'dark6']],
   [act4('skerry'), ['skerry', 'wreck']],
   [act4('brack'), ['brack', 'museum', 'healer', 'healday', 'walker', 'wbout']],
   [act4('fort'), ['fort', 'ward', 'fort_hq', 'fort_night']],
   [act4('archive'), ['archive', 'reading', 'stacks']],
+  [act4('still'), ['still4', 'still_hall4', 'crypt']],
+  [act4('harrow'), ['harrow', 'harrow_eve', 'harrow_fire']],
   // act 4
 ];
 const WHERE = Object.fromEntries(FILES.flatMap(([get, ids]) => ids.map((id) => [id, get])));
@@ -61,6 +63,8 @@ export const CHAPTERS = [
     at('Mortimer: Brack', 'brack', 14, 42, 'right', { ...ALOFT }),
     at('Ottoline: Fort Marguerite', 'fort', 13, 47.4, 'right', { ...ALOFT }),
     at('Pim: the Archive', 'archive', 11, 35, 'right', { ...ALOFT }),
+    at('Hesper: the Stillhouse', 'still4', 30, 46, 'back', { ...ALOFT }),
+    at('Harrowmere', 'harrow', 12, 38, 'right', { ...ALOFT, level: 27, ch_ju: true, ch_mo: true, ch_ot: true, ch_pi: true, ch_he: true, party: ['tam', 'ottoline', 'mortimer', 'juniper', 'hesper', 'pim'] }),
     // chapters
   ] },
 ];
