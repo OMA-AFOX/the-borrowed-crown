@@ -27,6 +27,7 @@ A first sketch, not a specification. It gives away everything, including the end
 - A last hint that its power could be used again. **Great evils always come back.**
 - **The Crow King is an idea shared by many games**, and he's beaten in all of them. Think of them as parallel realities. Nothing here has to line up with the others, so Corvin can die.
 - **The Souldier** is a hidden optional boss, as in Foxglove.
+- **The crown's power is a trap you walk into early**, and not something you manage all game. Only Corvin has it, only until he turns, and two story fights can't be won without it. The last fight is equally hard for everyone. How often you used the power changes what's said, and nothing else.
 
 Everything below is a suggestion that builds on this. Names are placeholders.
 
@@ -36,7 +37,7 @@ Tam and Corvin, a fox and a crow, grew up together and ran away to join a travel
 
 ## The crown
 
-**The rule:** it can only get in through a wound. It finds what you can't forgive yourself for, and offers to make it stop hurting. That's why it matters what everyone's past is. Any one of the company could have been Corvin, and at some point it tries each of them.
+**The rule:** it can only get in through a wound. It finds what you can't forgive yourself for, and offers to make it stop hurting. That's why it matters what everyone's past is. Any one of the company could have been Corvin. **Once each, in their own chapter, it offers to take the guilt away, and they turn it down.** Corvin wasn't weaker than they are. He was alone with it, because Tam never told him the truth.
 
 **Who's inside:** Morrow, court wizard to a kingdom that isn't on any map now. You piece him together out of order, and your opinion of him should change each time.
 
@@ -60,7 +61,7 @@ Being told you're to blame isn't enough. It should be things the player did, wit
 
 1. **You put the crown on him.** Corvin has stage fright and wants to go home. You find the crown, and you press the button that sets it on his head. "There. Now you're a king."
 2. **You talk him out of leaving.** Twice in Act 1 he says he'd be happy with a small life somewhere quiet. The only way on is to persuade him to stay.
-3. **You ask him for more.** His crown move wins fights that look lost. Each time you use it he takes a little longer to answer afterwards.
+3. **You ask him for more.** From the crown until he turns, he has one move, **Kneel**, that ends fights which look lost. Two story fights need it, so everyone uses it. Beyond that it's up to you. Each time, he takes a little longer to answer afterwards.
 4. **You see it and say nothing.** You find him awake at night, talking to nobody. You can ask about it. Whatever you choose, Tam makes a joke instead.
 5. **You had the chance to tell him about the lantern.** Three times. The choice is on the screen, and Tam can't pick it. The fourth time is the ending, and it's the only choice there.
 
@@ -119,7 +120,7 @@ He drops the crown from the airship, a long way out to sea.
 A dead soldier caught between life and death, with a purple aura. He's good-hearted, and he's waiting for a worthy challenger so that he can move on. He's Arthur's character from another idea, so nothing here should invent a past for him.
 
 - **Hidden.** No quest points to him. In Act 4, somewhere on the map with nothing marked, there's a field where the music stops.
-- **The hardest fight in the game**, well beyond Morrow. He salutes first. He doesn't accept help from the crown, and if you've used it he sends you away until you've put it aside.
+- **The hardest fight in the game**, well beyond Morrow. He salutes first, and asks Tam to come alone.
 - **He's the kind side of the same question.** He's also asking to be let go, and he's glad when it comes. Meeting him before the ending changes how the ending feels, and one line of Corvin's is different if you have.
 - If the games are parallel realities, he could be the one person who's stuck between all of them. A single line would do it: *"There was a fox last time, too."*
 
@@ -145,12 +146,11 @@ A dead soldier caught between life and death, with a purple aura. He's good-hear
 | Act | New | What it asks of you |
 | --- | --- | --- |
 | 1 | **Timed presses**, and gear that teaches moves | Learn the rhythms, and decide who learns what |
-| 2 | **Corvin's crown.** He gets a crown move that's far too strong, and it grows each time you use it | Nothing stops you relying on him. The game remembers how much you did, and the last fight is harder for it |
-| 3 | **Weak points and stances**, now that he's gone and you have to fight properly | Read the enemy and break its guard |
+| 1 | **Kneel**, Corvin's crown move. Far too strong, with a slow and unusual rhythm | Nothing yet. You just get to know that rhythm very well |
+| 3 | **All four stances**, now that he's gone and you have to fight properly | Read what an enemy is about to do, and answer it |
 | 3 | **Keepsakes.** Something each person has kept from their past. It gives them a power, with a cost tied to what happened | Choose what to live with |
 | 4 | **Chapters** change what each person can do, and **bonds** open up moves for two | Build your own team from six |
-| 4 | **The crown's offer.** In the hardest fights it offers you its strength. It always works | Say no, or don't, and see what it does to people |
-| 5 | **Morrow has watched all of it.** He uses Corvin's moves, and turns your keepsakes against you | Win with what you've learnt, not with what's strongest |
+| 5 | **Kneel comes back at you.** It's Morrow's best attack | You know the rhythm by heart, because you're the one who kept using it. That's how you block it |
 
 **The same fight, early and late.** In the first hour, bandits block a road, and you press on the beat until Corvin finishes it with a flourish. In the eighth, a captain guards two mages. Mortimer builds a wall between them. Hesper names the captain. Juniper takes Tam up with her, and they land together as Ottoline's order comes good. Nobody finishes it with a flourish, and you notice.
 
@@ -181,8 +181,7 @@ Rough targets for eight to ten hours, to be tested once Act 1 can be played: 10 
 ## To decide with Arthur
 
 1. Is Morrow the right sort of evil: understandable, but not forgivable?
-2. Should the ending be the same for everyone, or should how much you used the crown change it? Suggestion: the same ending, with different things said on the way there.
-3. Is there anything about the Souldier this should know, or avoid?
-4. Names.
+2. Is there anything about the Souldier this should know, or avoid?
+3. Names.
 
-**Next step:** once those are settled, write the full specification, then build one town, one road and one battle to see whether it's fun.
+**Next step:** the full specification has been started in [SPEC.md](SPEC.md).

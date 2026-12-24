@@ -5,6 +5,8 @@ A role-playing game in the style of the 16-bit classics, about two childhood fri
 **Under construction.** For now there's a title screen at [afox.im/experiments/the-borrowed-crown](https://afox.im/experiments/the-borrowed-crown/).
 
 - [IDEA.md](IDEA.md): what the game is, and what's still to decide. It gives away the whole story, including the ending.
+- [SPEC.md](SPEC.md): the full plan. World, map, battles, enemies, bosses and build order.
+- [PROGRESS.md](PROGRESS.md): what's done, and what's next.
 
 ## Files
 
@@ -14,6 +16,7 @@ Plain HTML, CSS and JavaScript, with nothing to install or build. Run it with `n
 - `scene.js`: the title picture, all drawn in code.
 - `main.js`: the menu, the text box and what everyone says.
 - `design/logo.py`: makes the two title pictures.
+- `design/data.mjs`, `check.mjs` and `tables.mjs`: the battle numbers, a simulator that tests them, and the tables in SPEC.md.
 
 This repo has no website of its own. [arthur-fox-consulting](https://github.com/OMA-AFOX/arthur-fox-consulting) copies the `main` branch when it's deployed.
 
