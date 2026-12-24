@@ -1,10 +1,10 @@
 # The Borrowed Crown
 
-A role-playing game in the style of the 16-bit classics, about a travelling theatre whose plays come true. One night the youngest crow in the company puts on a crown from the props box, and won't take it off.
+A role-playing game in the style of the 16-bit classics, about two childhood friends in a travelling theatre, and an old crown at the bottom of the props box that should have stayed lost.
 
 **Under construction.** For now there's a title screen at [afox.im/experiments/the-borrowed-crown](https://afox.im/experiments/the-borrowed-crown/).
 
-- [IDEA.md](IDEA.md): what the game is, and what's still to decide. It gives away every twist and the ending.
+- [IDEA.md](IDEA.md): what the game is, and what's still to decide. It gives away the whole story, including the ending.
 
 ## Files
 

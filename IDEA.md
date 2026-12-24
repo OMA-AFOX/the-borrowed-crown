@@ -1,144 +1,158 @@
 # The Borrowed Crown: the idea
 
-A first sketch, not a specification. It gives away every twist and the ending.
+A first sketch, not a specification. It gives away everything, including the ending.
 
 ## Decided by Arthur (December 2026)
 
+**The game**
+
 - A sprite-based JRPG in the spirit of Final Fantasy VI: its art style, its kind of play and its sort of story. The story mustn't be too close to FF6's.
 - **Turn-based battles with timed presses.**
-- **Heartfelt, with jokes.**
 - **No random battles.** You see enemies on the map and walk into them, as in Super Mario RPG.
 - **Airships, and travel that opens up** as the game goes on.
-- **Six to ten hours long**, with real depth. Not a forty-hour game.
-- It can start small, with a theatre group, but it has to take twists and turns, get more complex, and grow into **a bigger threat to the world**.
-- From his other games: the hero is usually a fox, and the villain is usually the Crow King.
+- **Six to ten hours long**, with real depth.
+- **Heartfelt, with jokes.**
 
-Everything below is a suggestion.
+**The story**
+
+- It starts with a theatre group, then **moves away from the theatre**. The world is not a play.
+- **Every character has a deep story** of their own, and grows because of it.
+- The crown is a lost artefact, **possessed by an evil old spirit or wizard** who was locked inside it.
+- Something in **Corvin's dark past** left him open to it. It takes him over, and you're fighting to save your friend and the world at once.
+- All of this is **discovered slowly**, woven into the friends' own stories, including how the spirit came to be in the crown.
+- Corvin is a **childhood friend**. At the end you have to kill him to save the world. **He asks for it**, because it's the only way.
+- Then a bitter-sweet victory. The world is saved, and the crown loses its shine and is lost, perhaps in the ocean.
+- A last hint that its power could be used again. **Great evils always come back.**
+
+Everything below is a suggestion that builds on this. Names are placeholders.
 
 ## The idea in one paragraph
 
-You're part of a small travelling theatre. When the company performs a play and really means it, the play comes true until the curtain falls. Paint a bridge, play the scene well, and people can walk across it. One night Corvin, the youngest and best of you, plays a king. He wears an old crown from the props box that nobody remembers buying. The show is the finest you've ever done. When it's over he doesn't take the crown off, and the curtain won't come down.
+Tam and Corvin, a fox and a crow, grew up together and ran away to join a travelling theatre. In a box of old props Corvin finds a crown. It makes him braver, then stronger, then somebody else. By the time his friends understand what's inside it, he's on a throne and the world is falling to him. They cross that world to learn how to save him, each facing the thing they've been running from, and find out that they can't.
 
-## The story
+## The crown
 
-**He's your friend first.** Corvin is in your party for the first few hours. He's funny, he's useful in a fight, and he's terrified of the quiet after the applause. You help him rehearse. You're the reason he's good enough. This is how the **Crow King** of the other games came to be.
+**The rule:** it can only get in through a wound. It finds what you can't forgive yourself for, and offers to make it stop hurting. That's why it matters what everyone's past is. Any one of the company could have been Corvin, and at some point it tries each of them.
 
-**Then his play starts to spread.** Every town it reaches gets a part. The baker becomes Second Guard. Nobody's hurt, and most of them have never felt so important, but they're forgetting their own names. To free a town you have to find out who people were, and stage something truer than what he's given them.
+**Who's inside:** Morrow, court wizard to a kingdom that isn't on any map now. You piece him together out of order, and your opinion of him should change each time.
 
-**What it's about:** wanting to be somebody, and what it costs to let a good thing end.
+1. A nursery rhyme about a king with no head.
+2. A great healer who ended a plague.
+3. A father whose daughter was the one he couldn't cure.
+4. A man who put his grief into a crown, so that he could go on working, and found it gave him power.
+5. The truth. The grief needed feeding, and he fed it other people's. He emptied whole towns. He was offered a way to stop, and said no. He isn't a sad man who went wrong. He's someone who chose this every day for years.
 
-### The bigger threat
+**How he was locked in:** his closest friend, Isaura, had the chance to kill him and couldn't do it. She trapped him in the crown instead, and founded the Keepers to hide it. That mercy is why it's still here four hundred years later. **Tam is going to be asked the same question.**
 
-The world is itself a play, the oldest one, performed into being by the First Company. It lasts as long as it's being watched. At the edge of the sky hangs **the Iron**, which is what theatres call the heavy safety curtain. When the watching stops, the Iron comes down, and whatever is behind it is gone.
+## Tam and Corvin
 
-It has been slipping for years. Early on it's a rumour: a fishing island that isn't on this year's map. By the end you can see it from everywhere.
+They come from Harrowmere, a village that burned down when they were nine. Corvin's family died. He believes he left the lantern lit, and he's never told anyone but Tam. Everything he does on stage is so that he doesn't have to be that boy.
 
-### Four turns
+**Tam's secret:** it was her lantern. She worked it out years ago and watched him carry it, and never found the right day to say so. The crown got in through a guilt she could have lifted. The player suspects before she admits it.
 
-1. **The crown stays on** (about 1½ hours in). Your friend becomes the villain, and you helped.
-2. **He's not doing it for the applause** (about 4 hours). Behind the scenery you learn what the crown is: the First Company's prop for the part that holds the show together. Corvin saw the Iron the moment he put it on. He's been keeping the world on stage by himself, and it's wearing him away.
-3. **You win, and it's the worst thing you could have done** (about 5 hours). You beat him and take the crown off. The Iron drops. Whole places vanish, including one you've grown fond of. Corvin, with nothing left, joins your party again.
-4. **Tam was written** (about 7 hours). Nobody remembers hiring her. She walked on during the company's first true performance and never walked off. That's why she can play anyone, and why she has no past. If the show ends, so does she.
+## The others
 
-### Act by act
+Each has something the crown could use, and each has already faced a small version of the ending.
 
-| Act | Hours | What happens | How you travel | The Iron |
-| --- | --- | --- | --- | --- |
-| 1. On Tour | 0 to 1½ | Small towns, bad reviews, a rehearsal with Corvin, the night of the crown | On foot, with the wagon | A rumour |
-| 2. The King's Men | 1½ to 4 | His play takes the river towns and the capital. Free them one at a time. Some people don't want to be freed | A barge, then a train | A grey line out at sea |
-| 3. Backstage | 4 to 5 | Through a painted door to the ropes and pulleys behind the world. The truth, then the fight with Corvin | On foot, across the back of the sky | It falls |
-| 4. The Empty Seats | 5 to 7½ | An open map. Places are missing, and you choose which to bring back, in any order, by learning their stories and staging them | The airship | A wall you can fly up to |
-| 5. Last Night | 7½ to 8½ | One final performance, with everyone you've helped in it | The wagon again | Overhead |
+| | Who they seem to be | What they're running from |
+| --- | --- | --- |
+| **Dame Ottoline**, otter | The grand leading lady, retired four times | She left a daughter behind for the stage. The daughter now commands Corvin's army, and is good at it |
+| **Mortimer**, badger | Builds sets, hates plays | He built the engine that broke a city's walls. He builds scenery because it can't hurt anyone |
+| **Pim**, hedgehog | Nervous playwright | He was a Keeper's clerk. **He recognised the crown in the props box and said nothing**, because he was afraid |
+| **Captain Juniper**, silver fox | A pilot with a grounded airship | She cut the rope on her own brother to save everyone else aboard. She's the only one who knows what Tam will have to live with |
+| **Hesper**, hare | The last Keeper, sent to kill whoever wears the crown | She arrives as an enemy, and she's been right from the start. She's never had a friend, which made it easy to say |
+
+## How it unfolds
+
+| Act | Hours | What happens | How you travel |
+| --- | --- | --- | --- |
+| 1. The Company | 0 to 1½ | Small towns, bad reviews, six people who get on each other's nerves. Corvin finds the crown. It seems to be good for him | On foot, with the wagon |
+| 2. The Star | 1½ to 3 | He's magnificent, on stage and in a fight. Small things are wrong. He forgets a name. He doesn't sleep. In the capital, in front of everyone, he kills the Duke and takes the throne | A barge, then a train |
+| 3. The Crow King | 3 to 5 | You're hunted. Hesper tries to kill him, then joins you. You find a way to take the crown off, and for one minute he's himself, and frightened. Then Morrow takes him completely, and a city pays for it. Pim's secret comes out, and he leaves | On foot again, with nothing |
+| 4. What We Carry | 5 to 7½ | The world opens up. Everyone's past, in any order you like, and Morrow's in pieces between them. Last of all, Harrowmere | Juniper's airship |
+| 5. The Crown | 7½ to 9 | Everyone goes. One castle, and one friend | The airship's last flight |
 
 Side stories take it to about ten hours.
 
-### How it could end
+**The theatre fades out.** By Act 3 the wagon has burned. What's left of it is that these people know how to rely on each other. It comes back once, at the very end.
 
-The world needs a story worth watching, and it doesn't have to be a grand one. So Corvin takes the only part nobody else wants: the villain, for good. He'll steal the wind, or the daylight, and he'll always lose to a fox, and people will always want to know what happens next. He walks off wearing a paper crown, laughing for the first time since Act 1.
+## The ending
 
-That's why the Crow King keeps coming back in Tailwind and Foxglove, why he never quite does any harm, and why he never wins. Tam gets to choose her own part, and the game ends before she says what it is. The one who's been watching all along is the player, which the game never says out loud.
+You beat Morrow. He can't be killed while he has someone to live in, and he's already pulling himself back together. The crown can only be emptied if the person wearing it gives up their life freely, and Morrow never lets go for long enough to allow it.
 
-## The company
+Tam tells Corvin about the lantern. It's the one thing Morrow has been holding on to, and it breaks. Corvin comes back, properly, for a few minutes. He laughs at her for waiting so long. He forgives her. Then he asks.
 
-Names are placeholders. Each has one battle command that nobody else has.
+> **The last timed press in the game has no timing.** Every other one has had a beat to hit. This one just waits, for as long as you need, and nobody hurries you.
 
-| | Who they are | Command |
-| --- | --- | --- |
-| **Tam**, fox | The hero. The understudy, who knows every part and has never been asked to play one. | **Stand In**: copies the last move anyone made, friend or enemy |
-| **Corvin**, crow | The star. Leaves the party at the end of Act 1. | **Steal the Scene**: takes the enemy's next turn |
-| **Dame Ottoline**, otter | The leading lady. Retired four times. | **Monologue**: builds over several turns, and is ruined if she's interrupted |
-| **Mortimer**, badger | Builds the sets and doesn't care for plays. | **Set Change**: puts up scenery that alters the fight, such as a wall or a storm |
-| **Pim**, hedgehog | Writes the plays and whispers the lines. | **Prompt**: heals, or makes a friend's next cue easier |
-| **Captain Juniper**, silver fox | A pilot with a grounded airship and no interest in the arts. | **Dive**: leaves the screen, and lands on someone later |
+It should be quiet, with no blood and no speech. Hold on his hand, and then on the crown going dull.
+
+**After:** bells, sunlight, crowds, everything a victory should be, with one person not cheering. The company puts on a show in the open air for the first time in years, and leaves his part empty. Tam drops the crown from the airship, a long way out to sea.
+
+**The last picture:** the sea floor. Years pass. The crown lies there, dull and grown over. Something small and shiny-eyed swims past, stops, and looks at it. One jewel catches a light that isn't there.
+
+**How it joins up with the other games:** Corvin can't be the Crow King of Tailwind and Foxglove if he dies here. Another crow finding the crown washed up on an island would fit well. Tailwind begins on one. There'd be only a scrap of Morrow left in it by then, enough to make a crow vain and greedy for shiny things, but not much more. Or so everyone hopes.
 
 ## Battles
 
 - Four fight at a time. You can see who acts next.
-- **Every move has a cue.** Press on the beat to hit harder. Press as an enemy strikes to take less damage. Missing is never a disaster, and each move has its own rhythm to learn.
-- **Hitting cues fills the Limelight.** When it's full, the company performs a scene together, and for a few turns it's real. Play a sea scene and the fight is under water.
+- **Press on the beat to hit harder, and as you're struck to take less damage.** Missing is never a disaster. Each move has its own rhythm.
 - Enemies are visible on the map. Touch one from behind to act first. If it catches you from behind, it does. Much weaker ones run away.
 - An option makes the timing more generous, or takes it out.
 
-Paper Mario: The Thousand-Year Door already has battles on a stage in front of an audience. To stay clear of it, these fights happen out in the world, with no crowd to please.
+| | Command | After their chapter |
+| --- | --- | --- |
+| **Tam** | **Stand In**: copies the last move anyone made | Copies a move from anyone she's ever fought beside, including Corvin |
+| **Corvin** | **Steal the Scene**: takes the enemy's next turn | |
+| **Ottoline** | **Command**: builds for several turns, and is ruined if she's interrupted | Friends can build it with her |
+| **Mortimer** | **Build**: walls, traps and cover that change the field | Builds a war engine once per fight, if you ask him to |
+| **Pim** | **Prompt**: heals, or makes a friend's next press easier | Can stand in front of someone, for the first time |
+| **Juniper** | **Dive**: leaves the fight, and lands on someone later | Takes a friend with her |
+| **Hesper** | **Verdict**: names an enemy, and hits it harder every turn | Can spare an enemy instead, for a bigger reward |
 
 ## How it gets deeper
 
-Each act adds one idea and then makes you combine it with the earlier ones. Nothing is taught and forgotten.
-
 | Act | New | What it asks of you |
 | --- | --- | --- |
-| 1 | **Cues.** Press on the beat to hit harder or take less | Learn each move's rhythm |
-| 1 | **Costumes.** Each one lends two moves. Use a move enough and that person keeps it | Decide who learns what |
-| 2 | **Parts.** People caught in his play are Guard, Fool, Lover or Villain, and each part has a rule. A Guard always protects. A Fool copies | Read the enemy side as a cast, and break the part that holds it together |
-| 2 | **True names.** Learn who someone was by exploring their town, and you can call them out of the fight without beating them | Look around before you fight |
-| 3 | **Writing plays.** Combine a Place, a Mood and a Turn into your own Limelight scene. *Sea + Farce + Betrayal* floods the field, makes everyone miss, and turns one enemy on the others | Build your own strongest moves |
-| 4 | **Two casts.** Six people, four on stage. Swap mid-fight, and pairs who've been through something together get a **duet** | Plan around the whole company |
-| 4 | **Corvin again.** Hugely strong, but each use costs him a little, and he can't be healed the usual way | Decide when he's worth it |
-| 5 | **Your own plays come back at you.** The last boss uses the scenes you've leaned on most | Know the weakness of your own favourite trick |
+| 1 | **Timed presses**, and gear that teaches moves | Learn the rhythms, and decide who learns what |
+| 2 | **Corvin's crown.** He gets a crown move that's far too strong, and it grows each time you use it | Nothing stops you relying on him. The game remembers how much you did, and the last fight is harder for it |
+| 3 | **Weak points and stances**, now that he's gone and you have to fight properly | Read the enemy and break its guard |
+| 3 | **Keepsakes.** Something each person has kept from their past. It gives them a power, with a cost tied to what happened | Choose what to live with |
+| 4 | **Chapters** change what each person can do, and **bonds** open up moves for two | Build your own team from six |
+| 4 | **The crown's offer.** In the hardest fights it offers you its strength. It always works | Say no, or don't, and see what it does to people |
+| 5 | **Morrow has watched all of it.** He uses Corvin's moves, and turns your keepsakes against you | Win with what you've learnt, not with what's strongest |
 
-**The same fight, early and late.** In the first hour, two of the Crow King's Guards block a road: Tam attacks on the beat, Ottoline starts a Monologue, and you press to block so she isn't interrupted. In the eighth, a Villain is guarded by two Guards and healed by a Lover. Mortimer's Set Change splits the Guards apart. You call one by his real name and he goes home. Pim makes the next cue easier, Tam Stands In for Ottoline's finished Monologue, and the Limelight fills in time for a scene you wrote for exactly this.
+**The same fight, early and late.** In the first hour, bandits block a road, and you press on the beat until Corvin finishes it with a flourish. In the eighth, a captain guards two mages. Mortimer builds a wall between them. Hesper names the captain. Juniper takes Tam up with her, and they land together as Ottoline's order comes good. Nobody finishes it with a flourish, and you notice.
 
-**Bosses each break a rule.** One attacks off the beat. One has learned your lines. One can only be beaten by losing gracefully.
+**Bosses each break a rule.** One attacks off the beat. One learns your favourite move. One is Ottoline's daughter, and the way to win isn't to beat her.
 
 ## A typical half hour
 
-Arrive somewhere new and find what's wrong with it. Talk to people, and pick up two or three true names. Cross somewhere dangerous, with visible enemies, a puzzle solved by staging a small scene, and a shortcut back. Beat a boss that uses the town's own story. Put on the show, and the town changes for good. Back at the wagon, someone wants a word.
+Arrive somewhere new with one of the company who'd rather not be there. Find out why from the people who remember them. Cross somewhere dangerous, with visible enemies, a puzzle and a shortcut back. Find a piece of Morrow's story that changes what you thought. Face a boss that belongs to that friend's past. Afterwards, sit by the fire, where somebody says something true and Mortimer spoils it with a joke.
 
 ## Between battles
 
-- **The wagon is home.** Change costumes, rehearse, write plays, and talk to the company, whose conversations change after every chapter.
-- **Everyone has a story of their own.** Each of the six gets a chapter, and finishing it changes their battle command. Ottoline's fifth farewell is the real one.
-- **Plays** open up the world. Learn "The Ferryman's Wedding" and you can bring a boat to life at a ruined pier.
-- **One big show in each act** that you actually perform, choosing lines and hitting cues while something goes wrong backstage. Your choices change who turns up at the end.
-- **Choices with a cost.** Some people were happier in his play. You can leave them there, and the game remembers.
-- **Side stories:** a rival theatre company, a critic who follows you around the world, missing pages by the First Company, and a few very hard optional bosses.
+- **The campfire.** Conversations change after every chapter, and two people talk differently once they've been through something together.
+- **Corvin's empty place.** His bedroll stays by the fire from Act 3. Nobody mentions it until somebody does.
+- **Memories you play.** Harrowmere as children, and Morrow's kingdom before it fell, each with its own small way of playing.
+- **Side stories:** the towns Morrow emptied, the last few Keepers, a critic who's followed the company for years, and some very hard optional bosses.
 
 ## How much there is to make
 
-Rough targets for eight to ten hours, to be tested once Act 1 can be played:
-
-- 10 towns and 9 dangerous places, some of them reused in a changed state
-- About 40 enemies and 14 bosses
-- About 20 costumes, and 18 pieces for writing plays
-- Around 40,000 words of dialogue
-
-That's a lot, so it gets built an act at a time, and each act should be worth playing by itself.
+Rough targets for eight to ten hours, to be tested once Act 1 can be played: 10 towns, 9 dangerous places, about 40 enemies and 14 bosses, and around 40,000 words of dialogue. It gets built an act at a time, and each act should be worth playing by itself.
 
 ## Look and sound
 
-- Small, expressive sprites with strong outlines, and richly detailed painted places. Bright by day, with lantern light in the evenings.
+- Small, expressive sprites with strong outlines, and richly detailed painted places. Bright and colourful in Act 1. The world loses a little colour as Morrow takes it, and gets it back.
 - Bigger, more detailed enemy art in battles, as FF6 had.
-- Music written in code for a small 16-bit orchestra. Each of the company has a tune, and Corvin's comes back changed.
-- The title screen is a first try at the style.
+- Music written in code for a small 16-bit orchestra. Each of the company has a tune. Tam and Corvin's is one tune in two halves, and in the last scene only one half plays.
+- The title screen is a first try at the style. It shows them all together on the last good day.
 
 ## To decide with Arthur
 
-1. Does the story feel right, and does Corvin becoming the Crow King fit how he sees him?
-2. Do the four turns work? The third, where winning makes things worse, carries the most weight.
-3. Is the ending right for Corvin, given the other games?
-4. Does the fox from Tailwind and Foxglove appear? Tam is a different, earlier fox here.
-5. Is there room for the Souldier, or does he stay with Foxglove and his own story?
-6. Is Tam being written into the world a twist too far? Final Fantasy X does something close to it with its hero.
-7. Names.
+1. Tam's secret, that the lantern was hers. It makes the ending hit harder, and makes the hero partly to blame. Is that right for her?
+2. Is Morrow the right sort of evil: understandable, but not forgivable?
+3. Is another crow finding the crown the right link to the other games?
+4. Is there room for the Souldier? A dead soldier waiting for a worthy challenger could be a survivor of Morrow's kingdom, and the hardest optional boss.
+5. Names.
 
 **Next step:** once those are settled, write the full specification, then build one town, one road and one battle to see whether it's fun.

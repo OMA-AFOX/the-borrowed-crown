@@ -34,7 +34,7 @@ const OPENING = [
 ];
 const COMPANY = [
   ['tam', 'The understudy. She knows everyone’s part, and nobody has ever asked her to go on.'],
-  ['corvin', 'The youngest of us, and the best. He gives everything he has to every show.'],
+  ['corvin', 'Our star. He and Tam grew up together, and he still can’t sit still.'],
   ['ottoline', 'Our leading lady. Retired four times, each with a farewell tour.'],
   ['mortimer', 'Builds the sets and mends the wagon. Has never sat through a whole play.'],
   ['pim', 'Writes the plays and whispers the lines. Would rather you didn’t look at him.'],
