@@ -70,3 +70,5 @@ button { all: unset; box-sizing: border-box; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .card { animation: none; transition: none; } }
 .choosing .window { height: auto !important; background-size: 100% 100%; font-size: 1.05em; max-height: 86vh; } .choosing h2 { margin: 0 0 0.35em; font-size: 1em; font-weight: 400; color: #ffe173; text-wrap: pretty; }
 .long { margin: 0; padding-left: calc(var(--px) * 20); width: auto; max-height: 58vh; overflow: auto; scrollbar-width: none; columns: auto 13em; }
+
+.menu button.off { color: #8f93b4; cursor: default; }

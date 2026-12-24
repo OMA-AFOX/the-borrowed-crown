@@ -10,10 +10,11 @@ const FILES = [
   [act2('osier'), ['osier', 'os_inn', 'os_maud', 'os_hall', 'os_finch']],
   [act2('lock'), ['lock1', 'lockgate']],
   [act2('express'), ['express', 'exroof']],
+  [act2('calder'), ['calder', 'cal_inn', 'cal_shop', 'cal_grand']],
 ];
 const WHERE = Object.fromEntries(FILES.flatMap(([get, ids]) => ids.map((id) => [id, get])));
 export const FIRST = { place: 'heathnight', x: 88, y: 232, face: 'right' };
-const COMPANY = ['tam', 'corvin', 'ottoline', 'mortimer', 'pim'], T = 16, at = (name, place, x, y, face, flags = {}) => ({ name, place, x: x * T, y: y * T, face, flags });
+const COMPANY = ['tam', 'corvin', 'ottoline', 'mortimer', 'pim'], SIX = [...COMPANY, 'juniper'], T = 16, at = (name, place, x, y, face, flags = {}) => ({ name, place, x: x * T, y: y * T, face, flags });
 /** Places to start from on the title screen. The flags are what would have happened by then */
 export const CHAPTERS = [
   { act: 'Act 1: The Company', list: [
@@ -28,7 +29,9 @@ export const CHAPTERS = [
   { act: 'Act 2: The Star', list: [
     at('Osier', 'osier', 11, 37, 'back', { level: 7, bag: { bun: 2, pasty: 4 }, coins: 260, crowned: true, kingshow: true, stag: true, act1: true, kneels: 1 }),
     at('The Drowned Lock', 'lock1', 24, 37, 'back', { level: 8, bag: { bun: 2, pasty: 4, stew: 1 }, coins: 260, crowned: true, os: true, finch: true, chart: true, os_mayor: true, kneels: 1 }),
-    at('The Nightjar Express', 'express', 6, 7.2, 'right', { level: 10, bag: { bun: 2, pasty: 4, stew: 2, egg: 1 }, coins: 340, crowned: true, os_morning: true, lockdone: true, kneels: 1, party: ['tam', 'corvin', 'ottoline', 'mortimer', 'pim', 'juniper'] }),
+    at('The Nightjar Express', 'express', 6, 7.2, 'right', { level: 10, bag: { bun: 2, pasty: 4, stew: 2, egg: 1 }, coins: 340, crowned: true, os_morning: true, lockdone: true, kneels: 1, party: SIX }),
+    at('Calder', 'calder', 5, 40.6, 'right', { level: 11, bag: { bun: 2, pasty: 4, stew: 3, egg: 1 }, coins: 520, crowned: true, nightjar: true, kneels: 1, party: SIX }),
+    at('The festival', 'calder', 42, 31, 'back', { level: 11, bag: { stew: 4, egg: 2 }, coins: 520, crowned: true, nightjar: true, cal: true, evening: true, cal_talk: true, festival: true, kneels: 1, party: SIX }),
   ] },
 ];
 export default {

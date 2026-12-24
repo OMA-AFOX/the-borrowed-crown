@@ -17,9 +17,9 @@ export function makeUI(host) {
   }
   const open = (win, spot) => { win.classList.add('win', spot); layer.append(win); dress(win); return win; };
   const list = (options, start = 0) => new Promise((done) => {
-    const ul = el('ul', { className: 'menu' }), all = options.map((o, i) => { const b = el('button', { type: 'button', textContent: o.name ?? o, onclick: () => done(i) }); ul.append(el('li', {}, b)); return b; });
+    const ul = el('ul', { className: 'menu' }), all = options.map((o, i) => { const b = el('button', { type: 'button', textContent: o.name ?? o, onclick: () => (o.off ? blip(110, 0.12, 0.2) : done(i)) }); if (o.off) { b.classList.add('off'); b.ariaDisabled = 'true'; } ul.append(el('li', {}, b)); return b; });
     ul.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1, s: 1, w: -1 }[e.key]; if (d) { e.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); blip(520); } };
-    list.last = ul; setTimeout(() => all[start].focus({ preventScroll: true }), 0);
+    list.last = ul; setTimeout(() => all[options[start]?.off ? options.findIndex((o) => !o.off) : start].focus({ preventScroll: true }), 0);
   });
 
   // One speech window is kept for a whole conversation, so nothing blinks between one line and the next
@@ -29,6 +29,7 @@ export function makeUI(host) {
     talk?.win.remove(); const who = el('b', { ariaHidden: 'true' }), typed = el('span'), rest = el('span', { className: 'rest' }), words = el('p', { ariaHidden: 'true' }, typed, rest), live = el('span', { className: 'sr', role: 'status' }), more = el('i', { ariaHidden: 'true' }), page = el('button', { type: 'button', className: 'talk' }, who, words, more);
     talk = { spot, who, typed, rest, live, more, page, win: open(el('div', { className: 'speech' }, page, live), spot) }; return talk;
   }
+  /** An option can be { name, off: true }: it's there to be seen, and it can't be picked */
   /** One page of talk. Resolves when the player moves on. `options` turns it into a question and gives back which was picked */
   function say(name, line, options) {
     return new Promise((done) => {

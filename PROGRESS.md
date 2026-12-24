@@ -1,25 +1,35 @@
 # Progress
 
-**Now:** Little Wending can be played, from "Little Wending" on the title screen. It covers scene 3 of Act 1, the three errands, and stops where the fight with the goose will start. The story, the spec ([SPEC.md](SPEC.md)), the world map and the art style are agreed.
+**Now:** Acts 1 and 2 can be played from beginning to end, with stand-in battles. "New game" starts at the very beginning. "Chapters" on the title screen starts anywhere that's finished. Arthur hasn't walked round anything after Little Wending yet.
+
+| Act | Done | Where |
+| --- | --- | --- |
+| 1 | All thirteen scenes | `world/act1/`: `opening` (scenes 1, 2, 6), `wending` (3 to 5), `hedgerow` (7), `tolley` (8 to 10), `cut` (11 to 13) |
+| 2 | All of it | `world/act2/`: `osier`, `lock`, `express`, `calder` |
+| 3 | Next | Its enemies are drawn already, in `art/foes2.js` |
+| 4, 5 | Not started | |
 
 **Next**
 
-1. Arthur walks round Little Wending and says what he'd change. It's the pattern for every other place, so get this right first.
-2. Then the long run: the rest of the world in story order, starting in the west, with stand-in battles. Save each finished place to `main` as you go, and update this file, so it can stop and start anywhere.
+1. Arthur plays what's here and says what he'd change.
+2. Act 3, then the world map, then Act 4. Plan each act scene by scene from section 8 of the spec just before building it.
+3. The real battles (step 3 in the spec).
 
 **How a place is made**
 
-- One file per place in `world/`, such as `world/act1/wending.js`. It holds the map, the people, what they say, the insides of houses and what's left to do. Copy how that one is laid out.
-- `engine/game.js` does the walking, bumping, doors, talking and saving. `engine/room.js` builds a room from a short description. `engine/ui.js` is the text windows and menus. `engine/sound.js` plays tunes written like `music/wending.js`.
-- `art/ground.js` paints grass, roads, cobbles, water, rocky banks and cliffs. `art/things.js` draws houses, trees, props and furniture. `art/people.js` makes townsfolk from a head, a body and some colours.
-- A person's `talk` is a small function: `a.say(name, ...lines)`, `a.ask(name, line, options)`, `a.set(flag)`, and `a.f` for what's happened so far.
+- One file per place in `world/`. Add it to the list in `world/index.js`, with a starting point for the Chapters menu.
+- Outdoor places and dungeons use `outdoor()` from `engine/kit.js`: a map, `build(k)` to put things in it, `people`, `foes`, `arrive(a)` for a scene when you get there, and `todo(f)` for what's left to do. `k` has houses, tall fronts with stairs, decks, bridges, palaces, scaffolding, chests, campfires, lamps and exits. `world/act2/osier.js` is a good example of a town, and `world/act2/lock.js` of a dungeon.
+- Rooms use `room()` from `engine/room.js`.
+- Conversations and scenes are functions given `a`: `a.say`, `a.ask`, `a.set(flag)`, `a.f`, `a.actor`, `a.walk`, `a.cam`, `a.go(place)`, `a.fight([...])`, `a.stage(...)`, `a.shop(...)`. The list is in `engine/game.js`. An option can be `{ name, off: true }`, which is there to be seen and can't be picked. That's for the lantern.
+- `engine/stage.js` runs the plays. `music/tunes.js` has the music. `art/foes.js` and `art/foes2.js` have the enemies, made from lists of shapes.
+- `battle/standin.js` is the stand-in for real battles: a plain Attack, Guard, Food and Kneel. Nothing outside `battle/` knows how it works, so it can be replaced freely.
 - Three rules for writing: everyone has something going on that isn't about you, nobody just gives directions, and the second time you talk to someone they say something new.
 
-**Before publishing a place**, play it with a script like `design/play_wending.py`. It checks that every person, door and thing can be reached, and that the errands can be finished.
+**Before publishing a place**, play it with a script. `design/play.py` has the helpers: start anywhere, click through talk, check that every person, door and thing can be reached (`reach`), and take a picture of the whole map (`full`).
 
 **Left on purpose**
 
 - The ending is to be made together with Arthur, and never in a long run by itself.
-- Acts 2 to 5 scene by scene, and maps for nine of the ten dangerous places, are planned just before each is built.
+- Costumes are found and kept, but they don't do anything until the real battles are in. Food, coins, levels, weapons and socks work.
 - The simulator (`node design/check.mjs`) only tests single fights. It needs to walk whole places before any of them can be called balanced.
 - `node design/tables.mjs` puts the battle numbers into SPEC.md. Change numbers in `design/data.mjs`, never in SPEC.md.
