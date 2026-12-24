@@ -1,11 +1,12 @@
 # Progress
 
-**Now:** the story is agreed in outline ([IDEA.md](IDEA.md)). The specification ([SPEC.md](SPEC.md)) has a first full pass, with Act 1 scene by scene. No game has been built beyond the title screen.
+**Now:** the story is agreed in outline ([IDEA.md](IDEA.md)). The specification ([SPEC.md](SPEC.md)) has a first full pass, with Act 1 scene by scene. Arthur has seen it and agreed Morrow's plan, the scenes inside the crown and the art style. No game has been built beyond the title screen.
 
 **Next**
 
-1. Arthur reads the spec and says what he'd change.
-2. Step 1 of the build order: one battle, to find out whether the timing is fun.
+1. Step 1 of the build order: one battle, to find out whether the timing is fun.
+
+**Left until each act is built, on purpose:** Acts 2 to 5 scene by scene, maps for nine of the ten dangerous places, and the weapons and trinkets after Act 1.
 
 **Working on it**
 

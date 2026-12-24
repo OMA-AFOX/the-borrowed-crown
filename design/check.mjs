@@ -39,3 +39,6 @@ for (const x of BOSSES) { const s = enemyStats(x), [a, m, h] = Object.values(PLA
 const s = souldierStats(), [a, m, h] = [PLAYERS['timing off'], PLAYERS.average, PLAYERS.skilled].map((k) => run([s], ['tam'], 30, k, true)), best = run([s], ['tam'], 30, [0.9, 0.1, 0.9], true);
 console.log(`\n${SOULDIER.name}, Tam alone:`, 'timing off', pct(a.win), ' average', pct(m.win), ' skilled', pct(h.win), ' expert', pct(best.win), flag(m.win < 0.05 && h.win > 0.05 && h.win < 0.7 && best.win > 0.6, 'needs a look'));
 console.log(bad ? `\n${bad} need a look.` : '\nAll fair.'); process.exitCode = bad ? 1 : 0;
+
+// Kneel should rescue a boss fight without ending it
+for (const x of BOSSES.filter((b) => b.act === '1' || b.act === '2').slice(2)) { const s = enemyStats(x), c = COMPANY.find((p) => p.id === 'corvin'), share = damage(at(x.level).attack * c.attack, 5, s.defence, RULES.good) / s.hp; console.log(`Kneel takes ${pct(share)} off ${x.name}`); if (share > 0.35) { console.log('  <-- too much'); process.exitCode = 1; } }

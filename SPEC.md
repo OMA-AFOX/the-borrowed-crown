@@ -2,11 +2,11 @@
 
 [IDEA.md](IDEA.md) says what the story is and why. This says what's in the game. It gives away everything.
 
-**How far it's got.** The world, the battles and the whole route are planned. **Act 1 is worked out scene by scene**, because it gets built first. Acts 2 to 5 have their places, bosses and turning points, and get the same treatment before each is built. [PROGRESS.md](PROGRESS.md) says what's done and what's next.
+**How far it's got.** The world, the battles, the villain's plan and the whole route are planned. **Act 1 is worked out scene by scene**, because it gets built first. Acts 2 to 5 have their places, bosses and turning points, and get the same treatment before each is built. [PROGRESS.md](PROGRESS.md) says what's done and what's next.
 
 **What's settled** is in the "Decided by Arthur" part of the idea document. Everything here is a proposal that follows from it. Names, numbers and maps are all open to change.
 
-**Contents:** [1 The world](#1-the-world) · [2 The map](#2-the-map) · [3 The company](#3-the-company) · [4 Battles](#4-battles) · [5 Growing stronger](#5-growing-stronger) · [6 Exploring](#6-exploring) · [7 Act 1, scene by scene](#7-act-1-scene-by-scene) · [8 Acts 2 to 5](#8-acts-2-to-5) · [9 Dangerous places](#9-dangerous-places) · [10 Enemies](#10-enemies) · [11 Bosses](#11-bosses) · [12 Side stories](#12-side-stories) · [13 Look](#13-look) · [14 Sound](#14-sound) · [15 Screens, controls and saving](#15-screens-controls-and-saving) · [16 How it's built](#16-how-its-built) · [17 Build order](#17-build-order) · [18 If something has to go](#18-if-something-has-to-go)
+**Contents:** [1 The world](#1-the-world) · [2 The map](#2-the-map) · [3 The company](#3-the-company) · [4 Battles](#4-battles) · [5 Growing stronger](#5-growing-stronger) · [6 Exploring and performing](#6-exploring-and-performing) · [7 Act 1, scene by scene](#7-act-1-scene-by-scene) · [8 Acts 2 to 5](#8-acts-2-to-5) · [9 Dangerous places](#9-dangerous-places) · [10 Enemies](#10-enemies) · [11 Bosses](#11-bosses) · [12 Side stories](#12-side-stories) · [13 Look](#13-look) · [14 Sound](#14-sound) · [15 Screens, controls and saving](#15-screens-controls-and-saving) · [16 How it's built](#16-how-its-built) · [17 Build order](#17-build-order) · [18 If something has to go](#18-if-something-has-to-go)
 
 ---
 
@@ -21,6 +21,13 @@ The player sees that blank space on the map from the first hour. It's where Morr
 **What happened.** The kingdom of **Vell** stood on a plain at the heart of the Round. Its court wizard, Morrow, cured the plague, and lost his daughter **Linnet** to it. He poured his grief into a crown so that he could go on working, and found that grief had power in it. He began taking other people's, to bring her back. By the end he'd emptied Vell. His friend **Isaura** trapped him in his own crown and let the sea in over what was left. She founded **the Keepers** and made them swear to forget why. They were good at it.
 
 **The Hush.** When Morrow takes a town's grief, he takes the love it came from as well. Nobody is hurt. People sit down. They'll answer if you speak to them, politely, but they don't remember who the other chair at the table was for. The colour goes out of everything. It isn't a monster you can fight, which is what's frightening about it.
+
+**What Morrow wants now.** The same thing as ever: Linnet back. He believes that enough grief, all in one place at one moment, can pull one person home. Four hundred years ago he had a kingdom's worth and it wasn't enough. This time he means to take everyone's.
+
+- In the Hollow Court there's an empty chair at the head of the table. Each town he silences, a shape in it gets clearer. The player sees it between acts.
+- **It's working, and that's the horror of it.** By Act 5 there's a girl in the chair. She's polite. She doesn't know him.
+- **The last thing you learn about him:** the first grief he ever spent was his own, and the love went with it. He hasn't loved her for four hundred years. He only remembers that he was supposed to. He can't tell you what colour her eyes were, and he'd empty the world before he'd admit it.
+- **The sea is the lock.** Isaura drowned Vell to hold him down. The more he takes, the lower the Lull gets. Sharp-eyed players will spot the shoreline moving from Act 3.
 
 **Who lives here.** Animals of every sort, about as grand and as silly as people. Foxes and crows are common. Magic is rare, and nobody trusts it. There are trains, and newspapers, and airships that mostly work.
 
@@ -54,7 +61,7 @@ The player sees that blank space on the map from the first hour. It's where Morr
           ~  ~        O U T E R   S E A          ~  ~
 ```
 
-You start in the west and go round it anticlockwise, with the Lull always on your left.
+**The route.** Acts 1 and 2 go from the west round the south to Calder, with the Lull on your left. **In Act 3 you flee back the way you came**, on foot, through the towns you know: Osier, Tolley, Little Wending, then up over the Heath to the North. They've all changed, and so have you. After that you go south again to stop him. The east, with Brack and the Kites, stays out of reach until you can fly.
 
 | Region | Feels like | Colours | Towns | Act |
 | --- | --- | --- | --- | --- |
@@ -72,9 +79,9 @@ You start in the west and go round it anticlockwise, with the Lull always on you
 | When | You get | What it changes |
 | --- | --- | --- |
 | Start | **The wagon** | Follows roads. It's also your inn |
-| Act 2 | **A barge**, the *Second Best* | The river, both ways, and three islands |
+| Act 2 | **A barge**, the *Second Best* | The river, both ways, and three small islands with something on each |
 | Act 2 | **The Express** | Between Calder and the river towns, with one mystery on board |
-| Act 3 | **Nothing.** The wagon burns and the trains are his | You walk, and it feels like it |
+| Act 3 | **Nothing.** The wagon burns and the trains are his | You walk the whole way back, and it feels like it |
 | Act 4 | **Juniper's airship**, the *Apology* | Anywhere with somewhere to land. Three upgrades: ropes (cliffs), a storm hull (the North), a searchlight (what's hidden at night) |
 | Act 5 | **The Lull drains** | The middle of the map, at last |
 
@@ -82,8 +89,8 @@ You start in the west and go round it anticlockwise, with the Lull always on you
 
 | Town | The thing you'd describe | What was already going on | How it changes |
 | --- | --- | --- | --- |
-| **Little Wending** | A village built round a duck pond it's far too proud of | A forty-year feud over who owns the third duck | Afraid in Act 3. Shelters you |
-| **Market Tolley** | A market on a bridge, four storeys high | The bridge has been sold twice this week | Taken over by the Crown, then runs a very British sort of resistance |
+| **Little Wending** | A village built round a duck pond it's far too proud of | A forty-year feud over who owns the third duck | Hides you in Act 3, badly. **Falls silent in Act 4**, all but the ducks |
+| **Market Tolley** | A market on a bridge, four storeys high | The bridge has been sold twice this week | In Act 3 it's run by the Crown, and by a very British sort of resistance. **Falls silent in Act 4** |
 | **Osier** | A town on stilts that rows to work | The river's rising, and the mayor says it isn't | You save it in Act 2. **You lose it in Act 3.** You bring it back in Act 4 |
 | **Calder** | A capital so grand that its back streets are propped up with scaffolding | The Duke hasn't been seen to laugh in a year | Festival, then occupied, then silent |
 | **Harrowmere** | A burned village where someone has started planting again | Two old people, not speaking, both rebuilding the same house | The last picture of home |
@@ -115,7 +122,7 @@ Percentages are of an average hero at the same level. Speed 10 means one turn ea
 
 | | Command | Moves (kind, strength, cost) |
 | --- | --- | --- |
-| **Tam** | **Stand In**: repeats the last move anyone made, at its owner's strength | Quick Step (quick, 90%, 1) · Two Hands (heavy, 150%, 3) · Lantern Swing (clever, 100%, 2) · Cover Me (takes the next blow for a friend, 2) · Follow On (quick, 60% twice, 3) · Own Words (heavy, 260%, 8, Act 5) |
+| **Tam** | **Stand In**: repeats the last move anyone made, at its owner's strength. Never Kneel (section 4) | Quick Step (quick, 90%, 1) · Two Hands (heavy, 150%, 3) · Lantern Swing (clever, 100%, 2) · Cover Me (takes the next blow for a friend, 2) · Follow On (quick, 60% twice, 3) · Own Words (heavy, 260%, 8, Act 5) |
 | **Corvin** | **Steal the Scene**: an enemy loses its turn and he takes it | Flourish (quick, 110%, 1) · Swoop (wide, 80%, 3) · Bow (heals him, and enemies look at him, 2) · Sleight (clever, 120%, 2) · **Kneel** |
 | **Ottoline** | **Command**: builds for three turns, then 400% to everyone. Being hit hard ruins it | Parasol (heavy, 130%, 2) · Withering Look (clever, 80%, and Shaken, 2) · Projection (wide, 90%, 3) · Encore (a friend goes again, 5) · Old Trouper (stands up once at 1 health) · Notes (a friend's next press is perfect, 3) |
 | **Mortimer** | **Build**: a wall, a trap or a platform. One of each at a time | Mallet (heavy, 160%, 3) · Prop Up (defence for everyone, 3) · Loose Nail (clever, 90%, 1) · Drop the Flat (wide, 110%, 4) · Bodge (repairs his own building, 1) · Down Tools (heals everyone a little, 4) |
@@ -171,13 +178,27 @@ Everyone turns the crown down. That's the point.
 
 **Statuses:** Burning (hurts each turn), Soaked (slower, and shocks spread), Shaken (narrower presses), Asleep (until hit), Hushed (no commands). Each lasts three turns.
 
-**Bonds** arrive in Act 4. Two people who've finished each other's stories learn one move together. There are eight. Examples: *Mother and Daughter* (Ottoline, with Marguerite as a guest), *Measure Twice* (Mortimer and Pim), *Let Go* (Juniper and Tam), *Both Hands* (Hesper and Tam).
+**Bonds** arrive in Act 4, once both people's chapters are done. Each costs 8 Nerve and has a press for each of them.
+
+| Bond | Who | What it does |
+| --- | --- | --- |
+| **Let Go** | Tam and Juniper | She drops him from a height. 350% to one enemy |
+| **Both Hands** | Tam and Hesper | 200% each, and neither can be hurt until their next turn |
+| **From the Top** | Tam and Ottoline | Everyone's next move is repeated |
+| **Measure Twice** | Mortimer and Pim | A wall that heals whoever's behind it |
+| **Load-Bearing** | Mortimer and Hesper | They take every blow for two turns, at half damage |
+| **Matinée** | Ottoline and Juniper | 180% to everyone, and all of them Shaken |
+| **Marginalia** | Pim and Hesper | Every enemy shows its next two moves, and loses one |
+| **Mother and Daughter** | Ottoline, with Marguerite as a guest | 400% to one enemy, once a day. Only if you listened to her |
 
 **Losing.** You wake at the last campfire with everything you had, and the enemy you lost to is still there.
 
 ### Kneel
 
-Corvin's crown move, from the crown until the end of Act 2. It costs nothing and does 500% to everything.
+Corvin's crown move, from the crown until the end of Act 2. It does 500% to everything.
+
+- **It's only there when things are going badly.** It lights up when somebody drops below a third of their health, and works **once a fight**. So it can't be used to skip ordinary battles, and it always arrives as a rescue. On a boss it takes off about a fifth.
+- **Tam can't copy it.** If he tries to Stand In for it, he makes the gesture, and nothing comes. *"It doesn't work for me."* Corvin looks relieved, for some reason.
 
 - **Its rhythm is unlike anything else in the game:** three slow beats, a held breath, then one more. *One. Two. Three. … Now.*
 - Two story fights reach a point where the only thing left is to use it: the Stag, and the Duke's Champion.
@@ -202,16 +223,60 @@ Corvin's crown move, from the crown until the end of Act 2. It costs nothing and
 
 - **Levels.** Everyone earns the same experience, including whoever's resting. Fights far below your level give almost nothing, so there's nothing to grind. Expect to be on the right level by fighting about two thirds of what you see.
 - **Weapons.** Five each, one per act. The second and fourth have a side effect worth keeping, so the newest isn't always the best.
-- **The costume trunk** is the one thing saved from the fire. Fourteen costumes. Wear one for eight fights and you keep its move for good. Pirate (Swagger: quick, earns coins), Ghost (can't be hit for a turn), Back Half of a Horse (huge defence, no dignity), Doctor, Wizard (does real magic, badly), and nine more.
-- **Trinkets.** Two slots. About twenty, each doing one clear thing.
+- **The costume trunk** is the one thing saved from the fire. Fourteen costumes, listed below. Wear one for eight fights and you keep its move for good.
+- **Trinkets.** Two slots. About twenty, each doing one clear thing. Act 1's are listed below.
 - **Food** is the healing. Bought, cooked at campfires, or handed to you by someone's gran. You carry twelve.
 - **Coins.** Enough for about two thirds of what's in the shops, so you choose.
+
+| Costume | Found | The move it teaches |
+| --- | --- | --- |
+| **Shepherd** | Act 1, Little Wending | Whistle: clever. Everyone acts a little sooner |
+| **Pirate** | Act 1, Market Tolley | Swagger: quick, and earns coins |
+| **Back Half of a Horse** | Act 1, Miller's Cut | Hold the Line: huge defence for two turns, no dignity |
+| **Doctor** | Act 2, Osier | Bedside Manner: heals one person, and cures a status |
+| **Ghost** | Act 2, the Drowned Lock | Woo: can't be hit until your next turn |
+| **Detective** | Act 2, the Express | Deduce: clever. Shows an enemy's health and what it's planning |
+| **Duke** | Act 2, Calder | Do You Know Who I Am: an enemy hesitates for a turn |
+| **Scarecrow** | Act 3, the Heath | Stock Still: enemies ignore you until you move |
+| **Monk** | Act 3, the Stillhouse | Hush Now: heavy, and silences |
+| **Wizard** | Act 4, the Archive | Abracadabra: real magic, badly. A random strong effect |
+| **Bear** | Act 4, Brack | Maul: heavy, 220%, and nobody can choose the target |
+| **Bride** | Act 4, Little Wending (the Third Duck) | Bouquet: wide. Heals friends as it goes past them |
+| **Understudy** | Act 4, Fort Marguerite | Learn by one fight in it, not eight. No move of its own |
+| **King** | Act 5 | Nothing. It's Corvin's, and it won't come out of the trunk until the last scene |
+
+**What Act 1 sells and hides.** You'll earn about 640 coins, and one of everything costs 960.
+
+| Weapon | For | Attack | Cost |
+| --- | --- | --- | --- |
+| Prop Sword, then **Real Sword** | Tam | 0, then +4 | 120 |
+| Rapier, then **Sharper Rapier** | Corvin | 0, then +4 | 130 |
+| Parasol, then **Winter Parasol** | Ottoline | 0, then +4, and sometimes soaks | 110 |
+| Mallet, then **Bigger Mallet** | Mortimer | 0, then +5, and slower | 120 |
+| Pencil, then **Red Pencil** | Pim | 0, then +3, and his healing's a little stronger | 90 |
+
+| Trinket | What it does | Cost |
+| --- | --- | --- |
+| **Lucky Button** | Presses are good a little earlier and later | 100 |
+| **Warm Socks** | 10 more health | 60 |
+| **Duck Whistle** | Asleep never lasts more than a turn. Also calls ducks | 60 |
+| **Stage Ticket** | A perfect block gives 2 Nerve, not 1 | 90 |
+| **Quarry Lamp** | Winding up shows a turn sooner | 80 |
+| **Harrowmere Pebble** | Nothing. Tam has always had it | Not for sale |
+
+| Food | Heals | Cost |
+| --- | --- | --- |
+| Bun | 25 | 6 |
+| Pasty | 50 | 14 |
+| Pickled Egg | Wakes someone who's fallen, with a third of their health | 20 |
+| Strong Tea | 6 Nerve | 16 |
+| Someone's Gran's Cake | Everything, for everyone | Given, never sold |
 
 **The fights have been simulated.** `node design/check.mjs` plays every one hundreds of times with an average player, a skilled one, and timing switched off. It's a rough model that leaves out most special moves, so it's a starting point for testing by hand and no more than that.
 
 ---
 
-## 6. Exploring
+## 6. Exploring and performing
 
 - **Walking about** in full 16-bit style: eight directions, run by holding a button, no jump. Things worth looking at are drawn so that you want to look at them.
 - **Everyone in town says something new after each big event.** Nobody just gives directions.
@@ -220,7 +285,54 @@ Corvin's crown move, from the crown until the end of Act 2. It costs nothing and
 - **Campfires** heal and save, and there's one before every boss. They're also where the best writing is.
 - **The Company Book** keeps the map, the story so far, people you've met, enemies, and Morrow's story in the order you found it. It's written by Pim, with corrections by Ottoline.
 
-**Morrow in pieces.** Twelve of them, spread across all the regions. Each is something you *do*, never a page to read: finish a rhyme with some children, sit in a chair in a drowned room, treat a patient as the healer he was. They're found in any order, and the first eight make you like him.
+### The world map
+
+Between places you cross a painted map of the whole Round, as in FF6, with the party drawn as one small figure.
+
+- **Size:** 192 × 144 tiles. A region takes about 40 seconds to cross on foot, 25 by wagon, and the whole ring about two minutes by air.
+- **On foot or by wagon** you keep to the land, with a handful of enemies wandering about. The wagon keeps to roads and is safe on them.
+- **By barge** you follow the river and the coast near it.
+- **By air** the view tilts back towards the horizon. You see the towns you've saved lit up, and the silent ones grey.
+- **The blank middle.** If you walk to the shore of the Lull, nobody has anything to say about it. If you try to fly over it, the engine coughs and Juniper turns away without being asked.
+- **Reasons to look about:** every region has three small things that aren't on the way to anywhere. A hermit, a view, a door in a hill.
+- It changes with the time of day, and the shoreline of the Lull creeps inwards from Act 3.
+
+### Shows
+
+Each big show is a set piece of four to six minutes. **You're Tam, in the wings, with the prompt book.** You never act. You keep it all from falling apart.
+
+- **Lines.** Somebody dries up. You whisper one of three lines, and they say it, whatever it is. The funny one, the true one and the safe one each take the scene somewhere different.
+- **Cues.** The one-button timed press: curtain, thunder, trapdoor, moon.
+- **Trouble.** Things go wrong backstage, and you run to deal with them: a goat, a small fire, a lead actor who won't come out.
+- **The audience is the score.** You see them, one by one. They lean in, laugh, cry, or leave. There's no bar and you can't fail. Whoever stayed to the end remembers you, and may turn up later.
+
+| Show | Act | What's different |
+| --- | --- | --- |
+| ***The Miller's Three Regrets*** | 1 | Learning how it works. Everything goes wrong, and it's a joy |
+| ***The King in the Corn*** | 1 | The crown's first night. He needs no help. You stand there with the book, and you're not needed |
+| ***The King in the Corn***, again | 2 | Before the Duke. Halfway through, your presses stop doing anything. He's gone off the page |
+| **None** | 3 | Its absence is the point |
+| **Ottoline's show** | 4 | To an army at Fort Marguerite. The true line is there every time. She has to stop performing for it to work |
+| **The last show** | 5 | In the open air. Corvin's part is empty. His lines come up in the book, and this time you say them yourself |
+
+### Morrow in pieces
+
+Twelve of them. Each is something you *do*, never a page to read. They're found in almost any order. The first eight make you like him.
+
+| | Where | What you do | What it tells you |
+| --- | --- | --- | --- |
+| 1 | Miller's Cut | Drain a chamber to see a carving | A king with no head. Everyone's cut his face out |
+| 2 | Little Wending | Finish a skipping rhyme with some children | He was real, and somebody was fond of him |
+| 3 | Osier | Mix an old remedy that still works | He ended the plague |
+| 4 | Calder | Find the one statue nobody can name | They were grateful, once |
+| 5 | The Heath | Lie down in a shepherd's hut that he slept in | He walked to every village himself |
+| 6 | The Stillhouse | Ring a bell in the order of a child's game | He had a daughter, and she was funny |
+| 7 | Skerry Loft | Fly a very old kite | He made it for her. It's a good kite |
+| 8 | Brack | Play a healer for a day, four hundred years ago | He saved everyone's child but his own |
+| 9 | The Archive | Put torn pages in order | He put the grief in a crown so he could go on working |
+| 10 | Fort Marguerite | Count the beds in a hospital that was never used | He began taking it from people who hadn't asked |
+| 11 | A quiet village | Set a table for people who don't remember | He was offered a way to stop. He asked for more time |
+| 12 | The Hollow Court | Ask him what colour her eyes were | He doesn't know |
 
 ---
 
@@ -241,7 +353,7 @@ About ninety minutes. It has to make you love these people, and Corvin most.
 | 7 | The road to Tolley | Open hedgerow country with side paths. **Boss: Bess Tolliver and Brothers**, who'd like a toll | Stances, moves | 14 |
 | 8 | Market Tolley | Four storeys of market. New gear, first costume. A letter: the Duke's festival wants a company. They'll need a king | Shops, costumes | 10 |
 | 9 | Backstage | Corvin's sick with nerves. He wants to go home. The props box, and right at the bottom, the crown. **You press the button that puts it on him.** Pim drops his pen. Nobody asks why | The second mistake | 4 |
-| 10 | On stage | He's extraordinary. The whole market goes silent, then roars. He looks straight at Tam and smiles. For one frame the smile is wrong | | 4 |
+| 10 | On stage | *The King in the Corn.* He's extraordinary. The whole market goes silent, then roars. He looks straight at Tam and smiles. For one frame the smile is wrong | | 4 |
 | 11 | Miller's Cut | The bridge is down, so it's through the old quarry. The first proper dungeon. Corvin's braver than he's ever been | Puzzles, shortcuts | 16 |
 | 12 | The bottom of the Cut | **Boss: the Stag.** It lowers its antlers for a blow that will end everyone. Corvin says, *"Ask me."* **Kneel** | The third mistake | 6 |
 | 13 | Morning, the river | A barge, the open water, everyone singing. He's asleep in the sun with it still on. Tam goes to lift it off him, and decides not to wake him | | 3 |
@@ -290,32 +402,48 @@ That comes to 94 minutes for someone who explores a bit.
 | The river | The barge, and Osier. A town you're meant to fall in love with. The flood is real, and somebody has been taking money to say it isn't |
 | The Drowned Lock | Dungeon. **Lockjaw.** Osier is saved. There's a party, and a boy called Finch who wants to be Corvin when he grows up |
 | Small things | He forgets the name of the horse. He's awake at night, talking quietly. You can ask. **Tam makes a joke instead** |
-| Captain Juniper | Joins, for money, she says. **The Nightjar Express**, along the roof |
+| Captain Juniper | Joins, for money, she says. She takes trains now. Her ship, the *Apology*, is in a shed by the docks in Calder with its engine out, and she won't say why. **The Nightjar Express**, along the roof. Mortimer's tools start going missing. So does Mortimer, some evenings |
 | Calder | The biggest city, all lit up. A free evening: every friend has a scene, if you find them. Corvin's is short |
 | **The lantern, once** | He asks what Tam remembers about the fire. "Tell him" is on the screen, greyed out |
 | The Duke's Champion | A duel before the show, for sport, that stops being sport. **Kneel.** He doesn't stop when you tell him to |
 | The performance | You're in the wings, as ever. He speaks the king's last speech, changes the ending, and kills the Duke. The court kneels. Some of them mean it |
 
-### Act 3: The Crow King (about 1 hour 50)
+### Act 3: The Crow King (about 2 hours)
 
 | Beat | What happens |
 | --- | --- |
-| Out through the back | The escape over the scaffolding. The wagon burns. You save the trunk |
-| Walking | Across the Heath with nothing. Fights are harder without him, and stances matter now |
-| **Hesper** | A fight you didn't ask for. She stops when Tam protects a stranger. She tells you what the crown is, and that there's only one way |
-| **The lantern, twice** | Tam could tell the others. Greyed out |
+| Out through the back | The escape over the scaffolding. The wagon burns. You save the costume trunk. Mortimer goes back in for one wheel, the one he's mended nine times, and won't discuss it |
+| Walking back | West along the river, with nothing. Osier feeds you. Tolley is full of Crown Guards and people being unhelpful to them. Little Wending hides you in the duck house. Fights are harder without him, and stances matter now |
+| **Hesper** | On the Heath, a fight you didn't ask for. She stops when Tam protects a stranger. She tells you what the crown is, and that there's only one way |
+| **The lantern, twice** | The short road north goes through Harrowmere. Tam says he knows a better one. It's longer. *"Tell them why"* is on the screen, greyed out |
 | The Stillhouse | Keepers, silence, and a second way: a rite to take it off. The Abbot doesn't mention that it's never worked |
-| Osier | Morrow comes for it. **The Hush at Osier.** You hold the bridge. Finch gets out. His mother doesn't |
+| South again, to Osier | Morrow comes for it. **The Hush at Osier.** You hold the bridge. Finch gets out. His mother doesn't |
 | The Crown Engine | Dungeon: in through the workings of the palace |
 | **Corvin, Crowned** | He fights with everything you taught him. The rite works. The crown comes off. For one minute he's himself: *"Tam? How long was I…"* Then he sees what's in his hands |
 | Taken | It goes back on by itself. Morrow, all the way through. Calder falls silent, street by street, as you run |
+| **The *Apology*** | The docks, with nowhere left to run. The shed. Mortimer has been mending her ship at night since Act 2, and never found the right moment to say so. It wants one more part, to turn the propeller. He's brought a wheel. *"It isn't a wheel any more."* Juniper hasn't touched the controls since her brother fell. She flies. The quay goes grey underneath you |
 | Pim | Says what he saw in the props box. Nobody shouts. He's gone by morning |
 
-### Act 4: What We Carry (about 2 hours 30)
+### Act 4: What We Carry (about 2 hours 45)
 
-The *Apology* flies, more or less. The map opens. **Five chapters in any order, then Harrowmere.** Whatever you do first is easier and whatever you do last is harder: the enemies in a chapter are set by how many you've finished, from level 19 to 25.
+The *Apology* flies, more or less, on a cartwheel. The map opens. **Five chapters in any order, then Harrowmere.** Whatever you do first is easier and whatever you do last is harder: the enemies in a chapter are set by how many you've finished, from level 19 to 25.
 
 Each chapter runs about 25 minutes: arrive, find out, a dangerous place, the crown's offer, a boss, and what comes after. Pim is found in his own.
+
+**He doesn't wait for you.** There's no clock, but the world moves when you do. Market Tolley falls silent after your second chapter, and Little Wending after your fourth. You can go and see.
+
+**In the dark.** After each chapter you play a few minutes as Corvin, inside the crown. He's nine. He has one lantern, and it lights a small circle and nothing else. There's no fighting, only walking, and one button that calls out. **Morrow is kind to him, always.** That's what makes these hard to play.
+
+| After | Where he is | What happens |
+| --- | --- | --- |
+| **1st chapter** | The heath, at night | He follows Tam's voice, telling the joke from the very first scene. It's a man sitting by a fire. He's very sorry, he says. He'd only wanted to help |
+| **2nd** | A stage | You play all the parts. One person claps |
+| **3rd** | A small house, somewhere quiet | It's exactly the one he described on the wagon roof. You can stay as long as you like. There's nothing outside the window. You have to open the door yourself |
+| **4th** | Under a floor | He can hear the company's campfire above him. You can call. In the campfire scene just before this one, the fire had flickered, and nobody knew why |
+| **5th** | The heath again | The circle's smaller. Morrow says he must be tired of carrying that. You hold the button to keep hold of it. He doesn't put it down |
+| **Harrowmere** | The same night Tam has just played | There's another light, a long way off across the dark. He knows whose it is. He can't reach it, so he sits down to wait |
+
+About fifteen minutes in all. When he comes back at the end, he remembers the light.
 
 **Osier comes back** when three chapters are done. The Hush lifts when somebody makes the town remember what it lost, and that hurts. Finch does it. It's the first proof that this can be won.
 
@@ -323,9 +451,9 @@ Each chapter runs about 25 minutes: arrive, find out, a dangerous place, the cro
 
 ### Act 5: The Crown (about 1 hour 15)
 
-The Lull drains, and Vell stands up out of it. Everyone you've helped sees you off, and who's there depends on what you did.
+He has enough. The Lull drains, and Vell stands up out of it. In the hall there's a girl in the chair. Everyone you've helped sees you off, and who's there depends on what you did.
 
-**The Hollow Court** has six rooms, one for each friend, each asking them to do the thing they couldn't do at the start. Then the throne.
+**The Hollow Court** has six rooms, one for each friend, each asking them to do the thing they couldn't do at the start. Then the throne, and the last piece of Morrow: Pim asks him what colour her eyes were.
 
 **Morrow, in Corvin's Coat**, then **Morrow**. Then the last twelve minutes, which are in the idea document and shouldn't be hurried by anything here.
 
@@ -507,7 +635,7 @@ Each step ends with something Arthur can play.
 | 1 | **One battle:** Tam, Corvin and Ottoline against three Bramble Hogs, then the Goose | Is the timing fun? |
 | 2 | **One place:** Little Wending, with everyone in it | Is it a nice place to be? |
 | 3 | **Scenes 1 to 6** | Do you like Corvin? |
-| 4 | **The rest of Act 1**, with music, saving and phone controls | Would you want Act 2? |
+| 4 | **The rest of Act 1**, with the first corner of the world map, music, saving and phone controls | Would you want Act 2? |
 | 5 | Act 2, in full | |
 | 6 | Act 3, in full | |
 | 7 | Act 4, a chapter at a time | |
@@ -520,4 +648,4 @@ Each step ends with something Arthur can play.
 
 In this order: side stories 3, 6 and 9 · bonds from eight to four · costumes from fourteen to eight · the Crown Engine as a full dungeon · Fort Marguerite and the Wallbreaker sharing a chapter.
 
-**Never cut:** Osier, the night of the fire, the campfires, or anything in the last twelve minutes.
+**Never cut:** Osier, the night of the fire, the scenes in the dark, the campfires, or anything in the last twelve minutes.

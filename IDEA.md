@@ -49,6 +49,8 @@ Tam and Corvin, a fox and a crow, grew up together and ran away to join a travel
 
 **How he was locked in:** his closest friend, Isaura, had the chance to kill him and couldn't do it. She trapped him in the crown instead, and founded the Keepers to hide it. That mercy is why it's still here four hundred years later. **Tam is going to be asked the same question.**
 
+**What he wants now:** his daughter back, at the price of everyone's grief and the love that comes with it. It's working, and the girl who comes back doesn't know him. He spent his own grief first, four hundred years ago, so he no longer loves her. He only remembers that he was supposed to.
+
 ## Tam and Corvin
 
 They come from Harrowmere, a village that burned down when they were nine. Corvin's family died. He believes he left the lantern lit, and he's never told anyone but Tam. Everything he does on stage is so that he doesn't have to be that boy.
@@ -61,7 +63,7 @@ Being told you're to blame isn't enough. It should be things the player did, wit
 
 1. **You put the crown on him.** Corvin has stage fright and wants to go home. You find the crown, and you press the button that sets it on his head. "There. Now you're a king."
 2. **You talk him out of leaving.** Twice in Act 1 he says he'd be happy with a small life somewhere quiet. The only way on is to persuade him to stay.
-3. **You ask him for more.** From the crown until he turns, he has one move, **Kneel**, that ends fights which look lost. Two story fights need it, so everyone uses it. Beyond that it's up to you. Each time, he takes a little longer to answer afterwards.
+3. **You ask him for more.** From the crown until he turns, he has one move, **Kneel**, that ends fights which look lost. It only lights up when someone's badly hurt, and works once a fight, so it always arrives as a rescue. Two story fights need it, so everyone uses it. Beyond that it's up to you. Each time, he takes a little longer to answer afterwards.
 4. **You see it and say nothing.** You find him awake at night, talking to nobody. You can ask about it. Whatever you choose, Tam makes a joke instead.
 5. **You had the chance to tell him about the lantern.** Three times. The choice is on the screen, and Tam can't pick it. The fourth time is the ending, and it's the only choice there.
 
@@ -86,10 +88,10 @@ Each has something the crown could use, and each has already faced a small versi
 | 1. The Company | 0 to 1½ | Small towns, bad reviews, six people who get on each other's nerves. Tam gives Corvin the crown. It seems to be good for him | On foot, with the wagon |
 | 2. The Star | 1½ to 3 | He's magnificent, on stage and in a fight. Small things are wrong. He forgets a name. He doesn't sleep. In the capital, in front of everyone, he kills the Duke and takes the throne | A barge, then a train |
 | 3. The Crow King | 3 to 5 | You're hunted. Hesper tries to kill him, then joins you. You find a way to take the crown off, and for one minute he's himself, and frightened. Then Morrow takes him completely, and a city pays for it. Pim's secret comes out, and he leaves | On foot again, with nothing |
-| 4. What We Carry | 5 to 7½ | The world opens up. Everyone's past, in any order you like, and Morrow's in pieces between them. Last of all, Harrowmere | Juniper's airship |
-| 5. The Crown | 7½ to 9 | Everyone goes. One castle, and one friend | The airship's last flight |
+| 4. What We Carry | 5 to 7¾ | The world opens up. Between chapters you play as Corvin, nine years old, in the dark inside the crown. Everyone's past, in any order you like, and Morrow's in pieces between them. Last of all, Harrowmere | Juniper's airship |
+| 5. The Crown | 7¾ to 9 | Everyone goes. One castle, and one friend | The airship's last flight |
 
-Side stories take it to about ten hours.
+Side stories add about an hour and a half.
 
 **The theatre fades out.** By Act 3 the wagon has burned. What's left of it is that these people know how to rely on each other. It comes back once, at the very end.
 
