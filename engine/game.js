@@ -10,6 +10,7 @@ import { NAME, FOE, FOOD, sheet, foeSheet, party, needs } from '../battle/people
 import { npc } from '../art/people.js';
 import { CAST, pictures } from '../sprites.js';
 import { makeStage } from './stage.js';
+import { flight } from './fly.js';
 const SAVE = 'borrowed-crown-save', WALK = 74, RUN = 140;
 const TURN = { front: [0, 1], back: [0, -1], left: [-1, 0], right: [1, 0] };
 const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } };
@@ -22,7 +23,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catc
 export async function play({ canvas, world, leave, from }) {
   const g = canvas.getContext('2d'), ui = makeUI(document.body), calm = matchMedia('(prefers-reduced-motion: reduce)'), saved = from ? null : load();
   const flags = saved?.flags ?? { ...from?.flags }, built = {}, me = { pics: person('tam'), x: 0, y: 0, face: 'front', step: 0, player: true }, trail = [];
-  let place, W, H, px, time = 0, fade = 0, busy = false, over = false, last = 0, cam = [0, 0], saveAt = 0, pan = null, extra = [], foes = [], scene = null, arriving = null, shaking = 0, fired = 0, tune = null;
+  let place, W, H, px, time = 0, fade = 0, busy = false, over = false, last = 0, cam = [0, 0], saveAt = 0, pan = null, extra = [], foes = [], scene = null, flying = null, arriving = null, shaking = 0, fired = 0, tune = null;
 
   function fit() {
     const dpr = devicePixelRatio || 1, Wd = innerWidth * dpr, Hd = innerHeight * dpr, s = Math.max(1, Math.floor(Math.min(Wd / (innerHeight > innerWidth ? 190 : 320), Hd / 216)));
@@ -65,7 +66,7 @@ export async function play({ canvas, world, leave, from }) {
   const kids = {}; function looksLike(w) { if (typeof w !== 'string') return npc(w); if (CAST[w]) return person(w); const id = w.split('-')[0]; return kids[id] ??= pictures({ ...CAST[id], child: true, tool: null, tail: CAST[id].tail && { ...CAST[id].tail, front: [CAST[id].tail.front[0], CAST[id].tail.front[1] - 1, CAST[id].tail.front[2]] } }); }
   // What a conversation or a scene can do. Every `talk` and `arrive` is given this. Places in scenes are in tiles
   const api = {
-    f: flags, me, wait, sound, ui, prepare, looks: (l) => looksLike(l),
+    f: flags, me, wait, sound, ui, prepare, free: (x, y) => free(x, y, me), get busy() { return busy; }, looks: (l) => looksLike(l),
     async say(name, ...lines) { ui.low = scene?.low ?? me.y - cam[1] < H * 0.47; const p = people().find((q) => q.name === name) ?? (name === 'Tam' ? me : null); if (p && !p.lie) p.hop = time; let r; for (const l of lines) r = await ui.say(name, l); return r; },
     ask(name, line, options) { ui.low = scene?.low ?? me.y - cam[1] < H * 0.47; return ui.say(name, line, options); },
     set(k, v = true) { flags[k] = v; save(); }, find: (id) => people().find((p) => p.id === id),
@@ -95,6 +96,8 @@ export async function play({ canvas, world, leave, from }) {
         const c = flags.camp && built[flags.camp.place] ? flags.camp : null; if (c) enter(c.place, c.x, c.y, 'front'); await dim(0, 0.4); await api.say(null, 'You wake up by the last fire. Somebody must have carried you. Nobody will say who.'); return r;
       }
     },
+    /** Over the world in the airship. Gives back where you've chosen to land. o is described in engine/fly.js */
+    async fly(o) { await dim(1, 0.5); const sign = Object.assign(document.createElement('div'), { className: 'where', hidden: true }); document.body.append(sign); const fl = flight({ ...o, view: () => [W, H], calm: calm.matches, input: steer, name: (p) => { sign.hidden = !p; if (p) { const why = o.shut?.(p.id); sign.textContent = why ? `${p.name}. ${why}` : `${p.name}. Press Space, or tap, to land`; sound.blip(660, 0.05, 0.05); } }, quiet: (over) => { over ? sound.stop() : sound.play(o.music ?? tune ?? place.music); } }); scene = fl; flying = () => { if (fl.near && !o.shut?.(fl.near.id)) fl.land(); }; keys.clear(); await dim(0, 0.6); const r = await fl.done; flying = null; sign.remove(); await dim(1, 0.5); scene = null; keys.clear(); return { place: r, at: [fl.me.x, fl.me.y] }; },
     /** A play. See engine/stage.js. fn is given the stage, and the curtain comes down when it's finished */
     async stage(o, fn) { await dim(1, 0.5); const st = makeStage({ ...o, view: () => [W, H], api, looksLike }); scene = st; ui.low = false; await dim(0, 0.5); const r = await fn(st); await dim(1, 0.6); scene = null; sound.play(tune ?? place.music); return r; },
     /** goods: [{ name, cost, text, take(a), have(f) }] */
@@ -108,7 +111,7 @@ export async function play({ canvas, world, leave, from }) {
     return best ?? (place.looks ?? []).find((l) => (!l.when || l.when(flags)) && x > l.at[0] - 4 && x < l.at[0] + l.at[2] + 4 && y > l.at[1] - 5 && y < l.at[1] + l.at[3] + 5) ?? null;
   }
   function act() {
-    sound.wake(); sound.play(place.music); if (ui.busy) return ui.press(); if (busy) return; const t = target(); if (!t) return;
+    sound.wake(); if (!flying) sound.play(place.music); if (ui.busy) return ui.press(); if (flying) return flying(); if (busy) return; const t = target(); if (!t) return;
     run(async (a) => { const was = t.face; if (t.pics && !t.still) t.face = Math.abs(me.x - t.x) > Math.abs(me.y - t.y) ? (me.x < t.x ? 'left' : 'right') : me.y < t.y ? 'back' : 'front'; t.step = 0; await t.talk(a, t); if (t.home) t.pause = time + 1.5; else if (t.pics && was) t.face = was; });
   }
   async function book() {
@@ -127,7 +130,7 @@ export async function play({ canvas, world, leave, from }) {
   // ---- Controls: arrows or WASD, Shift to run, Space or Enter to talk, Esc for the book. On a phone, drag on the left and tap on the right
   const keys = new Set(), MOVE = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }; let stick = null, touch = false; const held = new Set(); // whatever is being held down to run: Shift, X or the button
   const down = (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return; sound.wake(); if (ui.busy && (e.key === 'Shift' || e.code === 'KeyX')) held.add(e.code); if (!ui.busy) sound.play(place.music);
+    if (e.ctrlKey || e.metaKey || e.altKey) return; sound.wake(); if (ui.busy && (e.key === 'Shift' || e.code === 'KeyX')) held.add(e.code); if (!ui.busy && !scene) sound.play(tune ?? place.music);
     if (ui.busy) { if (!/^(BUTTON)$/.test(document.activeElement?.tagName) && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); if (!e.repeat) ui.press(); } return; }
     if (MOVE[e.code]) { keys.add(MOVE[e.code]); e.preventDefault(); } else if (e.key === 'Shift' || e.code === 'KeyX') held.add(e.code); else if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { if (document.activeElement?.closest?.('.pad')) return; e.preventDefault(); act(); } else if (e.code === 'Escape' || e.code === 'KeyM') { e.preventDefault(); book(); }
   };
@@ -142,12 +145,16 @@ export async function play({ canvas, world, leave, from }) {
   addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', blur); addEventListener('resize', fit); canvas.addEventListener('pointerdown', press); canvas.addEventListener('pointermove', drag); canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); document.body.append(menuButton); canvas.style.touchAction = 'none';
   function quit() { save(); over = true; scene?.stop?.(); sound.stop(); removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', blur); removeEventListener('resize', fit); for (const [n, f] of [['pointerdown', press], ['pointermove', drag], ['pointerup', lift], ['pointercancel', lift]]) canvas.removeEventListener(n, f); menuButton.remove(); runButton.remove(); ui.remove(); canvas.style.touchAction = ''; leave(); }
 
+  /** Which way the player's pushing */
+  function steer() {
+    let dx = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), dy = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0), fast = held.size > 0;
+    if (stick) { const n = Math.hypot(stick.dx, stick.dy); if (n > 9) { const a = Math.round(Math.atan2(stick.dy, stick.dx) / (Math.PI / 4)) * Math.PI / 4; dx = Math.round(Math.cos(a)); dy = Math.round(Math.sin(a)); fast ||= n > 46; } } return { dx, dy, fast };
+  }
   // ---- Every frame
   function update(dt) {
     time += dt; if (!busy && arriving) { const fn = arriving; arriving = null; run(async (a) => { await fn(a); if (fade) await dim(0, 0.4); }); }
     scene?.update?.(dt); if (!busy) {
-      let dx = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), dy = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0), fast = held.size > 0;
-      if (stick) { const n = Math.hypot(stick.dx, stick.dy); if (n > 9) { const a = Math.round(Math.atan2(stick.dy, stick.dx) / (Math.PI / 4)) * Math.PI / 4; dx = Math.round(Math.cos(a)); dy = Math.round(Math.sin(a)); fast ||= n > 46; } }
+      const { dx, dy, fast } = steer();
       const ox = me.x, oy = me.y; walk(me, dx, dy, dt, fast ? RUN : WALK);
       if (Math.hypot(me.x - ox, me.y - oy) > 0.01) { trail.unshift([me.x, me.y]); trail.length = Math.min(trail.length, 90); }
       const d = place.doors.find((q) => (!q.when || q.when(flags)) && me.x > q.at[0] && me.x < q.at[0] + q.at[2] && me.y > q.at[1] && me.y < q.at[1] + q.at[3] && (!q.push || TURN[q.push][1] === Math.sign(dy) || TURN[q.push][0] === Math.sign(dx)));
@@ -168,7 +175,7 @@ export async function play({ canvas, world, leave, from }) {
   function chase(dt) {
     for (const p of foes) {
       if (p.when && !p.when(flags)) continue; const dx = me.x - p.x, dy = me.y - p.y, near = Math.hypot(dx, dy);
-      if (near < 15 && time - fired > 1.6) { const facing = p.face === 'left' ? dx < 0 : dx > 0, first = p.asleep ? 'us' : !facing && Math.abs(dx) > 5 ? 'us' : undefined; run(async (a) => { p.pause = time + 3; const r = await a.fight(p.group ?? [p.kind], { first, map: true, level: p.level, ...p.fight }); if (r?.won) { flags[`won:${place.id}:${p.id}`] = true; foes = foes.filter((q) => q !== p); await p.after?.(a); } else p.pause = time + 4; }); return; }
+      if (near < 15 && time - fired > 1.6) { const facing = p.face === 'left' ? dx < 0 : dx > 0, first = p.asleep ? 'us' : !facing && Math.abs(dx) > 5 ? 'us' : undefined; run(async (a) => { p.pause = time + 3; const r = await a.fight(p.group ?? [p.kind], { first, map: true, level: typeof p.level === 'function' ? p.level(flags) : p.level, ...p.fight }); if (r?.won) { flags[`won:${place.id}:${p.id}`] = true; foes = foes.filter((q) => q !== p); await p.after?.(a); } else p.pause = time + 4; }); return; }
       if (p.asleep || p.pause > time) { p.step = 0; continue; } const keen = near < (p.sees ?? 74) && time - fired > 2.5, goal = keen ? [me.x, me.y] : (p.goal ??= [p.home[0] + (Math.random() - 0.5) * 2 * (p.roam ?? 30), p.home[1] + (Math.random() - 0.5) * 1.4 * (p.roam ?? 30)]);
       if (keen && !p.keen) { p.hop = time; sound.blip(660, 0.05, 0.06); } p.keen = keen; const gx = goal[0] - p.x, gy = goal[1] - p.y, n = Math.hypot(gx, gy), speed = keen ? p.speed ?? 58 : 22;
       if (n < 3 || (Math.hypot(p.x - p.home[0], p.y - p.home[1]) > (p.far ?? 130) && keen)) { p.goal = p.keen ? [...p.home] : null; p.pause = time + 0.6 + Math.random() * 2; continue; }

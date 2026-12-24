@@ -1,6 +1,6 @@
 // Which file every place is in, what's left to do, and the list of chapters. A file is only fetched when somebody goes there.
 import { BATTLE } from '../music/tunes.js';
-const act1 = (n) => () => import(`./act1/${n}.js`), act2 = (n) => () => import(`./act2/${n}.js`), act3 = (n) => () => import(`./act3/${n}.js`);
+const act1 = (n) => () => import(`./act1/${n}.js`), act2 = (n) => () => import(`./act2/${n}.js`), act3 = (n) => () => import(`./act3/${n}.js`), act4 = (n) => () => import(`./act4/${n}.js`);
 const FILES = [
   [act1('wending'), ['village', 'inn', 'bakery', 'hall', 'plumb', 'applegarth']],
   [act1('opening'), ['heathnight', 'roadcamp', 'roofnight']],
@@ -14,12 +14,16 @@ const FILES = [
   [act3('flight'), ['yard', 'osier3', 'tolley3', 'wending3', 'duckhouse']],
   [act3('north'), ['heath', 'hut', 'stillhouse', 'still_hall', 'still_cell']],
   [act3('taken'), ['osierhush', 'engine', 'heart', 'throne', 'calhush', 'shed', 'deck']],
+  [act4('dark'), ['dark1', 'dark2', 'dark3', 'dark4', 'dark5']],
+  [act4('skerry'), ['skerry', 'wreck']],
+  // act 4
 ];
 const WHERE = Object.fromEntries(FILES.flatMap(([get, ids]) => ids.map((id) => [id, get])));
 export const FIRST = { place: 'heathnight', x: 88, y: 232, face: 'right' };
 const COMPANY = ['tam', 'corvin', 'ottoline', 'mortimer', 'pim'], SIX = [...COMPANY, 'juniper'], T = 16, at = (name, place, x, y, face, flags = {}) => ({ name, place, x: x * T, y: y * T, face, flags });
 const SEVEN = ['tam', 'ottoline', 'mortimer', 'pim', 'juniper', 'hesper'];
 const LATER = { level: 12, bag: { pasty: 4, stew: 3, egg: 2 }, coins: 180, duke: true, champion: true, os: true, lockdone: true, os_morning: true, kneels: 4, party: ['tam', 'ottoline', 'mortimer', 'pim', 'juniper'], gear: { tam: 9, ottoline: 9, mortimer: 10, pim: 7, juniper: 9 } };
+const ALOFT = { ...LATER, level: 19, bag: { stew: 6, egg: 3 }, coins: 700, rite: true, hesper: true, osierlost: true, flown: true, pimtold: true, pimgone: true, act3: true, party: ['tam', 'ottoline', 'mortimer', 'juniper', 'hesper'] };
 /** Places to start from on the title screen. The flags are what would have happened by then */
 export const CHAPTERS = [
   { act: 'Act 1: The Company', list: [
@@ -47,6 +51,11 @@ export const CHAPTERS = [
     at('The Crown Engine', 'engine', 5, 14, 'right', { ...LATER, level: 17, hesper: true, rite: true, party: SEVEN }),
     at('The throne', 'throne', 20, 27, 'back', { ...LATER, level: 18, hesper: true, rite: true, party: SEVEN }),
     at('The Apology', 'shed', 10, 17, 'back', { ...LATER, level: 18, hesper: true, rite: true, party: SEVEN }),
+  ] },
+  { act: 'Act 4: What We Carry', list: [
+    at('The whole world', 'deck', 14, 12, 'front', { ...ALOFT }),
+    at('Juniper: Skerry Loft', 'skerry', 9, 39, 'back', { ...ALOFT }),
+    // chapters
   ] },
 ];
 export default {
