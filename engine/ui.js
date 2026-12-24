@@ -10,10 +10,10 @@ export function makeUI(host) {
   if (!COLOURS[colour]) colour = 'Blue';
   const layer = el('div', { className: 'ui' }); host.append(layer);
 
-  /** Puts the silver frame round a window, in whole art pixels */
+  /** Puts the silver frame round a window, in whole art pixels. It's a canvas behind the words, so it's there from the very first moment */
   function dress(win) {
-    const box = win.getBoundingClientRect(), w = Math.ceil((box.width + 0.5) / px); win.style.width = `${w * px}px`; const h = Math.ceil(win.getBoundingClientRect().height / px); win.style.width = `${w * px}px`; win.style.height = `${h * px}px`;
-    win.style.backgroundImage = `url(${frame(w, h, colour).toDataURL()})`;
+    const w = Math.ceil((win.getBoundingClientRect().width + 0.5) / px); win.style.width = `${w * px}px`; const h = Math.ceil(win.getBoundingClientRect().height / px); win.style.height = `${h * px}px`;
+    const back = frame(w, h, colour); back.className = 'back'; win.querySelector(':scope > .back')?.remove(); win.prepend(back);
   }
   const open = (win, spot) => { win.classList.add('win', spot); layer.append(win); dress(win); return win; };
   const list = (options, start = 0) => new Promise((done) => {
@@ -22,18 +22,26 @@ export function makeUI(host) {
     list.last = ul; setTimeout(() => all[start].focus({ preventScroll: true }), 0);
   });
 
+  // One speech window is kept for a whole conversation, so nothing blinks between one line and the next
+  let talk = null;
+  function speech(spot) {
+    if (talk?.spot === spot && talk.win.isConnected) return talk;
+    talk?.win.remove(); const who = el('b', { ariaHidden: 'true' }), typed = el('span'), rest = el('span', { className: 'rest' }), words = el('p', { ariaHidden: 'true' }, typed, rest), live = el('span', { className: 'sr', role: 'status' }), more = el('i', { ariaHidden: 'true' }), page = el('button', { type: 'button', className: 'talk' }, who, words, more);
+    talk = { spot, who, typed, rest, live, more, page, win: open(el('div', { className: 'speech' }, page, live), spot) }; return talk;
+  }
   /** One page of talk. Resolves when the player moves on. `options` turns it into a question and gives back which was picked */
   function say(name, line, options) {
     return new Promise((done) => {
-      const words = el('p', { ariaHidden: 'true' }), who = el('b', { ariaHidden: 'true', textContent: name ?? '', hidden: !name }), live = el('span', { className: 'sr', role: 'status', textContent: `${name ? `${name}: ` : ''}${line}` }), more = el('i', { ariaHidden: 'true' });
-      const page = el('button', { type: 'button', className: 'talk' }, who, words, more), win = el('div', { className: 'speech' }, page, live);
-      let shown = 0, timer; const pitch = 300 + ([...(name ?? 'x')].reduce((s, c) => s + c.charCodeAt(0), 0) % 9) * 34;
-      open(win, low ? 'low' : 'high');
-      const close = (v) => { clearInterval(timer); win.remove(); now = null; done(v); };
-      const full = () => { clearInterval(timer); shown = line.length; words.textContent = line; page.classList.add('done'); if (options) { more.remove(); const wait = list(options), box = open(el('div', { className: 'choice' }, list.last), low ? 'above' : 'under'); wait.then((i) => { box.remove(); close(i); }); } };
+      const { who, typed, rest, live, more, page, win } = speech(low ? 'low' : 'high'); let shown = 0, timer; const pitch = 300 + ([...(name ?? 'x')].reduce((s, c) => s + c.charCodeAt(0), 0) % 9) * 34;
+      // The whole line is laid out from the start and only uncovered, so words never jump to the next row half way through
+      const show = (n) => { shown = n; typed.textContent = line.slice(0, n); rest.textContent = line.slice(n); };
+      who.textContent = name ?? ''; who.hidden = !name; live.textContent = `${name ? `${name}: ` : ''}${line}`; more.hidden = !!options; page.classList.remove('done'); show(0);
+      // If nobody says anything else straight away, the window goes
+      const close = (v) => { clearInterval(timer); now = null; done(v); setTimeout(() => { if (!now && talk?.win === win) { win.remove(); talk = null; } }, 0); };
+      const full = () => { clearInterval(timer); show(line.length); page.classList.add('done'); if (options) { const wait = list(options), box = open(el('div', { className: 'choice' }, list.last), low ? 'above' : 'under'); wait.then((i) => { box.remove(); close(i); }); } };
       const press = () => { if (shown < line.length) full(); else if (!options) close(); };
       page.onclick = press; now = { press };
-      if (calm.matches) full(); else timer = setInterval(() => { shown++; words.textContent = line.slice(0, shown); if (shown % 3 === 1 && name && /\w/.test(line[shown - 1] ?? '')) blip(pitch, 0.03); if (shown >= line.length) full(); }, 22);
+      if (calm.matches) full(); else timer = setInterval(() => { show(shown + 1); if (shown % 3 === 1 && name && /\w/.test(line[shown - 1] ?? '')) blip(pitch, 0.03); if (shown >= line.length) full(); }, 22);
       page.focus({ preventScroll: true });
     });
   }

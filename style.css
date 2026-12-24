@@ -33,7 +33,7 @@ button { all: unset; box-sizing: border-box; cursor: pointer; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .playing h1, .playing .home, .playing #box { display: none; }
 .ui { --edge: calc(var(--px) * 5); font: calc(var(--text) * 1px)/1.15 'Jersey 10', ui-monospace, monospace; }
-.win { position: fixed; z-index: 3; left: 50%; translate: -50% 0; background-size: 100% 100%; image-rendering: pixelated; padding: calc(var(--px) * 6) calc(var(--px) * 10); text-shadow: var(--px) var(--px) 0 #0b0820; }
+.win { position: fixed; z-index: 3; left: 50%; translate: -50% 0; padding: calc(var(--px) * 6) calc(var(--px) * 10); text-shadow: var(--px) var(--px) 0 #0b0820; }
 .speech { width: min(calc(100vw - 24px), max(calc(var(--px) * 280), calc(var(--text) * 26px))); height: calc(var(--text) * 5.2px); font-size: 1.12em; display: flex; }
 .high { top: max(var(--edge), env(safe-area-inset-top)); }
 .low { bottom: max(var(--edge), env(safe-area-inset-bottom)); }
@@ -54,3 +54,6 @@ button { all: unset; box-sizing: border-box; cursor: pointer; }
 .pad.run small { display: block; margin-top: 3px; font-size: 16px; color: #6a5a6e; }
 .pad.run.on { background: #ffd23f; translate: 0 2px; }
 @media (pointer: coarse) { .pad.run { bottom: max(34px, calc(env(safe-area-inset-bottom) + 20px)); right: 20px; width: 84px; height: 84px; padding: 0; border-radius: 50%; font-size: 26px; } .pad.run small { display: none; } }
+.win > .back { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; image-rendering: pixelated; }
+.talk .rest { visibility: hidden; }
+.talk i[hidden] { display: none; }

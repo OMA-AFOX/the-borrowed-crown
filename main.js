@@ -86,18 +86,19 @@ function menu(focus = 0) {
 }
 function talk(lines, from) {
   let i = -1, timer, full = '', shown = 0;
-  const words = el('p', { ariaHidden: 'true' }), name = el('b', { ariaHidden: 'true' }), live = el('span', { className: 'sr', ariaLive: 'polite' }), go = el('i', { ariaHidden: 'true' });
+  const typed = el('span'), rest = el('span', { className: 'rest' }), words = el('p', { ariaHidden: 'true' }, typed, rest), name = el('b', { ariaHidden: 'true' }), live = el('span', { className: 'sr', ariaLive: 'polite' }), go = el('i', { ariaHidden: 'true' });
   const panel = el('button', { type: 'button', className: 'talk' }, name, words, live, go);
-  const finish = () => { clearInterval(timer); shown = full.length; words.textContent = full; panel.classList.add('done'); };
+  const show = (n) => { shown = n; typed.textContent = full.slice(0, n); rest.textContent = full.slice(n); };
+  const finish = () => { clearInterval(timer); show(full.length); panel.classList.add('done'); };
   const next = () => {
     if (shown < full.length) return finish();
     if (++i >= lines.length) return menu(from);
     const [id, line, cue] = lines[i]; full = line; shown = 0; speaker = id;
     if (cue) scene.crown(cue);
     name.textContent = id ? NAMES[id] : ''; name.hidden = !id; panel.classList.remove('done');
-    live.textContent = `${id ? `${NAMES[id]}: ` : ''}${line}`; words.textContent = '';
+    live.textContent = `${id ? `${NAMES[id]}: ` : ''}${line}`; show(0);
     clearInterval(timer); still();
-    if (calm.matches) finish(); else timer = setInterval(() => { shown++; words.textContent = full.slice(0, shown); if (shown >= full.length) finish(); }, 24);
+    if (calm.matches) finish(); else timer = setInterval(() => { show(shown + 1); if (shown >= full.length) finish(); }, 24);
   };
   panel.onclick = next;
   panel.onkeydown = (e) => { if (e.key === 'Escape') { finish(); menu(from); } };
