@@ -120,7 +120,7 @@ export function play({ canvas, world, leave }) {
     if (p.face === 'right') { g.save(); g.translate(x + 14, 0); g.scale(-1, 1); g.drawImage(img, 0, y - 27); g.restore(); } else g.drawImage(img, x - 13, y - 27);
   }
   function draw() {
-    const [cx, cy] = cam; g.fillStyle = place.dark ?? '#17101f'; g.fillRect(0, 0, W, H); g.drawImage(place.ground, -cx, -cy); place.under?.(g, cx, cy, time, W, H, flags);
+    const [cx, cy] = cam; g.fillStyle = place.dark ?? '#17101f'; g.fillRect(0, 0, W, H); g.drawImage(place.ground, -cx, -cy); if (place.crown) g.drawImage(place.crown, -cx, -cy - 16); place.under?.(g, cx, cy, time, W, H, flags);
     const all = [...things().filter((t) => t.x - cx < W && t.x + t.img.width > cx && t.y - t.img.height - 10 < cy + H && t.y + 12 > cy).map((t) => [t.y, () => { g.drawImage(t.img, Math.round(t.x - cx), Math.round(t.y - cy - t.img.height + (t.foot ?? 0))); t.after?.(g, Math.round(t.x - cx), Math.round(t.y - cy), time); }]), ...[...people(), me].map((p) => [p.y + (p.lift ?? 0), () => body(p)])];
     all.sort((a, b) => a[0] - b[0]); for (const [, f] of all) f(); place.above?.(g, cx, cy, time, W, H, flags);
     const t = !busy && target(); if (t?.pics || (t && !t.at)) { const x = Math.round(t.x - cx) + 6, y = Math.round(t.y - cy) - (t.tall ?? 37) - (Math.sin(time * 5) > 0 ? 1 : 0); g.fillStyle = INK; g.fillRect(x, y + 1, 13, 7); g.fillRect(x + 1, y, 11, 9); g.fillRect(x + 1, y + 8, 3, 3); g.fillStyle = '#fffaf0'; g.fillRect(x + 1, y + 1, 11, 7); g.fillRect(x + 2, y + 8, 1, 1); g.fillStyle = INK; for (const q of [3, 6, 9]) g.fillRect(x + q, y + 4, 1, 1); }

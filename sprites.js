@@ -88,7 +88,7 @@ export function bake(rows, colours, layers = [], w = 28, h = 29, over = []) {
   layers.forEach(([x, y, rs]) => put(x + 5, y + 2, rs)); put(5, 2, rows); over.forEach(([x, y, rs]) => put(x + 5, y + 2, rs));
   const el = document.createElement('canvas'); el.width = w; el.height = h; const g = el.getContext('2d');
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const c = a[y][x] || (a[y - 1]?.[x] || a[y + 1]?.[x] || a[y][x - 1] || a[y][x + 1] ? INK : null);
+    const c = a[y][x] || (a[y - 1]?.[x] || a[y + 1]?.[x] || a[y][x - 1] || a[y][x + 1] ? colours.outline ?? INK : null);
     if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); }
   }
   return el;

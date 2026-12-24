@@ -11,7 +11,7 @@
 
 - One file per place in `world/`, such as `world/act1/wending.js`. It holds the map, the people, what they say, the insides of houses and what's left to do. Copy how that one is laid out.
 - `engine/game.js` does the walking, bumping, doors, talking and saving. `engine/room.js` builds a room from a short description. `engine/ui.js` is the text windows and menus. `engine/sound.js` plays tunes written like `music/wending.js`.
-- `art/ground.js` paints grass, roads, cobbles and water. `art/things.js` draws houses, trees, props and furniture. `art/people.js` makes townsfolk from a head, a body and some colours.
+- `art/ground.js` paints grass, roads, cobbles, water, rocky banks and cliffs. `art/things.js` draws houses, trees, props and furniture. `art/people.js` makes townsfolk from a head, a body and some colours.
 - A person's `talk` is a small function: `a.say(name, ...lines)`, `a.ask(name, line, options)`, `a.set(flag)`, and `a.f` for what's happened so far.
 - Three rules for writing: everyone has something going on that isn't about you, nobody just gives directions, and the second time you talk to someone they say something new.
 
