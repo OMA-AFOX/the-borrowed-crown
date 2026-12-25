@@ -51,13 +51,14 @@ const COMPANY = [
 ];
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
-const SAVE = 'borrowed-crown-save', saved = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } };
+/** Visitors get the demo. The whole game so far is at the same address with ?full on the end, until it's ready for everybody */
+const FULL = new URLSearchParams(location.search).has('full'), SAVE = FULL ? 'borrowed-crown-save' : 'borrowed-crown-demo', saved = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } };
 /** Into the game itself. Nothing about it is loaded until somebody asks. `from` is where to start, or nothing to carry on */
 async function visit(from, button) {
   if (button) button.textContent = 'One moment …';
-  const [{ play }, { default: world }] = await Promise.all([import('./engine/game.js'), import('./world/index.js')]);
+  const [{ play }, { default: world, DEMO }] = await Promise.all([import('./engine/game.js'), import('./world/index.js')]);
   playing = true; document.body.classList.add('playing'); canvas.setAttribute('aria-label', 'The Borrowed Crown, seen from above');
-  const game = await play({ canvas, world, from, leave: () => { playing = false; document.body.classList.remove('playing'); fit(); menu(0); } });
+  const game = await play({ canvas, world, from, demo: FULL ? null : { ...DEMO }, leave: () => { playing = false; document.body.classList.remove('playing'); fit(); menu(0); } });
   if (location.hash === '#test') globalThis.game = game;
 }
 function menu(focus = 0) {
@@ -67,9 +68,9 @@ function menu(focus = 0) {
     const names = Object.keys(COLOURS); colour = names[(names.indexOf(colour) + 1) % names.length]; e.target.textContent = `Window: ${colour}`; dress();
     try { localStorage.setItem('borrowed-crown-window', colour); } catch {}
   });
-  const start = saved() ? [item('Continue', (e) => visit(null, e.target)), item('New game', () => ask('This starts from the beginning. Your saved game will go.', () => fresh()))] : [item('New game', () => fresh())];
-  const list = el('ul', { className: 'menu' }, ...start, item('Chapters', chapters), item('Meet the company', () => talk(COMPANY, 0)), paint);
-  box.replaceChildren(list, el('p', { className: 'under', textContent: 'Under construction' }));
+  const start = saved() ? [item('Continue', (e) => visit(null, e.target)), item(FULL ? 'New game' : 'Start again', () => ask('This starts from the beginning. Your saved game will go.', () => fresh()))] : [item(FULL ? 'New game' : 'Play the demo', () => fresh())];
+  const list = el('ul', { className: 'menu' }, ...start, ...(FULL ? [item('Chapters', chapters)] : []), item('Meet the company', () => talk(COMPANY, 0)), paint);
+  box.replaceChildren(list, el('p', { className: 'under', textContent: FULL ? 'The whole game so far' : 'A demo, with more to come' }));
   const all = [...list.querySelectorAll('button')];
   list.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); } };
   if (focus !== null) all[focus].focus({ preventScroll: true });

@@ -11,16 +11,18 @@ import { npc } from '../art/people.js';
 import { CAST, pictures } from '../sprites.js';
 import { makeStage } from './stage.js';
 import { flight } from './fly.js';
-const SAVE = 'borrowed-crown-save', WALK = 74, RUN = 140;
+let SAVE = 'borrowed-crown-save'; const WALK = 74, RUN = 140;
 const TURN = { front: [0, 1], back: [0, -1], left: [-1, 0], right: [1, 0] };
 const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } };
 
 /**
  * world: { load(placeId) (gets the file a place is in), start, todo(flags) }. `from` starts somewhere in particular: { place, x, y, face, flags }.
+ * `demo`: { save, places, end(a) }. A demo has its own saved game. When the story leaves its places it calls `end`, and goes back to the title.
  * `last` is drawn on top of everything, after the darkness.
  * A place can have: arrive(a), played once you're there · set(a), done just before you can see it · foes · lights · night, a colour · wash, a colour · hush, 0 to 1 · air, some weather · backdrop, for fights
  */
-export async function play({ canvas, world, leave, from }) {
+export async function play({ canvas, world, leave, from, demo }) {
+  SAVE = demo?.save ?? 'borrowed-crown-save';
   const g = canvas.getContext('2d'), ui = makeUI(document.body), calm = matchMedia('(prefers-reduced-motion: reduce)'), saved = from ? null : load();
   const flags = saved?.flags ?? { ...from?.flags }, built = {}, me = { pics: person('tam'), x: 0, y: 0, face: 'front', step: 0, player: true }, trail = [];
   let place, W, H, px, time = 0, fade = 0, busy = false, over = false, last = 0, cam = [0, 0], saveAt = 0, pan = null, extra = [], foes = [], scene = null, flying = null, arriving = null, shaking = 0, fired = 0, tune = null;
@@ -60,7 +62,7 @@ export async function play({ canvas, world, leave, from }) {
   const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
   const dim = async (to, slow = 0.18) => { const was = fade, n = Math.max(1, Math.round(slow * 33)); for (let i = 1; i <= n; i++) { fade = was + (to - was) * i / n; await wait(slow / n); } fade = to; };
   async function through(d) { busy = true; sound.door(); await Promise.all([dim(1), prepare(d.to)]); enter(d.to, d.x, d.y, d.face ?? me.face); if (!place.dawn) await dim(0); busy = false; }
-  function save() { if (over) return; try { localStorage.setItem(SAVE, JSON.stringify({ flags, place: place.id, x: Math.round(me.x), y: Math.round(me.y), face: me.face })); } catch {} }
+  function save() { if (over || demo?.done) return; try { localStorage.setItem(SAVE, JSON.stringify({ flags, place: place.id, x: Math.round(me.x), y: Math.round(me.y), face: me.face })); } catch {} }
 
   /** 'tam', or a child: 'tam-child', or a look for npc() */
   const kids = {}; function looksLike(w) { if (typeof w !== 'string') return npc(w); if (CAST[w]) return person(w); const id = w.split('-')[0]; return kids[id] ??= pictures({ ...CAST[id], child: true, tool: null, tail: CAST[id].tail && { ...CAST[id].tail, front: [CAST[id].tail.front[0], CAST[id].tail.front[1] - 1, CAST[id].tail.front[2]] } }); }
@@ -76,7 +78,7 @@ export async function play({ canvas, world, leave, from }) {
     /** Puts somebody in the scene, just for now. `who` is one of the company, or a look */
     actor(id, who, x, y, o = {}) { const p = { id, name: o.name ?? NAME[id] ?? { ottoline: 'Dame Ottoline', juniper: 'Captain Juniper' }[id], pics: o.pics ?? (o.draw ? null : looksLike(who ?? id)), x: x * 16, y: y * 16, face: 'front', step: 0, ghost: true, still: true, ...o }; if (id === 'ottoline') p.name = 'Dame Ottoline'; if (id === 'juniper') p.name = 'Captain Juniper'; extra.push(p); return p; },
     gone(...ps) { extra = extra.filter((p) => !ps.includes(p)); }, face(p, q) { p.face = typeof q === 'string' ? q : Math.abs(q.x - p.x) > Math.abs(q.y - p.y) ? (q.x < p.x ? 'left' : 'right') : q.y < p.y ? 'back' : 'front'; },
-    async go(id, x, y, face = 'front', slow = 0.3) { await Promise.all([dim(1, slow), prepare(id)]); enter(id, x * 16, y * 16, face); if (!place.dawn) await dim(0, slow); },
+    async go(id, x, y, face = 'front', slow = 0.3) { if (demo && !demo.places.includes(id)) { await dim(1, slow); await demo.end(api); demo.done = true; quit(); return new Promise(() => {}); } await Promise.all([dim(1, slow), prepare(id)]); enter(id, x * 16, y * 16, face); if (!place.dawn) await dim(0, slow); },
     fadeOut: (s = 0.6) => dim(1, s), fadeIn: (s = 0.6) => dim(0, s), dark: (v) => { fade = v; },
     /** Words alone on a dark screen */
     async card(...lines) { for (const l of lines) await ui.card(l); }, title: (l) => ui.title(l), shake: (s = 0.5) => { shaking = time + s; sound.blip(55, 0.3, 0.35); }, tune(t) { tune = t; sound.play(t); }, hush: () => { sound.stop(); },

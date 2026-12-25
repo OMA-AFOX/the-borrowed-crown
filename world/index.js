@@ -72,6 +72,11 @@ export const CHAPTERS = [
     at('Vell, and six rooms', 'vell', 12, 46, 'right', { ...ALOFT, level: 28, ch_ju: true, ch_mo: true, ch_ot: true, ch_pi: true, ch_he: true, ch_ta: true, margside: true, party: ['tam', 'ottoline', 'mortimer', 'juniper', 'hesper', 'pim'] }),
   ] },
 ];
+/** What visitors play while the rest is being finished: the first evening, and Little Wending, up to the road out of it */
+export const DEMO = {
+  save: 'borrowed-crown-demo', places: ['heathnight', 'roadcamp', 'village', 'inn', 'bakery', 'hall', 'plumb', 'applegarth', 'roofnight'],
+  async end(a) { a.hush(); try { localStorage.removeItem(this.save); } catch {} await a.wait(0.6); await a.card('That’s the end of the demo. Thank you for playing.', 'There’s a whole world after this, and it’s being made now. Come back and see where the road goes.'); },
+};
 export default {
   start: FIRST, battleMusic: BATTLE, party: COMPANY,
   async load(id) { if (!WHERE[id]) throw new Error(`No such place: ${id}`); const area = (await WHERE[id]()).default; return () => { const p = area.places[id](); p.todo ??= area.todo; return p; }; },

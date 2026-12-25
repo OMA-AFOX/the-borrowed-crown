@@ -1,5 +1,7 @@
 # Progress
 
+**What visitors see:** a demo, from the first scene to the end of Little Wending (`DEMO` in `world/index.js`). The whole game so far, with Chapters, is at the same address with `?full` on the end, which is where Arthur tests. The two have separate saved games. When the game's ready for everybody, make `FULL` in `main.js` always true.
+
 **Now:** the whole story can be played with stand-in battles, from the first scene to the door of the throne room. "New game" starts at the very beginning. "Chapters" on the title screen starts anywhere. **The story stops at that door on purpose**: what's behind it is the ending, and Arthur wants to make that together. He hasn't walked round anything after Little Wending yet.
 
 | Act | Done | Where |
