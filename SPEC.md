@@ -575,9 +575,9 @@ About ninety minutes in all. Each is one good idea that takes ten to fifteen min
 - **Scenery is texture, not outlines.** As in FF6, every surface has a grain: mottled grass in seven close greens, uneven stones, roof tiles drawn stroke by stroke, a shadow in every panel of a timber wall, rocky river banks and cliffs. Edges are dark brown. Only people are outlined in black, so they stand out. Buildings, trees and bushes cast a shadow on the ground to the right.
 - **Nothing flat.** Before adding a new prop, look at it beside `T.house` or `T.tree`. If it looks plain, use `wood`, `masonry`, `timbered` or `weather` from `art/things.js`.
 - **People** are 16 pixels wide and about 25 tall, drawn in up to four shades and then shaded by `bake` in `sprites.js`: seven tones a material, light from the top left, a small shadow where things overlap, and an outline tinted by the colour beside it. Fur and feathers get streaks, but never on faces. Everyone needs a front, a side and a back view, each with a standing picture and two steps. The front and side are done for the first six, in `sprites.js`. The main cast also gets acting poses: arms up, head down, surprised, laughing, kneeling, asleep.
-- **People act with their bodies.** They turn to face whoever's speaking, hop when they start to talk, and walk to each other, as in FF6. It does more than a portrait can.
+- **People act with their bodies.** They turn to face whoever's speaking, hop when they start to talk, and walk to each other, as in FF6.
 - **Text windows** sit at the top of the screen: bands of deep blue in a bevelled silver frame, white letters with a hard black shadow, the name on its own line. The player can change the colour. They're drawn by `window.js`, and battles and menus use the same ones.
-- **Portraits**, 48 × 48, only in the Company Book. Corvin's changes as the story goes on, and nobody points it out.
+- **Portraits** beside every line of speech, and bigger ones in the menu (Arthur asked for them, December 2026). They're made from the sprites by `art/faces.js`, so everybody has one. Corvin's wears the crown once he does, and nobody points it out.
 - **Battles** use larger enemy drawings, up to 128 pixels, still but breathing, with detail the map sprites can't have.
 - **Colour tells the story.** Every region has its own palette. The Hush drains it in front of you, tile by tile. The crown is the only thing in the game with pure gold in it, until the last scene, when the lantern has it.
 - **Light.** Morning, day, evening and night on the map, mostly bright. Lamps, windows and fires glow.
@@ -598,9 +598,9 @@ Music is written in code for a small 16-bit orchestra: strings, woodwind, brass,
 | | Keyboard | Controller | Phone |
 | --- | --- | --- | --- |
 | Move | Arrows or WASD | Stick or pad | Left thumb, anywhere on the left |
-| Confirm, talk, **timed press** | Space or Enter | A / Cross | Tap the right half |
-| Back, run | Shift or Esc | B / Circle | Second button |
-| Company Book | Tab | Y / Triangle | Book button |
+| Confirm, talk, **timed press** | J, Space or Enter | A / Cross | Tap the right half |
+| Back, run | K (hold to run). Holding Space or Shift also runs, and Esc goes back | B / Circle | Second button |
+| Menu | I, Esc or M | Y / Triangle | Menu button |
 
 - One button does every timed press, so the whole game can be played with one hand.
 - **Screens:** title, map, battle, talk, shop, Company Book, camp, options, save.

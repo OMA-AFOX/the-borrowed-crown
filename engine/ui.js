@@ -3,7 +3,8 @@ import { COLOURS, frame } from '../window.js';
 import { blip } from './sound.js';
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
-export function makeUI(host) {
+/** `faceOf(name)` gives a picture of whoever's speaking, if they have one */
+export function makeUI(host, faceOf = () => null) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let px = 3, text = 26, colour = 'Blue', low = false, now = null;
   try { colour = localStorage.getItem('borrowed-crown-window') || colour; } catch {}
@@ -36,10 +37,12 @@ export function makeUI(host) {
       const { who, typed, rest, live, more, page, win } = speech(low ? 'low' : 'high'); let shown = 0, timer; const pitch = 300 + ([...(name ?? 'x')].reduce((s, c) => s + c.charCodeAt(0), 0) % 9) * 34;
       // The whole line is laid out from the start and only uncovered, so words never jump to the next row half way through
       const show = (n) => { shown = n; typed.textContent = line.slice(0, n); rest.textContent = line.slice(n); };
-      who.textContent = name ?? ''; who.hidden = !name; live.textContent = `${name ? `${name}: ` : ''}${line}`; more.hidden = !!options; page.classList.remove('done'); show(0);
+      const pic = faceOf(name); win.querySelector(':scope > .face')?.remove(); if (pic) { pic.ariaHidden = 'true'; page.before(pic); } win.classList.toggle('faced', !!pic); who.textContent = name ?? ''; who.hidden = !name; live.textContent = `${name ? `${name}: ` : ''}${line}`; more.hidden = !!options; page.classList.remove('done'); show(0);
+      // A long line gets a taller window, so nothing's ever cut off
+      const tall = win.dataset.tall; win.style.height = ''; const over = page.scrollHeight - page.clientHeight; if (over > 1) win.style.height = `${win.getBoundingClientRect().height + over}px`; win.dataset.tall = over > 1 ? over : ''; if (win.dataset.tall !== (tall ?? '') || over > 1) dress(win); else win.style.height = `${win.querySelector(':scope > .back').height * px}px`;
       // If nobody says anything else straight away, the window goes
       const close = (v) => { clearInterval(timer); now = null; done(v); setTimeout(() => { if (!now && talk?.win === win) { win.remove(); talk = null; } }, 0); };
-      const full = () => { clearInterval(timer); show(line.length); page.classList.add('done'); if (options) { const wait = list(options), box = open(el('div', { className: 'choice' }, list.last), low ? 'above' : 'under'); wait.then((i) => { box.remove(); close(i); }); } };
+      const full = () => { clearInterval(timer); show(line.length); page.classList.add('done'); if (options) { const wait = list(options), box = open(el('div', { className: 'choice' }, list.last), low ? 'above' : 'under'), at = win.getBoundingClientRect(); box.style[low ? 'bottom' : 'top'] = `${(low ? innerHeight - at.top : at.bottom) + px * 3}px`; wait.then((i) => { box.remove(); close(i); }); } };
       const press = () => { if (shown < line.length) full(); else if (!options) close(); };
       page.onclick = press; now = { press };
       if (calm.matches) full(); else timer = setInterval(() => { show(shown + 1); if (shown % 3 === 1 && name && /\w/.test(line[shown - 1] ?? '')) blip(pitch, 0.03); if (shown >= line.length) full(); }, 22);
@@ -71,7 +74,7 @@ export function makeUI(host) {
     };
   }
   return {
-    say, menu, read, title, card, fight, get busy() { return !!layer.querySelector('.speech, .book, .choice, .orders, .card'); }, press: () => now?.press(), set low(v) { low = v; },
+    layer, dress, say, menu, read, title, card, fight, get busy() { return !!layer.querySelector('.speech, .book, .choice, .orders, .card, .bigmenu'); }, press: () => now?.press(), set low(v) { low = v; },
     size(p, t) { px = p; text = t; layer.style.setProperty('--px', `${p}px`); layer.style.setProperty('--text', t); layer.querySelectorAll('.win').forEach((w) => { w.style.width = w.style.height = ''; dress(w); }); },
     get colour() { return colour; }, nextColour() { const all = Object.keys(COLOURS); colour = all[(all.indexOf(colour) + 1) % all.length]; try { localStorage.setItem('borrowed-crown-window', colour); } catch {} return colour; },
     remove: () => layer.remove(),

@@ -70,7 +70,7 @@ function roadcamp() {
     set(a) { if (!a.f.woke) { a.me.lie = true; a.me.x = 16 * TI; a.me.y = 15.6 * TI; } },
     async arrive(a) {
       if (a.f.woke) return; await a.say('Dame Ottoline', 'It’s grey.'); await a.say('Mortimer', 'It’s porridge.'); await a.say('Dame Ottoline', 'It’s looking at me.'); await a.say('Mortimer', 'Then look back.'); await a.wait(0.4); a.me.lie = false; a.me.hop = a.time; a.set('woke'); await a.wait(0.5);
-      await a.say('Corvin', 'He’s up! Tam, settle something. Is that breakfast, or is it the ceiling?'); await a.say(null, 'Go and say good morning to everyone. Stand next to somebody and press Space or Enter, or tap on the right of the screen. Hold Shift to run.');
+      await a.say('Corvin', 'He’s up! Tam, settle something. Is that breakfast, or is it the ceiling?'); await a.say(null, 'Go and say good morning to everyone. Stand next to somebody and press J or Space, or tap on the right of the screen. Hold K to run.');
     },
     todo: (f) => [{ text: 'Say good morning to Mortimer', done: !!f.b_mo }, { text: 'Say good morning to Dame Ottoline', done: !!f.b_ot }, { text: 'Say good morning to Pim', done: !!f.b_pi }, { text: 'Say good morning to Corvin', done: !!f.b_co }],
   });

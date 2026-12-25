@@ -1,5 +1,7 @@
 // Walking about: the camera, the controls, bumping into things, doors, and talking to people.
 import { makeUI } from './ui.js';
+import { openMenu } from './menu.js';
+import { face as faceFrom } from '../art/faces.js';
 import * as sound from './sound.js';
 import { person } from '../sprites.js';
 import { INK, crown } from '../sprites.js';
@@ -23,7 +25,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catc
  */
 export async function play({ canvas, world, leave, from, demo }) {
   SAVE = demo?.save ?? 'borrowed-crown-save';
-  const g = canvas.getContext('2d'), ui = makeUI(document.body), calm = matchMedia('(prefers-reduced-motion: reduce)'), saved = from ? null : load();
+  const g = canvas.getContext('2d'), ui = makeUI(document.body, (name) => faceOf(name)), calm = matchMedia('(prefers-reduced-motion: reduce)'), saved = from ? null : load();
   const flags = saved?.flags ?? { ...from?.flags }, built = {}, me = { pics: person('tam'), x: 0, y: 0, face: 'front', step: 0, player: true }, trail = [];
   let place, W, H, px, time = 0, fade = 0, busy = false, over = false, last = 0, cam = [0, 0], saveAt = 0, pan = null, extra = [], foes = [], scene = null, flying = null, arriving = null, shaking = 0, fired = 0, tune = null;
 
@@ -31,6 +33,12 @@ export async function play({ canvas, world, leave, from, demo }) {
     const dpr = devicePixelRatio || 1, Wd = innerWidth * dpr, Hd = innerHeight * dpr, s = Math.max(1, Math.floor(Math.min(Wd / (innerHeight > innerWidth ? 190 : 320), Hd / 216)));
     px = s / dpr; W = canvas.width = Math.ceil(Wd / s); H = canvas.height = Math.ceil(Hd / s); canvas.style.width = `${W * px}px`; canvas.style.height = `${H * px}px`; g.imageSmoothingEnabled = false;
     ui.size(px, Math.round(Math.max(20, Math.min(34, px * 8.6)))); look();
+  }
+  /** Whoever's called this, as a small picture of their face. Voices with nobody there don't have one */
+  function faceOf(name) {
+    if (!name || !place) return null; const id = Object.keys(CAST).find((k) => NAME[k] === name || { ottoline: 'Dame Ottoline', juniper: 'Captain Juniper' }[k] === name), there = [...extra, ...place.people].find((p) => p.name === name && p.pics?.front);
+    if ((id === 'tam' && !place.as) || (id && place.as === `${id}-child`) || name === 'The healer') return faceFrom(me.pics);
+    const pics = there?.pics ?? (id && person(id)); return pics ? faceFrom(pics, { crowned: id === 'corvin' && pics === person('corvin') && !!flags.crowned && there?.crown !== false }) : null;
   }
   const people = () => [...place.people.filter((p) => !p.when || p.when(flags)), ...extra];
   const things = () => place.things.filter((t) => !t.when || t.when(flags));
@@ -117,31 +125,25 @@ export async function play({ canvas, world, leave, from, demo }) {
     run(async (a) => { const was = t.face; if (t.pics && !t.still) t.face = Math.abs(me.x - t.x) > Math.abs(me.y - t.y) ? (me.x < t.x ? 'left' : 'right') : me.y < t.y ? 'back' : 'front'; t.step = 0; await t.talk(a, t); if (t.home) t.pause = time + 1.5; else if (t.pics && was) t.face = was; });
   }
   async function book() {
-    if (busy) return; busy = true;
-    for (let at = 0; ;) {
-      const i = await ui.menu('The Company Book', ['Carry on', 'What’s left to do', 'The company', 'Food', `Music: ${sound.musicOn() ? 'on' : 'off'}`, `Window: ${ui.colour}`, 'Back to the title'], at); at = i;
-      if (i <= 0) break;
-      if (i === 1) await ui.read('What’s left to do', world.todo(flags, place)); if (i === 4) { sound.wake(); sound.toggle(tune ?? place.music); } if (i === 5) ui.nextColour();
-      if (i === 2) await ui.read(`Level ${flags.level ?? 1}, with ${flags.coins ?? 0} coins`, party(flags).map((id) => { const h = sheet(flags, id); return { text: `${h.name}: health ${h.hp} of ${h.max}, attack ${h.attack}, defence ${h.defence}`, plain: true }; }));
-      if (i === 3) { const have = Object.keys(flags.bag ?? {}).filter((k) => flags.bag[k] > 0); if (!have.length) { await ui.read('Food', [{ text: 'Nothing but crumbs.', plain: true }]); continue; } const j = await ui.menu('Food', [...have.map((k) => `${FOOD[k].name} (${flags.bag[k]}): ${FOOD[k].text}`), 'Back']); const it = FOOD[have[j]]; if (it) { const who = party(flags).map((id) => sheet(flags, id)).filter((h) => (it.wake ? h.hp <= 0 : h.hp > 0 && h.hp < h.max)); if (!who.length) { await ui.read(it.name, [{ text: 'Nobody needs that at the moment.', plain: true }]); continue; } const k = await ui.menu('For whom?', [...who.map((h) => `${h.name}, ${h.hp} of ${h.max}`), 'Back']), h = who[k]; if (h) { flags.hp ??= {}; flags.hp[h.id] = Math.min(h.max, it.wake ? Math.round(h.max / 3) : h.hp + it.heal); flags.bag[have[j]]--; sound.chime(); save(); } } }
-      if (i === 6) { busy = false; return quit(); }
-    }
-    busy = false; keys.clear();
+    if (busy || scene) return; busy = true; sound.wake(); sound.blip(660, 0.05, 0.08); save();
+    const child = typeof place.as === 'string' && place.as.split('-')[0], alone = place.as ? { id: child || 'tam', name: child ? CAST[child] && NAME[child] : 'The healer', text: child ? 'Nine years old' : 'Four hundred years ago' } : null;
+    const r = await openMenu({ ui, flags, sound, me, alone, place: place.title, todo: () => world.todo(flags, place), options: () => [{ name: `Always run: ${always ? 'on' : 'off'}`, go() { always = !always; try { localStorage.setItem('borrowed-crown-run', always ? 'on' : 'off'); } catch {} label(); } }, { name: `Music: ${sound.musicOn() ? 'on' : 'off'}`, go: () => sound.toggle(tune ?? place.music) }, { name: `Window: ${ui.colour}`, go: () => ui.nextColour() }] });
+    busy = false; keys.clear(); held.clear(); if (r === 'quit') return quit(); save();
   }
 
-  // ---- Controls: arrows or WASD, Shift to run, Space or Enter to talk, Esc for the book. On a phone, drag on the left and tap on the right
-  const keys = new Set(), MOVE = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }; let stick = null, touch = false; const held = new Set(); // whatever is being held down to run: Shift, X or the button
+  // ---- Controls: arrows or WASD to move. J, Space or Enter to talk. Hold K, Space, Shift or X to run. I, Esc or M for the menu. On a phone, drag on the left and tap on the right
+  const keys = new Set(), MOVE = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }; let stick = null, touch = false, always = false; try { always = localStorage.getItem('borrowed-crown-run') === 'on'; } catch {} const RUNS = ['KeyK', 'KeyX', 'ShiftLeft', 'ShiftRight']; const held = new Set(); // whatever is being held down to run: Shift, X or the button
   const down = (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return; sound.wake(); if (ui.busy && (e.key === 'Shift' || e.code === 'KeyX')) held.add(e.code); if (!ui.busy && !scene) sound.play(tune ?? place.music);
-    if (ui.busy) { if (!/^(BUTTON)$/.test(document.activeElement?.tagName) && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); if (!e.repeat) ui.press(); } return; }
-    if (MOVE[e.code]) { keys.add(MOVE[e.code]); e.preventDefault(); } else if (e.key === 'Shift' || e.code === 'KeyX') held.add(e.code); else if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { if (document.activeElement?.closest?.('.pad')) return; e.preventDefault(); act(); } else if (e.code === 'Escape' || e.code === 'KeyM') { e.preventDefault(); book(); }
+    if (e.ctrlKey || e.metaKey || e.altKey) return; sound.wake(); if (ui.busy && RUNS.includes(e.code)) held.add(e.code); if (!ui.busy && !scene) sound.play(tune ?? place.music);
+    if (ui.busy) { const on = document.activeElement, inside = ui.layer.contains(on); if (e.code === 'KeyJ') { e.preventDefault(); if (!e.repeat) inside && on.tagName === 'BUTTON' ? on.click() : ui.press(); return; } if (e.code === 'KeyK' && !e.repeat && inside) { on.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return; } if ((e.code === 'KeyI' || e.code === 'KeyM') && !e.repeat && on?.closest?.('.bigmenu')) { on.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return; } if (!/^(BUTTON)$/.test(document.activeElement?.tagName) && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); if (!e.repeat) ui.press(); } return; }
+    if (MOVE[e.code]) { keys.add(MOVE[e.code]); e.preventDefault(); } else if (RUNS.includes(e.code)) held.add(e.code); else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyJ') { e.preventDefault(); document.activeElement?.blur?.(); if (e.repeat) return; if (e.code === 'Space' && !busy && !scene && !flying && !target()) held.add('Space'); else act(); } else if (e.code === 'Escape' || e.code === 'KeyM' || e.code === 'KeyI') { e.preventDefault(); book(); }
   };
   const up = (e) => { keys.delete(MOVE[e.code]); held.delete(e.code); if (e.key === 'Shift') { held.delete('ShiftLeft'); held.delete('ShiftRight'); } };
   const press = (e) => { sound.wake(); touch = e.pointerType !== 'mouse'; if (ui.busy) return ui.press(); if (touch && e.clientX < innerWidth * 0.55) { stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; canvas.setPointerCapture?.(e.pointerId); } else act(); };
   const drag = (e) => { if (stick?.id === e.pointerId) { stick.dx = e.clientX - stick.x; stick.dy = e.clientY - stick.y; } }, lift = (e) => { if (stick?.id === e.pointerId) stick = null; };
-  const blur = () => { keys.clear(); held.clear(); stick = null; }, menuButton = Object.assign(document.createElement('button'), { type: 'button', className: 'pad', textContent: 'Menu', onclick: () => { sound.wake(); book(); } });
+  const blur = () => { keys.clear(); held.clear(); stick = null; }, menuButton = Object.assign(document.createElement('button'), { type: 'button', className: 'pad', innerHTML: 'Menu<kbd>Esc</kbd>', onclick: () => { sound.wake(); book(); } });
   // The run button, for thumbs and mice
-  const runButton = Object.assign(document.createElement('button'), { type: 'button', className: 'pad run', tabIndex: -1, ariaHidden: 'true', innerHTML: 'Run<small>hold Shift</small>' });
+  const runButton = Object.assign(document.createElement('button'), { type: 'button', className: 'pad run', tabIndex: -1, ariaHidden: 'true', innerHTML: 'Run<small>hold <kbd>K</kbd></small>' }), label = () => { runButton.firstChild.textContent = always ? 'Walk' : 'Run'; }; label();
   const runOn = (e) => { e.preventDefault(); sound.wake(); runButton.setPointerCapture?.(e.pointerId); held.add('button'); runButton.classList.add('on'); }, runOff = () => { held.delete('button'); runButton.classList.remove('on'); };
   runButton.addEventListener('pointerdown', runOn); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) runButton.addEventListener(n, runOff); runButton.addEventListener('contextmenu', (e) => e.preventDefault()); document.body.append(runButton);
   addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', blur); addEventListener('resize', fit); canvas.addEventListener('pointerdown', press); canvas.addEventListener('pointermove', drag); canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); document.body.append(menuButton); canvas.style.touchAction = 'none';
@@ -150,11 +152,11 @@ export async function play({ canvas, world, leave, from, demo }) {
   /** Which way the player's pushing */
   function steer() {
     let dx = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), dy = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0), fast = held.size > 0;
-    if (stick) { const n = Math.hypot(stick.dx, stick.dy); if (n > 9) { const a = Math.round(Math.atan2(stick.dy, stick.dx) / (Math.PI / 4)) * Math.PI / 4; dx = Math.round(Math.cos(a)); dy = Math.round(Math.sin(a)); fast ||= n > 46; } } return { dx, dy, fast };
+    if (stick) { const n = Math.hypot(stick.dx, stick.dy); if (n > 9) { const a = Math.round(Math.atan2(stick.dy, stick.dx) / (Math.PI / 4)) * Math.PI / 4; dx = Math.round(Math.cos(a)); dy = Math.round(Math.sin(a)); fast ||= n > 46; } } return { dx, dy, fast: always && !stick ? !fast : fast };
   }
   // ---- Every frame
   function update(dt) {
-    time += dt; if (!busy && arriving) { const fn = arriving; arriving = null; run(async (a) => { await fn(a); if (fade) await dim(0, 0.4); }); }
+    time += dt; flags.time = (flags.time ?? 0) + dt; if (!busy && arriving) { const fn = arriving; arriving = null; run(async (a) => { await fn(a); if (fade) await dim(0, 0.4); }); }
     scene?.update?.(dt); if (!busy) {
       const { dx, dy, fast } = steer();
       const ox = me.x, oy = me.y; walk(me, dx, dy, dt, fast ? RUN : WALK);
