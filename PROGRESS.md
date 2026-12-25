@@ -60,3 +60,6 @@ The game never saves in the middle of a scene (`acting` in `engine/game.js`), on
 
 ## Errands in any order
 People do things in whatever order they like. Mr Plumb wouldn't take his spectacles once the duck was settled, and the demo couldn't be finished. `design/any_order.py` tries every situation in Little Wending and fails if one is a dead end. Run it before publishing. The later towns with several errands haven't been checked this way yet: do it before showing them to anyone.
+
+## The words
+Read [WRITING.md](WRITING.md) before writing a line. The whole script was gone over again on 25 December 2026 to follow it.
