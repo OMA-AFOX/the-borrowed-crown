@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>The Borrowed Crown: the cover</title>
+<!-- 400 x 267 of the game's own pixels, three times the size. figures.png comes from cast.py. design/cover/cover.py takes the picture -->
+<body style="margin:0;overflow:hidden;background:#17101f"><canvas id="c" width="400" height="267" style="width:1200px;height:801px;image-rendering:pixelated;display:block"></canvas>
+<script type="module">
+import { R, airship, cast, cloud, disc, land, sky, wagon } from '../../scene.js';
+import { noise } from '../../art/ground.js'; import { ANIMALS } from '../../art/people.js'; import { weather } from '../../art/things.js';
+const W = 400, H = 267, base = 166, c = document.getElementById('c'), g = c.getContext('2d', { willReadFrequently: true }), q = new URLSearchParams(location.search);
+const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], dith = (x, y) => (B[(y & 3) * 4 + (x & 3)] + 0.5) / 16, load = async (s) => { const i = new Image(); i.src = s; await i.decode(); return i; };
+const layer = (f) => { const e = document.createElement('canvas'); e.width = W; e.height = H; f(e.getContext('2d', { willReadFrequently: true })); return e; };
+const day = layer((g) => {
+  sky(g, W, H, base); for (const [s, w, x, y] of [[21, 120, -26, 58], [8, 66, 112, 30], [3, 96, 262, 60]]) g.drawImage(cloud(s, w), x, y);
+  g.drawImage(layer((g) => land(g, W, H, base)), 0, 0); g.drawImage(weather(airship(), 0.5), 172, 33);
+  const top = base - 88, cx = 200; g.globalAlpha = 0.28; disc(g, '#1f4a38', cx, top + 119, 88, 0.09); g.globalAlpha = 1; g.drawImage(weather(wagon(), 0.5), cx - 90, top);
+  for (const d of [-1, 1]) for (let i = 0; i <= 60; i++) { const k = i / 60, x = Math.round(cx + d * (88 + 130 * k)), y = Math.round(top + 20 - 26 * k + Math.sin(k * Math.PI) * 14); R(g, '#17101f', x, y, 1, 1); if (i % 7 === 4) { const col = ['#ffd23f', '#f27c9b', '#fffaf0', '#b07be0', '#f5812f'][(i / 7 | 0) % 5]; for (let n = 0; n < 7; n++) R(g, col, x - 3 + (n >> 1), y + 1 + n, 7 - (n >> 1) * 2, 1); } }
+  // the rest of the company, on their own stage
+  for (const [id, x, y] of [['ottoline', -34, 91], ['mortimer', 38, 91], ['pim', -14, 91], ['juniper', 14, 91]]) g.drawImage(cast[id].front[0], cx + x - 14, top + y - 28);
+});
+g.drawImage(day, 0, 0);
+// Night comes in from Corvin's side. The line between them is torn, and dithered like everything else
+const im = g.getImageData(0, 0, W, H), d = im.data, NIGHT = [[20, 12, 44], [58, 30, 96], [112, 52, 132], [196, 84, 140]], storm = (x, y) => noise(x * 0.8, y * 1.5, 30, 3) * 0.6 + noise(x, y * 1.4, 11, 5) * 0.3 + noise(x, y, 4, 8) * 0.1;
+const skyline = layer((g) => land(g, W, H, base)).getContext('2d').getImageData(0, 0, W, H).data, wagonish = layer((g) => g.drawImage(weather(wagon(), 0.5), 110, base - 88)).getContext('2d').getImageData(0, 0, W, H).data;
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  const k = (y * W + x) * 4, side = (x - 214 - (y - 120) * 0.22) / 62 + (noise(x, y, 22, 4) - 0.5) * 0.9, n = Math.max(0, Math.min(1, side)), lv = Math.floor(n * 5 + dith(x, y)) / 5; if (lv <= 0) continue;
+  const bare = !skyline[k + 3] && !wagonish[k + 3]; let to;
+  if (bare) { const v = Math.max(0, Math.min(2.99, (y / base) * 4.4 + (storm(x, y) - 0.5) * 2.6)), i = Math.floor(v + (dith(x, y) - 0.5) * 0.9), a = NIGHT[Math.max(0, Math.min(3, i))]; to = a; } else { const l = (d[k] * 0.3 + d[k + 1] * 0.55 + d[k + 2] * 0.15) / 255; to = [d[k] * 0.30 + 46 * l + 8, d[k + 1] * 0.26 + 26 * l + 4, d[k + 2] * 0.42 + 78 * l + 22]; }
+  for (let i = 0; i < 3; i++) d[k + i] += (to[i] - d[k + i]) * lv;
+}
+g.putImageData(im, 0, 0);
+// What his shadow looks like, up in the storm: the same bird, but it's already wearing the crown
+const fig = await load(q.get('f') ?? 'figures.png');
+const shade = layer((s) => {
+  const blob = (...p) => { s.beginPath(); p.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.fill(); }, curve = (x, y, ...c) => { s.beginPath(); s.moveTo(x, y); c.forEach((k) => s.quadraticCurveTo(...k)); s.fill(); };
+  s.beginPath(); s.ellipse(361, 112, 20, 21, 0, 0, 7); s.fill(); curve(372, 98, [392, 98, 397, 121], [388, 116, 374, 124]); curve(348, 126, [338, 136, 318, 144], [312, 170, 312, 200], [360, 210, 412, 200], [412, 160, 402, 146], [382, 138, 376, 126]);
+  s.save(); s.translate(360, 94); s.rotate(-0.07); blob([-19, 2], [-22, -24], [-12, -11], [0, -31], [12, -11], [22, -24], [19, 2]); for (const [x, y] of [[-22, -25], [0, -32], [22, -25]]) { s.beginPath(); s.arc(x, y, 3.2, 0, 7); s.fill(); } s.restore();
+}).getContext('2d').getImageData(0, 0, W, H).data;
+if (!q.has('noshade')) { const p = g.getImageData(0, 0, W, H), e = p.data, on = (x, y) => shade[(y * W + x) * 4 + 3] > 127; for (let y = 1; y < 196; y++) for (let x = 250; x < W; x++) { const k = (y * W + x) * 4; if (on(x, y)) { if (dith(x, y) < Math.min(1, (196 - y) / 44)) { const rim = y < 150 && (!on(x, y - 1) || !on(x - 1, y) || (x < W - 1 && !on(x + 1, y))); [e[k], e[k + 1], e[k + 2]] = rim ? [150, 44, 120] : [19, 8, 40]; } } else if (x > 318 && y > 33 && y < 172) { const r = Math.max(0, 1 - Math.hypot((x - 368) / 62, (y - 98) / 74)), v = Math.floor(r * 4 + dith(x, y)) / 4; e[k] += (176 - e[k]) * v * 0.75; e[k + 1] += (62 - e[k + 1]) * v * 0.7; e[k + 2] += (150 - e[k + 2]) * v * 0.7; } } g.putImageData(p, 0, 0); for (const [x, y, w] of [[367, 106, 2], [367, 107, 5], [368, 108, 6], [370, 109, 4]]) R(g, y === 107 ? '#ffb0a0' : '#ff3b50', x, y, w, 1); }
+{ const b = ANIMALS.goose[0], i = b.img ?? b; g.globalAlpha = 0.3; disc(g, '#14103a', 207, 263, 9, 0.25); g.globalAlpha = 1; g.drawImage(i, 207 - (i.width >> 1), 265 - i.height); }
+g.drawImage(fig, 0, 0); const logo = await load('../../logo.png'); if (!q.has('bare')) g.drawImage(logo, Math.round((W - logo.width) / 2), 5); window.done = 1;
+</script>

@@ -7,13 +7,13 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const rng = (s) => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 1013904223 | 0) >>> 0) / 4294967296;
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const layer = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-const disc = (g, c, cx, cy, r, squash = 1) => { g.fillStyle = c; const h = Math.round(r * squash); for (let y = -h; y <= h; y++) { const w = Math.round(Math.sqrt(1 - (y / (h + 0.5)) ** 2) * r); g.fillRect(Math.round(cx - w), Math.round(cy) + y, w * 2, 1); } };
+export const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+export const disc = (g, c, cx, cy, r, squash = 1) => { g.fillStyle = c; const h = Math.round(r * squash); for (let y = -h; y <= h; y++) { const w = Math.round(Math.sqrt(1 - (y / (h + 0.5)) ** 2) * r); g.fillRect(Math.round(cx - w), Math.round(cy) + y, w * 2, 1); } };
 
-const cast = Object.fromEntries(['tam', 'corvin', 'ottoline', 'mortimer', 'pim', 'juniper'].map((id) => [id, person(id)]));
+export const cast = Object.fromEntries(['tam', 'corvin', 'ottoline', 'mortimer', 'pim', 'juniper'].map((id) => [id, person(id)]));
 const crown = bake(CROWN, GOLD, [], 17, 10);
 
-function sky(g, w, h, horizon) {
+export function sky(g, w, h, horizon) {
   const stops = [[0, '#2f7fd6'], [0.35, '#58aeea'], [0.62, '#9ad7f2'], [0.82, '#fdeec2'], [1, '#ffd79a']].map(([p, c]) => [p, hex(c)]);
   const img = g.createImageData(w, horizon), steps = 26;
   for (let y = 0; y < horizon; y++) for (let x = 0; x < w; x++) {
@@ -36,7 +36,7 @@ export function cloud(seed, w) {
   }
   g.putImageData(img, 0, 0); return c;
 }
-function airship() {
+export function airship() {
   const [c, g] = layer(64, 44);
   const hull = (col, o, ry) => { g.fillStyle = col; for (let x = -28 + o; x <= 28 - o; x++) { const y = Math.sqrt(1 - (x / 29) ** 2) * ry; g.fillRect(32 + x, Math.round(15 - y), 1, Math.round(y * 2)); } };
   hull(INK, 0, 14); hull('#d8304a', 1, 13);
@@ -81,7 +81,7 @@ export function wagon() {
   return c;
 }
 const PEAK = P('#56609e', '#6873b2', '#7f8bc6', '#9aa6d8', '#b8c3e8'), SNOW = P('#a9b8e4', '#c9d4f2', '#e2e9fa', '#f5f8ff', '#ffffff'), FAR = P('#5aa08a', '#69b196', '#7bc1a2', '#90cfaf', '#a8dcc0'), HILL = P('#3f8f5c', '#4a9e62', '#58ad68', '#69bb6e', '#7fca78'), SEA = P('#2b76bb', '#3585c9', '#4498d6', '#58ace2', '#76c2ec', '#a4def4'), LEAVES = P('#12362e', '#1e5038', '#2f6e42', '#458d4a', '#62ab54', '#8bca64');
-function land(g, w, h, base) {
+export function land(g, w, h, base) {
   const r = rng(11), top0 = Math.max(0, base - 90), img = g.createImageData(w, h - top0), dot = (x, y, c) => { x = Math.round(x); y = Math.round(y) - top0; if (x < 0 || y < 0 || x >= w || y >= h - top0) return; const k = (y * w + x) * 4; img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255; };
   const line = (top, amp, f, ph) => (x) => { const X = x - w / 2; return Math.round(top - Math.sin(X * f + ph) * amp - Math.sin(X * f * 2.7 + ph * 2) * amp * 0.35); }, mottle = (x, y, s) => noise(x, y, 30, s) * 0.45 + noise(x, y * 1.6, 6, s + 1) * 0.4 + hash(x >> 1, y, s) * 0.18;
   const peak = (x) => { const X = x - w / 2 + 900, p = Math.abs((X % 92) - 46) / 46, q = Math.abs((X % 57) - 28) / 28; return base - 76 + p * 32 + q * 9 + (noise(x, 3, 4, 2) - 0.5) * 5; }, far = line(base - 38, 5, 0.021, 1), near = line(base - 22, 4, 0.028, 4), meadow = line(base - 3, 2.5, 0.017, 2);
