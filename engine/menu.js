@@ -6,12 +6,12 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const FULL = { ottoline: 'Dame Ottoline', juniper: 'Captain Juniper' };
 /** Written by Pim, for the Company Book. Ottoline's been over it */
 const WHO = {
-  tam: ['The understudy', 'Knows everyone’s part. Nobody’s ever asked him to go on. He says he doesn’t mind.', '(He minds. — O.)'],
+  tam: ['The understudy', 'Stands in the wings with the book, and whispers the lines. Nobody’s ever asked if he’d like a part. He says that he doesn’t mind.', '(He minds. — O.)'],
   corvin: ['The star', 'Grew up with Tam. Can’t sit still, can’t be quiet, and can’t be cross with anybody for longer than a minute.', '(Marvellous diction. — O.)'],
   ottoline: ['The leading lady', 'Has retired four times, each with a farewell tour.', '(FIVE times, darling. — O.)'],
   mortimer: ['Sets and wheels', 'Builds everything and mends everything. Has never once sat through a whole play.', '(He cries at the ending. He listens from underneath. — O.)'],
   pim: ['Writes the plays', 'That’s me. I’d rather not say.', '(He’s terribly good. — O.)'],
-  juniper: ['The captain', 'Has an airship. It’s resting. Don’t ask what it’s resting from.', '(I asked. She changed the subject. — O.)'],
+  juniper: ['The captain', 'Has an airship, and won’t fly it. She hasn’t told us why.', '(I asked. She changed the subject. — O.)'],
   hesper: ['The Keeper', 'Lived in a house where nobody spoke. Counts her words on her fingers.', '(She laughed on Tuesday. I’ve written down the time. — O.)'],
 };
 const KEEP = { ju: ['juniper', 'An end of rope'], mo: ['mortimer', 'A folded plan, with a gate on the back'], ot: ['ottoline', 'A child’s glove'], pi: ['pim', 'A Keeper’s pen'], he: ['hesper', 'A bell with no tongue'], ta: ['tam', 'The lantern'] };

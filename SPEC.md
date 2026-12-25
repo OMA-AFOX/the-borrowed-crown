@@ -382,9 +382,10 @@ That comes to 94 minutes for someone who explores a bit.
 >
 > **Ottoline:** I was once applauded for eleven minutes in Calder. I timed it. I was lying dead at the time, so there was little else to do.
 >
-> **Corvin:** Do you ever think about just stopping? A house. A really boring house.
-> **Tam:** You'd be on the roof doing speeches by Tuesday.
-> **Corvin:** … Wednesday.
+> **Corvin:** I want that, Tam. I haven't had a front door since the fire. I'd like one.
+> **Tam:** *(He only ever asked me for one thing, and I talked him out of it.)*
+
+[WRITING.md](WRITING.md) says how all of it should sound, and keeps the threads that run through the whole story.
 
 ---
 

@@ -59,7 +59,9 @@
 The game never saves in the middle of a scene (`acting` in `engine/game.js`), only on arriving somewhere, camping, or when a scene is over. A scene cut short by a refresh plays again. Before publishing, run `design/play_demo.py` and also `design/play_demo.py refresh`, which refreshes in the middle of each conversation.
 
 ## Errands in any order
-People do things in whatever order they like. Mr Plumb wouldn't take his spectacles once the duck was settled, and the demo couldn't be finished. `design/any_order.py` tries every situation in Little Wending and fails if one is a dead end. Run it before publishing. The later towns with several errands haven't been checked this way yet: do it before showing them to anyone.
+People do things in whatever order they like. Mr Plumb wouldn't take his spectacles once the duck was settled, and the demo couldn't be finished. `design/any_order.py` tries every situation in Little Wending and fails if one is a dead end. Run it before publishing.
 
 ## The words
 Read [WRITING.md](WRITING.md) before writing a line. The whole script was gone over again on 25 December 2026 to follow it.
+
+`design/wander.py` does the same for the whole story: it wanders from any chapter to the last door, doing everything in a random order, and says if it's ever stuck or if a scene breaks. On 25 December 2026 it got there from all 29 starting points. Run `python3 design/wander.py 1 all 40000` after changing any scene (about five minutes). It doesn't check that you can walk to things.
