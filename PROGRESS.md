@@ -42,6 +42,8 @@
 - `k.ledge` makes a cliff shelf, `k.floor(..., like)` lays a floor in another region's colours, and `a.stage({ camp: true })` uses the soldiers' theatre, because the wagon burned.
 
 - **Controls:** WASD or arrows to move; J, Space or Enter to talk; hold K, Space, Shift or X to run; I, Esc or M for the menu; K or Esc goes back. Settings has "Always run". The big menu is `engine/menu.js`: a new keepsake or piece of Morrow's story needs a line in its lists.
+- **Reaching somebody isn't the same as being able to talk to them.** Corvin on the wagon roof couldn't be talked to, and nobody could finish the demo. `python3 design/play_demo.py` plays the demo from start to end with only real key presses, standing only where you can walk (it needs `python3 -m http.server 8123` running). Run it before every publish, and never start a scene by hand to test it.
+- The corner note ("Next ...") is the first thing in a place's `todo` that isn't done, so every place needs one that's true.
 - **Nothing the game loads can live in `design/`.** The site leaves that folder out. `python3 design/live_check.py` copies the game the way the site does, then starts it. Run it before every publish.
 
 **Before publishing a place**, play it with a script. `design/play.py` has the helpers: start anywhere, click through talk, check that every person, door and thing can be reached (`reach`), and take a picture of the whole map (`full`).

@@ -81,7 +81,7 @@ function roofnight() {
   return outdoor({
     title: 'After the show', w: 40, h: 26, seed: 31, music: CAMP, night: '#3f4488', air: 'fireflies',
     map: { roads: [{ path: [[-1, 20.4], [14, 20], [26, 21], [41, 20]], width: 2.6 }], cobbles: [] }, trees: { edge: 2.4, some: 24, bare: [[20, 14, 8.6]] },
-    build(k) { k.put(M('van'), 21, 14); k.pool(24.2 * TI, 13.9 * TI, 50, 6); k.lights.push([18 * TI, 15 * TI, 92, '#ffd9a0'], [23 * TI, 11.6 * TI, 22], [26 * TI, 11.6 * TI, 22]); for (const [x, y] of [[14.6, 16], [21, 17.8], [16.6, 18.4]]) k.put('stump', x, y); k.block(17.4, 14.6, 1.3, 0.6); k.put('crate', 28.2, 14.6); k.look(17, 13.4, 30, 22, 'A good fire. Mortimer says the trick is to build it like a set: solid at the back, and lies at the front.'); k.look(27.6, 13, 20, 20, async (a) => { if (a.f.corvinRoof) return; return a.say(null, 'There’s a crate here, just where you’d want one if you were climbing on to the roof.'); }); const no = (a) => a.say('Tam', 'It’s late. And that’s a lot of dark.'); k.exit('left', 0, 26, no); k.exit('right', 0, 26, no); },
+    build(k) { k.put(M('van'), 21, 14); k.pool(24.2 * TI, 13.9 * TI, 50, 6); k.lights.push([18 * TI, 15 * TI, 92, '#ffd9a0'], [23 * TI, 11.6 * TI, 22], [26 * TI, 11.6 * TI, 22]); for (const [x, y] of [[14.6, 16], [21, 17.8], [16.6, 18.4]]) k.put('stump', x, y); k.block(17.4, 14.6, 1.3, 0.6); k.put('crate', 28.2, 14.6); k.look(17, 13.4, 30, 22, 'A good fire. Mortimer says the trick is to build it like a set: solid at the back, and lies at the front.'); const climb = async (a) => { if (await a.ask('Tam', '(Corvin’s up there. There’s a crate, just where you’d want one if you were climbing on to the roof.)', ['Climb up', 'Not yet'])) return; await roof(a); }, waiting = (f) => !f.roofdone; k.look(27.8, 13.4, 28, 24, climb, waiting); k.look(20.8, 12.6, 104, 46, climb, waiting); const no = (a) => a.say('Tam', 'It’s late. And that’s a lot of dark.'); k.exit('left', 0, 26, no); k.exit('right', 0, 26, no); },
     people: [
       friend('mortimer', 14.4, 17, turns('Mortimer', 'r_mo', ['The left side held. I’d like that put on my grave.', '“The left side held.”'], ['That goose bent my second-best hammer. I’ve a mind to offer her a job.']), { face: 'right' }),
       friend('ottoline', 19.8, 18.4, turns('Dame Ottoline', 'r_ot', ['Eleven people, darling. On their feet.', 'I know they were on their feet because there weren’t any chairs. Don’t spoil it.'], ['He was very good tonight, our boy. I shan’t tell him. I told somebody that once, and she went and joined the …', 'Never mind what she joined. Pass me the blanket.']), { face: 'left' }),
@@ -91,7 +91,7 @@ function roofnight() {
     ],
     looksMore: true,
     under(g, cx, cy, t) { campfire(g, 18 * TI - cx, 15.1 * TI - cy, t); },
-    set() {}, async arrive(a) { if (a.f.r_seen) return; a.set('r_seen'); await a.say('Corvin', 'Tam! Up here! Come and see, you can see all of it from up here. All both streets.'); await a.say(null, 'Corvin’s on the wagon roof. Go and join him when you’re ready. The others might like a word first.'); },
+    set() {}, async arrive(a) { if (a.f.r_seen) return; a.set('r_seen'); await a.say('Corvin', 'Tam! Up here! Come and see, you can see all of it from up here. All both streets.'); await a.say(null, 'Corvin’s on the wagon roof. Go up to the wagon and press J to climb up, when you’re ready. The others might like a word first.'); },
     todo: () => [{ text: 'Climb up and sit with Corvin', done: false }],
   });
 }

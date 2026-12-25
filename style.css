@@ -110,3 +110,5 @@ kbd { font: inherit; display: inline-block; min-width: 1.15em; margin-left: 0.4e
 .status { font-size: 1.16em; display: flex; flex-direction: column; } .status .under { flex: 1; align-content: center; } .status .bar { max-width: calc(var(--px) * 130); }
 @media (max-width: 600px) { .bigmenu { height: calc(100dvh - 16px); } .crew.six { grid-template-rows: none; } .status { font-size: 1em; } .status .under { align-content: start; } }
 .bigmenu .facts.pane { min-height: calc(var(--text) * 2.35px + var(--px) * 14); } @media (max-width: 600px) { .bigmenu .facts.pane { min-height: max-content; } }
+.goal { left: max(12px, env(safe-area-inset-left)); translate: none; width: max-content; max-width: min(46vw, 22em); font-size: 0.86em; padding: calc(var(--px) * 5) calc(var(--px) * 8); pointer-events: none; transition: opacity 0.5s; } .goal.gone { opacity: 0; } .goal em { font-style: normal; color: #8fd8ff; } .corner { top: max(12px, env(safe-area-inset-top)); }
+@media (max-width: 600px) { .goal { max-width: 60vw; } }

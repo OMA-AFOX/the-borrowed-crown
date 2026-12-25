@@ -61,6 +61,8 @@ export function makeUI(host, faceOf = () => null) {
   });
   /** The name of a place, shown for a moment */
   function title(name) { const win = open(el('div', { className: 'place', textContent: name, role: 'status' }), 'high'); setTimeout(() => win.classList.add('gone'), 1700); setTimeout(() => win.remove(), 2300); }
+  /** What to do next, in the corner for a few seconds */
+  let goalAt = null; function goal(line) { layer.querySelector('.goal')?.remove(); clearTimeout(goalAt); if (!line) return; const win = open(el('div', { className: 'goal', role: 'status' }, el('em', { textContent: 'Next' }), ` ${line}`), 'corner'); goalAt = setTimeout(() => { win.classList.add('gone'); setTimeout(() => win.remove(), 600); }, 7000); }
   /** One line alone in the middle of a dark screen. It waits to be pressed, or a few seconds */
   const card = (line) => new Promise((done) => { const win = el('button', { type: 'button', className: 'card', textContent: line }), end = () => { clearTimeout(timer); now = null; win.classList.add('gone'); setTimeout(() => { win.remove(); done(); }, 420); }, timer = setTimeout(end, 2200 + line.length * 52); layer.append(win); win.onclick = end; now = { press: end }; win.focus({ preventScroll: true }); });
   /** The windows of a fight: what to do on the left and how everyone is on the right */
@@ -74,7 +76,7 @@ export function makeUI(host, faceOf = () => null) {
     };
   }
   return {
-    layer, dress, say, menu, read, title, card, fight, get busy() { return !!layer.querySelector('.speech, .book, .choice, .orders, .card, .bigmenu'); }, press: () => now?.press(), set low(v) { low = v; },
+    layer, dress, goal, say, menu, read, title, card, fight, get busy() { return !!layer.querySelector('.speech, .book, .choice, .orders, .card, .bigmenu'); }, press: () => now?.press(), set low(v) { low = v; },
     size(p, t) { px = p; text = t; layer.style.setProperty('--px', `${p}px`); layer.style.setProperty('--text', t); layer.querySelectorAll('.win').forEach((w) => { w.style.width = w.style.height = ''; dress(w); }); },
     get colour() { return colour; }, nextColour() { const all = Object.keys(COLOURS); colour = all[(all.indexOf(colour) + 1) % all.length]; try { localStorage.setItem('borrowed-crown-window', colour); } catch {} return colour; },
     remove: () => layer.remove(),

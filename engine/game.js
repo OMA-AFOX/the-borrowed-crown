@@ -27,7 +27,7 @@ export async function play({ canvas, world, leave, from, demo }) {
   SAVE = demo?.save ?? 'borrowed-crown-save';
   const g = canvas.getContext('2d'), ui = makeUI(document.body, (name) => faceOf(name)), calm = matchMedia('(prefers-reduced-motion: reduce)'), saved = from ? null : load();
   const flags = saved?.flags ?? { ...from?.flags }, built = {}, me = { pics: person('tam'), x: 0, y: 0, face: 'front', step: 0, player: true }, trail = [];
-  let place, W, H, px, time = 0, fade = 0, busy = false, over = false, last = 0, cam = [0, 0], saveAt = 0, pan = null, extra = [], foes = [], scene = null, flying = null, arriving = null, shaking = 0, fired = 0, tune = null;
+  let place, W, H, px, time = 0, fade = 0, busy = false, over = false, last = 0, cam = [0, 0], saveAt = 0, pan = null, extra = [], foes = [], scene = null, flying = null, arriving = null, shaking = 0, fired = 0, tune = null, titled = 0;
 
   function fit() {
     const dpr = devicePixelRatio || 1, Wd = innerWidth * dpr, Hd = innerHeight * dpr, s = Math.max(1, Math.floor(Math.min(Wd / (innerHeight > innerWidth ? 190 : 320), Hd / 216)));
@@ -65,7 +65,7 @@ export async function play({ canvas, world, leave, from, demo }) {
   function enter(id, x, y, face) {
     place = built[id]; extra = []; pan = null; tune = null; for (const p of place.people) p.step ??= 0; Object.assign(me, { x, y, face, step: 0, lie: false, hidden: false, up: false, crown: false, pics: place.as ? looksLike(place.as) : person('tam') }); trail.length = 0;
     foes = (place.foes ?? []).filter((f) => !flags[`won:${id}:${f.id}`]).map((f) => ({ ...f, x: f.x * 16, y: f.y * 16, home: [f.x * 16, f.y * 16], step: 0, face: 'left', pause: time + 1 }));
-    place.set?.(api); arriving = place.arrive ?? null; look(); sound.play(place.music); if (place.title && !place.quiet) ui.title(place.title); save();
+    place.set?.(api); arriving = place.arrive ?? null; look(); sound.play(place.music); titled = time; if (place.title && !place.quiet) ui.title(place.title); save();
   }
   const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
   const dim = async (to, slow = 0.18) => { const was = fade, n = Math.max(1, Math.round(slow * 33)); for (let i = 1; i <= n; i++) { fade = was + (to - was) * i / n; await wait(slow / n); } fade = to; };
@@ -165,7 +165,7 @@ export async function play({ canvas, world, leave, from, demo }) {
       if (d) d.to ? through(d) : run(async (a) => { await d.talk(a); if (d.edge && place.doors.includes(d)) { const v = { left: [1, 0], right: [-1, 0], top: [0, 1], bottom: [0, -1] }[d.edge]; me.x += v[0] * 14; me.y += v[1] * 14; } });
       if (time > saveAt) { saveAt = time + 4; save(); }
     }
-    if (!busy) chase(dt);
+    if (!busy) chase(dt); remind();
     for (const p of people()) {
       if (p.follow?.(flags)) { p.ghost = true; const spot = trail[Math.min(trail.length - 1, 26)]; if (spot && !busy) { const dx = spot[0] - p.x, dy = spot[1] - p.y, n = Math.hypot(dx, dy); if (n > 3) { const s = Math.min(n, Math.max(60, n * 3) * dt); p.x += dx / n * s; p.y += dy / n * s; p.step += s / 9; if (Math.abs(dx) > 2) p.face = dx < 0 ? 'left' : 'right'; } else p.step = 0; } continue; }
       if (!p.roam || calm.matches) continue; p.home ??= [p.x, p.y]; if (busy && place.indoors) continue;
@@ -186,6 +186,9 @@ export async function play({ canvas, world, leave, from, demo }) {
       const vx = gx / n * speed * dt, vy = gy / n * speed * dt; let ok = false; if (p.flies || solidFree(p.x + vx, p.y)) { p.x += vx; ok = true; } if (p.flies || solidFree(p.x, p.y + vy)) { p.y += vy; ok = true; } if (Math.abs(gx) > 2) p.face = gx < 0 ? 'left' : 'right'; p.step += dt * speed / 9; if (!ok) { p.goal = null; p.pause = time + 0.5; }
     }
   }
+  /** Says what's next, whenever that changes */
+  let told = null, tellAt = 0;
+  function remind() { if (time < tellAt || busy || arriving || scene || ui.busy) return; tellAt = time + 0.6; const t = (place.todo?.(flags) ?? []).find((q) => !q.done)?.text; if (t === told) return; if (time < titled + 2.6) return; told = t; ui.goal(t && /\w/.test(t) ? t : null); }
   const nobody = { x: -999, y: -999 }; function solidFree(x, y) { const g0 = [me, ...people()].map((q) => q.ghost); [me, ...people()].forEach((q) => { q.ghost = true; }); const r = free(x, y, nobody); [me, ...people()].forEach((q, i) => { q.ghost = g0[i]; }); return r; }
   const FRAME = [0, 1, 0, 2];
   function body(p) {
@@ -213,5 +216,5 @@ export async function play({ canvas, world, leave, from, demo }) {
   fade = 1; busy = true; fit(); let s = saved?.place ? saved : from ?? world.start; try { await prepare(s.place); } catch (e) { console.error(e); s = world.start; await prepare(s.place); }
   enter(s.place, s.x, s.y, s.face); if (!free(me.x, me.y, me)) { find: for (let r = 6; r < 240; r += 6) for (let q = 0; q < 24; q++) { const x = me.x + Math.cos(q * 0.262) * r, y = me.y + Math.sin(q * 0.262) * r; if (free(x, y, me)) { me.x = x; me.y = y; break find; } } }
   requestAnimationFrame(tick); busy = false; if (!place.dawn) dim(0, 0.4);
-  return { api, flags, me, free, prepare, run, enter: (id, x, y, face) => enter(id, x, y, face), get place() { return place; }, get busy() { return busy; }, get foes() { return foes; }, get scene() { return scene; }, people, act, quit, walk };
+  return { api, flags, me, free, prepare, run, enter: (id, x, y, face) => enter(id, x, y, face), get place() { return place; }, get busy() { return busy; }, get foes() { return foes; }, get scene() { return scene; }, people, act, target, quit, walk };
 }
