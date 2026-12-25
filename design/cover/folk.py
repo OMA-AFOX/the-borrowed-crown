@@ -17,14 +17,16 @@ def fox_head(M, T, fur='#ee7d2b', white='#fff0d8', tip='#5a2a22', iris=('#0f8f86
     snout = tube([[0, -.40, -.13, .45], [0, L(-.86), -.18, .33], [0, L(-1.25), -.22, .25], [0, L(-1.52), -.235, .19]], 24); jaw = melt(.12, ell((0, L(-.82), -.48 - open_ * .16), (.24, .60 * muzzle, .15), rot(-5 - open_ * 12)), *[ell((s * .26, -.36, -.50), (.27, .38, .22)) for s in S_])
     flat = ((0, 1, 0), .6); tufts = [tube([[s * .52, .0, z0, r], [s * (.52 + .52 * w), .06, z0 + dz * .38, r * .78], [s * (.52 + w), .16, z0 + dz, .010]], 30, flat) for s in S_ for z0, dz, w, r in [(-.04, .04, .66 * cheeks, .24), (-.28, -.10, .64 * cheeks, .26), (-.46, -.22, .40 * cheeks, .20)]]
     hair = [tube([[x0, -.44, z0, r], [x1, -.42, z1, r * .95], [x2, .10, z2, .008]], 40) for x0, z0, x1, z1, x2, z2, r in [(.02, .62, -.02, .96, -.26, 1.30, .19), (.24, .62, .30, .90, .16, 1.18, .16), (-.22, .62, -.32, .86, -.62, 1.08, .16)]] if mane else []
-    f = melt(.05, melt(.09, melt(.10, melt(.12, skull, snout)), jaw, *tufts), *hair); f = cut(f, ell((0, L(-.98), -.41), (.30, .62 * muzzle, .05 + .09 * open_), rot(-10)), .03) if open_ else f
+    gape = lambda p: ell((0, L(-.98), -.40), (.36, .62 * muzzle, .05 + .10 * open_), rot(-10))(p - np.stack([p[..., 0] * 0, p[..., 0] * 0, 1.1 * p[..., 0] ** 2], -1))
+    f = melt(.05, melt(.09, melt(.10, melt(.12, skull, snout)), jaw, *tufts), *hair); f = cut(f, gape, .03) if open_ else f
     v, t, n = bake(f, (-1.6, -1.95, -1.45), (1.6, 1.15, 1.65), .018 / q); x, y, z = v.T; ax = np.abs(x); edge = np.interp(ax, [0, .07, .16, .34, .52, .72, 1.0, 1.5], [.0, -.02, .0, -.06, -.04, -.10, -.16, -.3]); wh = step(-.012, .012, edge - z) * step(.32, .30, y); col = mix(np.broadcast_to(hexc(fur), v.shape), hexc(white), wh)
-    if open_: col = mix(col, hexc('#8f1c3f'), step(.02, .0, ell((0, L(-.98), -.41), (.30, .62 * muzzle, .05 + .09 * open_), rot(-10))(v)))
+    if open_: col = mix(col, hexc('#8f1c3f'), (gape(v) < .012) * 1.)
     mesh(v, t, n, col, M_(), M, T)
     def along(P, r, colour, lift=.004):
         P = spline(np.array(P, float), 50); ys = np.linspace(-1.95, .3, 1500); L_ = []
         for i, (a_, b_) in enumerate(P): g = f(np.stack([np.full(1500, a_), ys, np.full(1500, b_)], -1).astype('f')); L_.append([a_, ys[np.argmax(g < 0)] - lift, b_, r * np.clip(min(i, 49 - i) / 7, .35, 1)])
         limb(L_[::2] + [L_[-1]], colour, .010, n=50, pad=.06, M=M, T=T)
+    if open_ > .5: ball((0, L(-.95), -.52 - .05 * open_), (.16, .34 * muzzle, .05), hexc('#ff7d77'), M_(), 48, M, T, rot(-10))
     if not open_: along([[-.42, -.27], [-.25, -.42 + .02 * smile], [0, -.45], [.22, -.42 + .02 * smile], [.42, -.27]] if smile > .5 else [[-.36, -.36], [-.2, -.42], [0, -.44], [.2, -.42], [.36, -.36]], .032, nose)
     part(melt(.08, ell((0, L(-1.70), -.14), (.165, .11, .115)), ell((0, L(-1.68), -.21), (.07, .09, .08))), (-.3, -2.05, -.42), (.3, -1.1, .08), .010, nose, M, T); ball((-.05, L(-1.70) - .10, -.09), (.045, .02, .03), hexc('#ffffff'), M_(), 24, M, T)
     for s in S_:
