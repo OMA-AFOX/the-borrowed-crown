@@ -1,6 +1,6 @@
 // Writes the tables of numbers into SPEC.md, between the "table" markers. Run: node design/tables.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BOSSES, COMPANY, ENEMIES, SOULDIER, at, enemyStats, souldierStats } from './data.mjs';
+import { BOSSES, COMPANY, ENEMIES, SOULDIER, at, enemyStats, souldierStats } from '../battle/numbers.js';
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => ' --- |').join('')}`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
 const STANCE = { B: 'Braced', W: 'Winding up', C: 'Circling', H: 'Hidden' }, stances = (s) => [...s].map((c) => STANCE[c]).join(', ');
 const s34 = souldierStats();

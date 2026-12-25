@@ -41,6 +41,8 @@
 - An enemy with `touch(a)` does that when it catches you, and there's no fight (the ash children). `asleep` ones can be woken (the crypt).
 - `k.ledge` makes a cliff shelf, `k.floor(..., like)` lays a floor in another region's colours, and `a.stage({ camp: true })` uses the soldiers' theatre, because the wagon burned.
 
+- **Nothing the game loads can live in `design/`.** The site leaves that folder out. `python3 design/live_check.py` copies the game the way the site does, then starts it. Run it before every publish.
+
 **Before publishing a place**, play it with a script. `design/play.py` has the helpers: start anywhere, click through talk, check that every person, door and thing can be reached (`reach`), and take a picture of the whole map (`full`).
 
 **Left on purpose**
@@ -48,4 +50,4 @@
 - The ending is to be made together with Arthur, and never in a long run by itself.
 - Costumes are found and kept, but they don't do anything until the real battles are in. Food, coins, levels, weapons and socks work.
 - The simulator (`node design/check.mjs`) only tests single fights. It needs to walk whole places before any of them can be called balanced.
-- `node design/tables.mjs` puts the battle numbers into SPEC.md. Change numbers in `design/data.mjs`, never in SPEC.md.
+- `node design/tables.mjs` puts the battle numbers into SPEC.md. Change numbers in `battle/numbers.js`, never in SPEC.md.

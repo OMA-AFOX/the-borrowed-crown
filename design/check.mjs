@@ -1,5 +1,5 @@
 // Plays every fight many times with three kinds of player ("timing off" is the option that counts every press as good) and complains if one is unfair. Run: node design/check.mjs
-import { BOSSES, COMPANY, ENEMIES, RULES, SOULDIER, at, damage, enemyStats, souldierStats } from './data.mjs';
+import { BOSSES, COMPANY, ENEMIES, RULES, SOULDIER, at, damage, enemyStats, souldierStats } from '../battle/numbers.js';
 let seed = 7; const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
 /** chance of a perfect press, chance of a good one, chance of answering a stance */
 const PLAYERS = { 'timing off': [0, 1, 0.3], average: [0.25, 0.45, 0.4], skilled: [0.65, 0.3, 0.75] };

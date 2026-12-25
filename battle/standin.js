@@ -2,7 +2,7 @@
 // Nothing outside this folder may know how it works. It's given who's fighting and where, and gives back who won and how everyone is.
 import { person, INK, crown } from '../sprites.js';
 import { foe as picture } from '../art/foes.js';
-import { damage } from '../design/data.mjs';
+import { damage } from './numbers.js';
 import { backdrop } from '../art/backdrops.js';
 import { FOOD } from './people.js';
 const GLYPH = { 0: ['111', '101', '101', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '010', '010', '111'], 2: ['111', '001', '001', '111', '100', '100', '111'], 3: ['111', '001', '001', '111', '001', '001', '111'], 4: ['101', '101', '101', '111', '001', '001', '001'], 5: ['111', '100', '100', '111', '001', '001', '111'], 6: ['111', '100', '100', '111', '101', '101', '111'], 7: ['111', '001', '001', '010', '010', '010', '010'], 8: ['111', '101', '101', '111', '101', '101', '111'], 9: ['111', '101', '101', '111', '001', '001', '111'] };

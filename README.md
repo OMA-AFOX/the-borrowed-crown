@@ -19,7 +19,7 @@ Plain HTML, CSS and JavaScript, with nothing to install or build. Run it with `n
 - `engine/`, `world/`, `art/`, `music/`: the game itself. [PROGRESS.md](PROGRESS.md) explains how they fit together.
 - `design/logo.py`: makes the two title pictures.
 - `design/world-map.py`: draws the sketch of the world map.
-- `design/data.mjs`, `check.mjs` and `tables.mjs`: the battle numbers, a simulator that tests them, and the tables in SPEC.md.
+- `battle/numbers.js`: the battle numbers. `design/check.mjs` tests them, and `design/tables.mjs` puts them into SPEC.md.
 
 This repo has no website of its own. [arthur-fox-consulting](https://github.com/OMA-AFOX/arthur-fox-consulting) copies the `main` branch when it's deployed.
 

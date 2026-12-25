@@ -55,8 +55,12 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const FULL = new URLSearchParams(location.search).has('full'), SAVE = FULL ? 'borrowed-crown-save' : 'borrowed-crown-demo', saved = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } };
 /** Into the game itself. Nothing about it is loaded until somebody asks. `from` is where to start, or nothing to carry on */
 async function visit(from, button) {
-  if (button) button.textContent = 'One moment …';
-  const [{ play }, { default: world, DEMO }] = await Promise.all([import('./engine/game.js'), import('./world/index.js')]);
+  button ??= document.activeElement?.closest?.('#box button'); if (button) button.textContent = 'One moment …';
+  try { await begin(from); } catch (e) { console.error(e); playing = false; document.body.classList.remove('playing'); choose('Sorry, the game didn’t load. Check your connection, and try again.', [el('button', { type: 'button', textContent: 'Try again', onclick: () => location.reload() }), el('button', { type: 'button', textContent: 'Back', onclick: () => menu(0) })]); }
+}
+async function begin(from) {
+  const [{ play }, { default: world, DEMO, FIRST }] = await Promise.all([import('./engine/game.js'), import('./world/index.js')]);
+  if (from === 'start') from = { ...FIRST, flags: {} };
   playing = true; document.body.classList.add('playing'); canvas.setAttribute('aria-label', 'The Borrowed Crown, seen from above');
   const game = await play({ canvas, world, from, demo: FULL ? null : { ...DEMO }, leave: () => { playing = false; document.body.classList.remove('playing'); fit(); menu(0); } });
   if (location.hash === '#test') globalThis.game = game;
@@ -76,7 +80,7 @@ function menu(focus = 0) {
   if (focus !== null) all[focus].focus({ preventScroll: true });
   still();
 }
-const fresh = async () => { const { FIRST } = await import('./world/index.js'); visit({ ...FIRST, flags: {} }); };
+const fresh = () => visit('start');
 /** A question with a yes and a no */
 function ask(line, yes) { const go = el('button', { type: 'button', textContent: 'Yes, start again', onclick: yes }), no = el('button', { type: 'button', textContent: 'No', onclick: () => menu(1) }); choose(line, [no, go]); }
 function choose(title, buttons) { talking = true; dress(); const list = el('ul', { className: 'menu long' }, ...buttons.map((b) => el('li', {}, b))); box.replaceChildren(el('h2', { textContent: title }), list); list.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); buttons[(buttons.indexOf(document.activeElement) + d + buttons.length) % buttons.length].focus(); } if (e.key === 'Escape') menu(0); }; document.body.classList.add('choosing'); box.style.backgroundImage = ''; const r = box.getBoundingClientRect(), w = Math.ceil(r.width / px), h = Math.ceil(r.height / px); box.style.backgroundImage = `url(${frame(w, h, colour).toDataURL()})`; buttons[0].focus({ preventScroll: true }); }
