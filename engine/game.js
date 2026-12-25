@@ -61,16 +61,18 @@ export async function play({ canvas, world, leave, from, demo }) {
   }
   function look() { if (!place) return; const [fx, fy] = pan ? pan.at : [me.x, me.y - 12], c = (v, view, size) => (size <= view ? (size - view) / 2 : Math.max(0, Math.min(size - view, v - view / 2))); cam = [Math.round(c(fx, W, place.w)), Math.round(c(fy, H, place.h))]; if (shaking > time && !calm.matches) { cam[0] += Math.round(Math.sin(time * 70) * 2); cam[1] += Math.round(Math.cos(time * 57) * 2); } }
   /** Fetches the file a place is in, if it isn't here yet */
-  async function prepare(id) { if (!built[id]) built[id] = Object.assign((await world.load(id))(), { id }); }
+  async function prepare(id) { for (let i = 0; !built[id]; i++) try { built[id] = Object.assign((await world.load(id))(), { id }); } catch (e) { if (i > 2) throw e; await wait(0.6); } }
   function enter(id, x, y, face) {
     place = built[id]; extra = []; pan = null; tune = null; for (const p of place.people) p.step ??= 0; Object.assign(me, { x, y, face, step: 0, lie: false, hidden: false, up: false, crown: false, pics: place.as ? looksLike(place.as) : person('tam') }); trail.length = 0;
     foes = (place.foes ?? []).filter((f) => !flags[`won:${id}:${f.id}`]).map((f) => ({ ...f, x: f.x * 16, y: f.y * 16, home: [f.x * 16, f.y * 16], step: 0, face: 'left', pause: time + 1 }));
-    place.set?.(api); arriving = place.arrive ?? null; look(); sound.play(place.music); titled = time; if (place.title && !place.quiet) ui.title(place.title); save();
+    place.set?.(api); arriving = place.arrive ?? null; look(); sound.play(place.music); titled = time; if (place.title && !place.quiet) ui.title(place.title); save(true);
   }
   const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
   const dim = async (to, slow = 0.18) => { const was = fade, n = Math.max(1, Math.round(slow * 33)); for (let i = 1; i <= n; i++) { fade = was + (to - was) * i / n; await wait(slow / n); } fade = to; };
   async function through(d) { busy = true; sound.door(); await Promise.all([dim(1), prepare(d.to)]); enter(d.to, d.x, d.y, d.face ?? me.face); if (!place.dawn) await dim(0); busy = false; }
-  function save() { if (over || demo?.done) return; try { localStorage.setItem(SAVE, JSON.stringify({ flags, place: place.id, x: Math.round(me.x), y: Math.round(me.y), face: me.face })); } catch {} }
+  /** Never in the middle of a scene, or a refresh would come back to one that's marked as done but never finished. Arriving somewhere (and camping) does save, and a scene cut short plays again */
+  let acting = false;
+  function save(now) { if (over || demo?.done || (acting && !now)) return; try { localStorage.setItem(SAVE, JSON.stringify({ flags, place: place.id, x: Math.round(me.x), y: Math.round(me.y), face: me.face })); } catch {} }
 
   /** 'tam', or a child: 'tam-child', or a look for npc() */
   const kids = {}; function looksLike(w) { if (typeof w !== 'string') return npc(w); if (CAST[w]) return person(w); const id = w.split('-')[0]; return kids[id] ??= pictures({ ...CAST[id], child: true, tool: null, tail: CAST[id].tail && { ...CAST[id].tail, front: [CAST[id].tail.front[0], CAST[id].tail.front[1] - 1, CAST[id].tail.front[2]] } }); }
@@ -93,7 +95,7 @@ export async function play({ canvas, world, leave, from, demo }) {
     async cam(x, y, slow = 1) { const from = pan?.at ?? [me.x, me.y - 12]; if (x === undefined) { pan = null; return; } const to = [x * 16, y * 16]; pan = { at: from }; for (let i = 1; i <= slow * 60; i++) { const k = i / (slow * 60), e = k * k * (3 - 2 * k); pan.at = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; await wait(1 / 60); } pan.at = to; },
     camAt(x, y) { pan = { at: [x * 16, y * 16] }; }, get place() { return place; }, get time() { return time; },
     coins(n) { flags.coins = Math.max(0, (flags.coins ?? 0) + n); save(); }, bag(id, n = 1) { flags.bag ??= {}; flags.bag[id] = (flags.bag[id] ?? 0) + n; save(); }, level(n) { flags.level = Math.max(flags.level ?? 1, n); }, rest() { flags.hp = {}; save(); },
-    async camp() { flags.hp = {}; flags.camp = { place: place.id, x: me.x, y: me.y }; save(); sound.chime(); await api.say(null, 'Everyone feels better. Your game is saved.'); },
+    async camp() { flags.hp = {}; flags.camp = { place: place.id, x: me.x, y: me.y }; save(true); sound.chime(); await api.say(null, 'Everyone feels better. Your game is saved.'); },
     /** A fight. ids is who's in it. o: { level, first, says, kneel, place, team, lose: true if losing is allowed } */
     async fight(ids, o = {}) {
       for (;;) {
@@ -113,7 +115,7 @@ export async function play({ canvas, world, leave, from, demo }) {
     /** goods: [{ name, cost, text, take(a), have(f) }] */
     async shop(name, line, goods) { for (let at = 0; ;) { const list = goods.filter((q) => !q.have?.(flags)), i = await ui.menu(`${line}  You have ${flags.coins ?? 0} coins.`, [...list.map((q) => `${q.name}: ${q.cost}. ${q.text}`), 'That’s all, thank you'], Math.min(at, list.length)); if (i < 0 || i >= list.length) return; at = i; const q = list[i]; if ((flags.coins ?? 0) < q.cost) { await api.say(name, 'You’ll want a few more coins for that one, love.'); continue; } flags.coins -= q.cost; await q.take(api); sound.chime(); save(); } },
   };
-  async function run(fn) { if (busy) return; busy = true; try { await fn(api); } finally { busy = false; keys.clear(); stick = null; if (!over) save(); } }
+  async function run(fn) { if (busy) return; busy = acting = true; try { await fn(api); } finally { busy = acting = false; keys.clear(); stick = null; if (!over) save(); } }
   const reach = () => { const [dx, dy] = TURN[me.face]; return [me.x + dx * 15, me.y - 3 + dy * 13]; };
   function target() {
     const [x, y] = reach(); let best = null, near = 17;

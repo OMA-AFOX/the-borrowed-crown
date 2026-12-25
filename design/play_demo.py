@@ -1,6 +1,8 @@
 # Plays the whole demo the way a person does: only standing where you can walk to, and only with real key presses. Nothing is started by hand.
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0])
 from play import *
+import time
+REFRESH='refresh' in sys.argv # refreshes the page in the middle of every scene, too
 WALK="""()=>{const pl=game.place,me=game.me,key=(x,y)=>x*10000+y,seen=new Set(),q=[[Math.round(me.x),Math.round(me.y)]];seen.add(key(...q[0]));while(q.length){const [x,y]=q.shift();for(const [a,b] of [[3,0],[-3,0],[0,3],[0,-3]]){const k=key(x+a,y+b);if(!seen.has(k)&&game.free(x+a,y+b,me)){seen.add(k);q.push([x+a,y+b])}}}return [...seen].map(k=>[Math.floor(k/10000),k%10000])}"""
 FIND="""(want)=>{const pts=(%s)(),me=game.me,was=[me.x,me.y,me.face];let hit=null;const isIt=(t)=>t&&(typeof want==='string'?t.id===want:t.at&&Math.abs(t.at[0]/16-want[0])<.1&&Math.abs(t.at[1]/16-want[1])<.1);out:for(const [x,y] of pts)for(const f of ['back','front','left','right']){me.x=x;me.y=y;me.face=f;if(isIt(game.target())){hit=[x,y,f];break out}}if(!hit)[me.x,me.y,me.face]=was;return hit}"""%WALK
 DOOR="""(to)=>{const pts=(%s)(),d=game.place.doors.find(d=>d.to===to&&(!d.when||d.when(game.flags)));if(!d)return null;const D={left:[-1,0],right:[1,0],back:[0,-1],front:[0,1]}[d.push??'back'];const p=pts.find(([x,y])=>x>d.at[0]&&x<d.at[0]+d.at[2]&&y>d.at[1]&&y<d.at[1]+d.at[3]);if(!p)return null;game.me.x=p[0]-D[0]*3;game.me.y=p[1]-D[1]*3;return {left:'a',right:'d',back:'w',front:'s'}[d.push??'back']}"""%WALK
@@ -14,10 +16,19 @@ def main():
             for _ in range(60):
                 log.extend(g.talk(400,choice=choice,until="()=>!game.busy||!document.body.classList.contains('playing')")); c.wait_for_timeout(120)
                 if not g.J("document.body.classList.contains('playing')") or not g.J("game.busy"): return
+        def again(what):
+            # A little way into the scene, then a refresh. The saved game has to be one you can carry on from
+            g.talk(6); c.goto(f"http://localhost:8123/?demo&r={time.time()}#test"); c.wait_for_timeout(700); b=c.get_by_role('button',name='Continue')
+            if not b.count(): raise SystemExit(f'STUCK: no saved game after a refresh during {what}')
+            b.click(); c.wait_for_timeout(1500); rest()
         def talk(want,choice=0):
             at=g.J(FIND,want)
             if not at: raise SystemExit(f"STUCK in {g.J('game.place.id')}: nowhere to stand to use {want}")
-            c.keyboard.press('j'); c.wait_for_timeout(60); rest(choice)
+            c.keyboard.press('j'); c.wait_for_timeout(60)
+            if REFRESH and g.J('game.busy'):
+                again(want); at=g.J(FIND,want)
+                if at: c.keyboard.press('j'); c.wait_for_timeout(60)
+            rest(choice)
         def door(to):
             k=g.J(DOOR,to)
             if not k: raise SystemExit(f"STUCK in {g.J('game.place.id')}: can't get to the door to {to}")

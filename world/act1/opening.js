@@ -45,10 +45,10 @@ function heathnight() {
 const gladys = async (a) => { const n = once(a, 'glad'); return a.say(n ? 'Gladys' : 'The horse', ...[['(She looks at you. She looks at the wagon. She looks at you again.)'], ['(She’d like it known that she’s walked four hundred miles this year, and nobody has asked her to be in anything.)'], ['(She lets you scratch her nose. This is a great honour. It’s over now.)']][Math.min(n, 2)]); };
 const up = (f) => ['mo', 'co', 'ot', 'pi'].filter((k) => f[`b_${k}`]).length;
 async function onward(a) {
-  if (up(a.f) < 4 || a.f.offwego) return; a.set('offwego'); await a.wait(0.3); await a.say('Mortimer', 'Right. That’s breakfast, if you’re generous. Everybody on.'); await a.say('Dame Ottoline', 'What’s this one called?'); await a.say('Pim', 'Little Wending. Forty people. One pond.'); await a.say('Dame Ottoline', 'I played the Grand in Calder. It had its own weather.'); await a.say('Corvin', 'Forty people, though! That’s nearly three times last week.');
+  if (up(a.f) < 4) return; await a.wait(0.3); await a.say('Mortimer', 'Right. That’s breakfast, if you’re generous. Everybody on.'); await a.say('Dame Ottoline', 'What’s this one called?'); await a.say('Pim', 'Little Wending. Forty people. One pond.'); await a.say('Dame Ottoline', 'I played the Grand in Calder. It had its own weather.'); await a.say('Corvin', 'Forty people, though! That’s nearly three times last week.');
   await a.fadeOut(1); a.level(1); a.f.bag ??= {}; a.f.bag.bun ??= 2; a.f.bag.pasty ??= 1; await a.go('village', 31.5, 43.4, 'front', 0.1);
 }
-const chat = (key, fn) => async (a, me) => { await fn(a, me); if (!a.f[`b_${key}`]) { a.set(`b_${key}`); await onward(a); } };
+const chat = (key, fn) => async (a, me) => { await fn(a, me); a.set(`b_${key}`); await onward(a); };
 function roadcamp() {
   return outdoor({
     title: 'The road, early', w: 42, h: 25, seed: 12, music: ROAD, air: 'petals', wash: '#fff0dc',
@@ -69,7 +69,7 @@ function roadcamp() {
     under(g, cx, cy, t) { campfire(g, 18 * TI - cx, 14.8 * TI - cy, t); const x = 18 * TI - cx, y = 14.8 * TI - cy; g.fillStyle = '#17101f'; g.fillRect(x - 9, y - 21, 18, 10); g.fillStyle = '#4a4e64'; g.fillRect(x - 8, y - 20, 16, 8); g.fillStyle = '#c9c2d2'; g.fillRect(x - 7, y - 20, 14, 2); for (const d of [-13, 12]) { g.fillStyle = '#5c3826'; g.fillRect(x + d, y - 27, 2, 27); } g.fillRect(x - 13, y - 27, 27, 2); },
     set(a) { if (!a.f.woke) { a.me.lie = true; a.me.x = 16 * TI; a.me.y = 15.6 * TI; } },
     async arrive(a) {
-      if (a.f.woke) return; await a.say('Dame Ottoline', 'It’s grey.'); await a.say('Mortimer', 'It’s porridge.'); await a.say('Dame Ottoline', 'It’s looking at me.'); await a.say('Mortimer', 'Then look back.'); await a.wait(0.4); a.me.lie = false; a.me.hop = a.time; a.set('woke'); await a.wait(0.5);
+      if (a.f.woke) return onward(a); await a.say('Dame Ottoline', 'It’s grey.'); await a.say('Mortimer', 'It’s porridge.'); await a.say('Dame Ottoline', 'It’s looking at me.'); await a.say('Mortimer', 'Then look back.'); await a.wait(0.4); a.me.lie = false; a.me.hop = a.time; a.set('woke'); await a.wait(0.5);
       await a.say('Corvin', 'He’s up! Tam, settle something. Is that breakfast, or is it the ceiling?'); await a.say(null, 'Go and say good morning to everyone. Stand next to somebody and press J or Space, or tap on the right of the screen. Hold K to run.');
     },
     todo: (f) => [{ text: 'Say good morning to Mortimer', done: !!f.b_mo }, { text: 'Say good morning to Dame Ottoline', done: !!f.b_ot }, { text: 'Say good morning to Pim', done: !!f.b_pi }, { text: 'Say good morning to Corvin', done: !!f.b_co }],
@@ -91,7 +91,8 @@ function roofnight() {
     ],
     looksMore: true,
     under(g, cx, cy, t) { campfire(g, 18 * TI - cx, 15.1 * TI - cy, t); },
-    set() {}, async arrive(a) { if (a.f.r_seen) return; a.set('r_seen'); await a.say('Corvin', 'Tam! Up here! Come and see, you can see all of it from up here. All both streets.'); await a.say(null, 'Corvin’s on the wagon roof. Go up to the wagon and press J to climb up, when you’re ready. The others might like a word first.'); },
+    set(a) { a.f.roofdone = false; }, async arrive(a) {
+      if (a.f.r_seen) return; a.set('r_seen'); await a.say('Corvin', 'Tam! Up here! Come and see, you can see all of it from up here. All both streets.'); await a.say(null, 'Corvin’s on the wagon roof. Go up to the wagon and press J to climb up, when you’re ready. The others might like a word first.'); },
     todo: () => [{ text: 'Climb up and sit with Corvin', done: false }],
   });
 }

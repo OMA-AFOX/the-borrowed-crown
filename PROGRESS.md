@@ -54,3 +54,6 @@
 - Costumes are found and kept, but they don't do anything until the real battles are in. Food, coins, levels, weapons and socks work.
 - The simulator (`node design/check.mjs`) only tests single fights. It needs to walk whole places before any of them can be called balanced.
 - `node design/tables.mjs` puts the battle numbers into SPEC.md. Change numbers in `battle/numbers.js`, never in SPEC.md.
+
+## Saving
+The game never saves in the middle of a scene (`acting` in `engine/game.js`), only on arriving somewhere, camping, or when a scene is over. A scene cut short by a refresh plays again. Before publishing, run `design/play_demo.py` and also `design/play_demo.py refresh`, which refreshes in the middle of each conversation.
