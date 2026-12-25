@@ -57,3 +57,6 @@
 
 ## Saving
 The game never saves in the middle of a scene (`acting` in `engine/game.js`), only on arriving somewhere, camping, or when a scene is over. A scene cut short by a refresh plays again. Before publishing, run `design/play_demo.py` and also `design/play_demo.py refresh`, which refreshes in the middle of each conversation.
+
+## Errands in any order
+People do things in whatever order they like. Mr Plumb wouldn't take his spectacles once the duck was settled, and the demo couldn't be finished. `design/any_order.py` tries every situation in Little Wending and fails if one is a dead end. Run it before publishing. The later towns with several errands haven't been checked this way yet: do it before showing them to anyone.
