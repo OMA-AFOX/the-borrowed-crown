@@ -2,6 +2,8 @@
 
 **The picture on the site is `stage.html`,** photographed by `cover.py`. Arthur chose it on 25 December 2026. The close-up of Tam, Corvin and the crown described below was up for a few hours first, but next to the other Core games it looked like more of the same. It's kept in `cover.html`.
 
+**The title is smooth, not pixels.** Arthur asked for that on 26 December 2026, with Final Fantasy VI's title as the example. `design/logo.py` draws it.
+
 **For any new Core cover:** look at it in a row with the others. Each should be seen from a different distance and have its own light, not just its own art style.
 
 The Experiments page's picture, made 25 December 2026. Arthur agreed the idea: Tam and Corvin large at the front with the crown between them, sunny on Tam's side and dark on Corvin's, with Corvin's shadow already wearing the crown.

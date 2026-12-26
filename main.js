@@ -29,8 +29,6 @@ function fit() {
   scene.size(w, h, Math.round(panel / px) + 8 + (tall ? Math.round(h * 0.07) : 0));
   canvas.style.width = `${w * px}px`; canvas.style.height = `${h * px}px`;
   root.setProperty('--px', `${px}px`); root.setProperty('--text', text);
-  const img = document.querySelector('h1 img'), size = () => { img.style.width = `${img.naturalWidth * px}px`; };
-  img.complete && img.naturalWidth ? size() : 0; img.onload = size;
   root.setProperty('--logo', tall ? '13%' : `${Math.max(px * 9, (innerHeight - panel) * 0.075)}px`);
   dress(); scene.draw(1.6, speaker, true);
 }

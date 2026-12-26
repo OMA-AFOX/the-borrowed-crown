@@ -5,7 +5,8 @@ html, body { height: 100%; margin: 0; overflow: hidden; }
 body { --px: 3px; background: #58aeea; color: #fffaf0; font: calc(var(--text) * 1px)/1.15 'Jersey 10', ui-monospace, monospace; --text: 26; }
 #stage { position: fixed; left: 0; top: 0; image-rendering: pixelated; }
 h1 { position: fixed; left: 0; right: 0; top: var(--logo, 7%); margin: 0; text-align: center; pointer-events: none; font-size: 0; }
-h1 img { image-rendering: pixelated; }
+/* The title is drawn smoothly on purpose, over the pixels */
+h1 img { width: min(calc(100vw - 16px), calc(var(--px) * 232)); height: auto; }
 .home { position: fixed; z-index: 2; top: max(14px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); padding: 6px 12px 8px; background: #fff1d6; color: #1c1530; font-size: 21px; line-height: 1; text-decoration: none; box-shadow: 0 0 0 2px #1c1530; }
 .home:hover { background: #ffd23f; }
 .window { position: fixed; left: 50%; bottom: max(calc(var(--px) * 5), env(safe-area-inset-bottom)); translate: -50% 0; padding: calc(var(--px) * 6) calc(var(--px) * 10); background-size: 100% 100%; image-rendering: pixelated; display: flex; flex-direction: column; justify-content: center; text-shadow: var(--px) var(--px) 0 #0b0820; }

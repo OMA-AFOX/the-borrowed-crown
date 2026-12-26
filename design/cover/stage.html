@@ -22,5 +22,5 @@ const on = (img, x, y, flip) => { g.save(); g.translate(x, y); if (flip) g.scale
 on(cast.corvin.up ?? cast.corvin.front[0], X(96), Y(91)); g.drawImage(crown, X(96) - 9, Y(91) - 32); on(cast.ottoline.side[0], X(66), Y(91), true);
 const back = (id) => cast[id].back?.[0] ?? cast[id].front[0]; for (const [id, x, y] of [['mortimer', 214, 188], ['pim', 92, 187], ['juniper', 186, 193], ['tam', 126, 196]]) { g.globalAlpha = 0.45; disc(g, '#1a1030', x, y + 1, 10, 0.3); g.globalAlpha = 1; on(back(id), x, y); }
 { const b = ANIMALS.goose[0], i = b.img ?? b; g.drawImage(i, 60, 194 - i.height); }
-const logo = await load('../../logo.png'); g.drawImage(logo, 57, 2); window.done = 1;
+const logo = await load('../../logo.svg'); logo.style.cssText = 'position:absolute;left:228px;top:2px;width:806px'; document.body.append(logo); window.done = 1;
 </script>
