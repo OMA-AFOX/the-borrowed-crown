@@ -1,4 +1,4 @@
-# The Borrowed Crown: the specification
+# Fox Fables: The Borrowed Crown: the specification
 
 [IDEA.md](IDEA.md) says what the story is and why. This says what's in the game. It gives away everything.
 

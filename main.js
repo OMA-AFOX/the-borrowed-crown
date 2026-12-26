@@ -61,7 +61,7 @@ async function visit(from, button) {
 async function begin(from) {
   const [{ play }, { default: world, DEMO, FIRST }] = await Promise.all([import('./engine/game.js'), import('./world/index.js')]);
   if (from === 'start') from = { ...FIRST, flags: {} };
-  playing = true; document.body.classList.add('playing'); canvas.setAttribute('aria-label', 'The Borrowed Crown, seen from above');
+  playing = true; document.body.classList.add('playing'); canvas.setAttribute('aria-label', 'Fox Fables: The Borrowed Crown, seen from above');
   const game = await play({ canvas, world, from, demo: FULL ? null : { ...DEMO }, leave: () => { playing = false; document.body.classList.remove('playing'); fit(); menu(0); } });
   if (location.hash === '#test') globalThis.game = game;
 }

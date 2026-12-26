@@ -1,4 +1,6 @@
-# The Borrowed Crown
+# Fox Fables: The Borrowed Crown
+
+**Fox Fables** is the name of the series, so that later games can share it. Arthur chose it on 26 December 2026, because "The Borrowed Crown" didn't sound epic by itself. The repository, the web address and the saved games keep the old name.
 
 A role-playing game in the style of the 16-bit classics, about two childhood friends in a travelling theatre, and an old crown at the bottom of the props box that should have stayed lost.
 

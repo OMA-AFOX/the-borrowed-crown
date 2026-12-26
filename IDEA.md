@@ -1,4 +1,4 @@
-# The Borrowed Crown: the idea
+# Fox Fables: The Borrowed Crown: the idea
 
 A first sketch, not a specification. It gives away everything, including the ending.
 
