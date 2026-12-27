@@ -58,5 +58,6 @@ const FOES = {
 const cache = {};
 /** The picture of an enemy. `scale` 1 is for battles, and about 0.4 is for the map */
 export function foe(id, scale = 1) { const key = `${id}@${scale}`; return cache[key] ??= sculpt(FOES[id](), scale); }
+export const shapeOf = (id) => FOES[id]();
 export const addFoes = (more) => Object.assign(FOES, more), KIT = { fur, cloth, metal, smooth, shell, stone, wood, leaf, scale, feather, glow, eye, brow, spikes, topHat, flatCap, club, lance, spear, shield };
 export const allFoes = () => Object.keys(FOES);

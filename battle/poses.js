@@ -1,6 +1,6 @@
 // The few enemies that move their bodies in a fight, drawn once for each pose. Anything without poses here uses its one drawing from art/foes.js, stretched, turned and hopped about.
 import { sculpt } from '../art/sculpt.js';
-import { foe, KIT } from '../art/foes.js';
+import { foe, KIT, shapeOf } from '../art/foes.js';
 const { fur, smooth, feather, metal, eye, brow, spikes } = KIT;
 
 /** Mercy. n1 and n2 are the bend of her neck and her head, wing is 0 folded, 1 out, 2 right up */
@@ -30,5 +30,16 @@ const POSES = {
 };
 const made = {};
 export function pose(id, name, scale = 1) { const make = POSES[id]?.[name]; if (!make) return foe(id, scale); return (made[`${id}/${name}/${scale}`] ??= sculpt(make(), scale)); }
+/**
+ * Breathing in and out, v from -1 to 1. The whole animal is drawn again a little fuller each time, from its feet up. Stretching
+ * the finished picture instead sends a line rippling through it, because whole rows of pixels get doubled or dropped.
+ */
+const PUFF = 4;
+function fuller(s, a) {
+  const cx = s.w / 2, fy = s.h - 3, X = (x) => cx + (x - cx) * (1 + a * 0.35), Y = (y) => fy - (fy - y) * (1 + a), R = 1 + a * 0.6, pts = (l) => l.map(([x, y]) => [X(x), Y(y)]);
+  return { ...s, parts: s.parts.map((p) => { const [k, ...q] = p; if (k === 'ball') return [k, X(q[0]), Y(q[1]), q[2] * R, q[3] * R, ...q.slice(4)]; if (k === 'limb') return [k, X(q[0]), Y(q[1]), q[2] * R, X(q[3]), Y(q[4]), q[5] * R, ...q.slice(6)]; if (k === 'dot') return [k, X(q[0]), Y(q[1]), ...q.slice(2)]; return [k, pts(q[0]), ...q.slice(1)]; }) };
+}
+const shape = (id, name) => POSES[id]?.[name]?.() ?? shapeOf(id);
+export function breath(id, name, scale, v) { const n = Math.round((v + 1) / 2 * (PUFF - 1)); return (made[`${id}/${name}/${scale}/puff${n}`] ??= sculpt(fuller(shape(id, name), n * 0.011), scale)); }
 /** Draws them all before the fight, so nothing stutters half way through a blow */
-export const ready = (id, scale) => { foe(id, scale); for (const k of Object.keys(POSES[id] ?? {})) pose(id, k, scale); };
+export const ready = (id, scale) => { foe(id, scale); for (const k of Object.keys(POSES[id] ?? {})) pose(id, k, scale); for (const k of { goose: ['stand', 'up'], hog: ['stand', 'ball'] }[id] ?? ['stand']) for (let n = 0; n < PUFF; n++) breath(id, k, scale, n / (PUFF - 1) * 2 - 1); };
