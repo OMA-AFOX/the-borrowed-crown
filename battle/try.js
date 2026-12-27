@@ -8,6 +8,7 @@ import { BATTLE, BOSS, ROAD } from '../music/tunes.js';
 import { fight, makePanel, WINDOWS } from './arena.js';
 import { pose } from './poses.js';
 import { FIGHTS, setUp } from './tests.js';
+import { lesson } from './lesson.js';
 
 const canvas = document.getElementById('stage'), g = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(pointer: coarse)');
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -35,8 +36,9 @@ addEventListener('pointerdown', (e) => { sound.wake(); if (f?.acting && !e.targe
 const KEY = () => (touch.matches ? 'Tap anywhere' : 'Press J or Space');
 /** What they say to each other the first time each thing happens */
 const SAYS = {
+  lesson: { end: async (b) => { await b.say('Tam', 'We did it. Two of us, and nobody had agreed to fall over.'); await b.say('Corvin', 'As long as there’s two of us, we’ll be fine.'); } },
   sprats: {
-    start: async (b) => { await b.say('Corvin', 'Three of them, and two of us. I like it when it’s a small cast.'); await b.say('Tam', 'I’ve only ever hit people who’d agreed to fall over.'); },
+    start: async (b) => { await b.say('Corvin', 'Three of them, and two of us. I like it when it’s a small cast.'); await b.say('Tam', 'They don’t look as if they’ve read the script.'); },
     press: async (b) => { await b.say('Corvin', 'It’s only a cue, Tam. Don’t come in when you lift the sword. Come in when it lands.'); await b.say(null, `${KEY()} at the moment a blow lands, and it hits harder.${kept.rings === 'Never' ? '' : ' The first few times, a ring closes to show you when.'}`); },
     block: async (b) => { await b.say(null, `It works when you’re hit, too. ${KEY()} just as it reaches you, and it hurts less.`); },
     stance: async (b) => { await b.say('Tam', 'Look at how that one’s standing. It’s telling us what it’s going to do.'); await b.say(null, 'A shield means it’s braced: use a Heavy move. Red marks mean a big blow is coming: use a Quick one. The right answer knocks it off balance.'); },
@@ -52,23 +54,25 @@ const SAYS = {
 };
 async function go(id) {
   document.querySelector('.sheet')?.remove(); home.hidden = true; const o = FIGHTS[id], tune = o.boss ? BOSS : BATTLE, told = (kept.told[id] ??= {}); sound.stop(); sound.play(tune); await dim(1, 0.2);
-  const says = Object.fromEntries(Object.entries(SAYS[id]).filter(([k]) => !told[k]).map(([k, fn]) => [k, async (b) => { told[k] = true; keep(); await fn(b); }])); if (id === 'goose' && Object.keys(kept.told.sprats ?? {}).length > 2) { delete says.press; }
+  const says = Object.fromEntries(Object.entries(SAYS[id]).filter(([k]) => !told[k]).map(([k, fn]) => [k, async (b) => { told[k] = true; keep(); await fn(b); }])); const first = id === 'lesson'; if (kept.taught && id === 'sprats') { delete says.press; delete says.block; delete says.stance; } if (id === 'goose' && (kept.taught || kept.told.sprats?.press)) delete says.press; if (first) says.end = SAYS.lesson.end;
   if (kept.timing === 'Off') { delete says.press; delete says.block; }
-  f = fight({ ...setUp(id), view: () => [W, H], panel: makePanel(ui, () => px), sound, calm: calm.matches, timing: kept.timing, rings: kept.rings, learnt: kept.learnt, says, music: tune, onBeat: sound.onBeat, say: async (who, ...l) => { ui.low = false; for (const x of l) await ui.say(who, x); } });
-  if (location.hash === '#test') globalThis.battle = f; await wait(0.1); await dim(0, 0.25); const r = await f.done; keep(); if (r) await over(id, r);
+  const quit = first && el('button', { type: 'button', className: 'home leave', textContent: 'Leave the lesson', onclick: () => leave(start) }); if (quit) document.body.append(quit); document.querySelectorAll('.home.leave').forEach((q) => q !== quit && q.remove());
+  f = fight({ ...(first && { lesson: lesson({ key: touch.matches ? 'Tap' : 'Press J', rings: kept.rings !== 'Never', timed: kept.timing !== 'Off' }) }), ...setUp(id), view: () => [W, H], panel: makePanel(ui, () => px), sound, calm: calm.matches, timing: kept.timing, rings: kept.rings, learnt: kept.learnt, says, music: tune, onBeat: sound.onBeat, say: async (who, ...l) => { ui.low = false; for (const x of l) await ui.say(who, x); } });
+  if (location.hash === '#test') globalThis.battle = f; await wait(0.1); await dim(0, 0.25); const r = await f.done; quit && quit.remove(); if (r?.won && first) kept.taught = true; keep(); if (r) await over(id, r);
 }
 const sheet = (title, ...kids) => { document.querySelector('.sheet')?.remove(); const s = el('div', { className: 'sheet middle' }, el('h2', { textContent: title }), ...kids); s.classList.add('win'); ui.layer.append(s); ui.dress(s); return s; };
 /** Buttons down the side, with the quill */
 function menu(items, start = 0) { const all = items.map(([name, fn]) => el('button', { type: 'button', textContent: name, onclick: (e) => fn(e.target) })), ul = el('ul', { className: 'menu' }, ...all.map((b) => el('li', {}, b))); ul.onkeydown = (e) => { const d = { arrowdown: 1, s: 1, arrowup: -1, w: -1 }[e.key.toLowerCase()]; if (d) { e.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); ui.tick(); } }; setTimeout(() => all[start]?.focus({ preventScroll: true }), 0); return ul; }
 async function over(id, r) {
+  if (id === 'lesson' && r.won) { sound.chime(); sheet('That’s the lesson', el('p', { textContent: 'Now try it without any help.' }), menu([['An ordinary fight', () => leave(() => go('sprats'))], ['A small boss', () => leave(() => go('goose'))], ['The lesson again', () => leave(() => go('lesson'))], ['Back to the start', () => leave(start)]])); return; }
   const t = r.tally; if (r.won) sound.chime(); const hits = [t.perfect, t.good, t.missed], blocks = [t.blockPerfect, t.blockGood, t.blockMissed], row = (name, l) => el('tr', {}, el('th', { textContent: name }), ...l.map((n) => el('td', { textContent: n }))), mean = t.off.length ? t.off.reduce((a, b) => a + b, 0) / t.off.length * 1000 : 0;
   const drift = Math.abs(mean) < 20 ? 'Your presses are right on the beat, on average.' : `Your presses are ${Math.round(Math.abs(mean) / 5) * 5} thousandths of a second ${mean > 0 ? 'late' : 'early'}, on average.`, next = id === 'sprats' ? 'goose' : 'sprats';
   const s = sheet(r.won ? 'You won!' : 'You lost that one', el('table', {}, el('tbody', {}, el('tr', {}, el('td'), ...['Perfect', 'Good', 'Missed'].map((x) => el('td', { textContent: x, className: 'soft' }))), row('Hitting', hits), row('Blocking', blocks))), el('p', { textContent: `${t.off.length > 3 ? `${drift} ` : ''}It took ${t.rounds} turns.${r.won ? ` Health left: ${Object.entries(r.hp).map(([k, v]) => `${k === 'tam' ? 'Tam' : 'Corvin'} ${v}`).join(', ')}.` : ''}` }), menu([...(r.won ? [[id === 'sprats' ? 'On to the boss' : 'The ordinary fight', () => leave(() => go(next))], ['Fight it again', () => leave(() => go(id))]] : [['Try again', () => leave(() => go(id))]]), ['Back to the start', () => leave(start)]])); void s;
 }
-const leave = async (then) => { document.querySelector('.sheet')?.remove(); await dim(1, 0.2); f?.stop(); f = null; await then(); if (!f) await dim(0, 0.2); };
+const leave = async (then) => { document.querySelector('.sheet')?.remove(); document.querySelector('.home.leave')?.remove(); await dim(1, 0.2); ui.press(); f?.stop(); document.querySelectorAll('.speech, .choice').forEach((q) => q.remove()); f = null; await then(); if (!f) await dim(0, 0.2); };
 const home = el('a', { className: 'home', href: './', textContent: '← The game' }); document.body.append(home);
-function start(focus = 0) {
-  home.hidden = false; sound.play(ROAD); const swap = (key, list) => (b) => { kept[key] = list[(list.indexOf(kept[key]) + 1) % list.length]; keep(); start(key === 'timing' ? 2 : 3); void b; };
-  sheet('Test battle', el('p', { textContent: `${KEY()} as a blow lands to hit harder, and as you’re hit to be hurt less. That’s the whole trick.` }), menu([['An ordinary fight', () => go('sprats')], ['A small boss', () => go('goose')], [`Timing: ${{ Standard: 'Standard', Generous: 'Generous', Off: 'Off (every press counts as good)' }[kept.timing]}`, swap('timing', Object.keys(WINDOWS))], [`Timing ring: ${kept.rings}`, swap('rings', ['At first', 'Always', 'Never'])], [`Sound: ${sound.musicOn() ? 'On' : 'Off'}`, () => { sound.wake(); sound.toggle(ROAD); start(4); }]], typeof focus === 'number' ? focus : 0));
+function start(focus) {
+  home.hidden = false; sound.play(ROAD); const swap = (key, list) => (b) => { kept[key] = list[(list.indexOf(kept[key]) + 1) % list.length]; keep(); start(key === 'timing' ? 3 : 4); void b; };
+  sheet('Test battle', el('p', { textContent: kept.taught ? 'Pick a fight.' : 'Start with the lesson. Corvin will show you how it works.' }), menu([[kept.taught ? 'The lesson again' : 'Learn to fight', () => go('lesson')], ['An ordinary fight', () => go('sprats')], ['A small boss', () => go('goose')], [`Timing: ${{ Standard: 'Standard', Generous: 'Generous', Off: 'Off (every press counts as good)' }[kept.timing]}`, swap('timing', Object.keys(WINDOWS))], [`Timing ring: ${kept.rings}`, swap('rings', ['At first', 'Always', 'Never'])], [`Sound: ${sound.musicOn() ? 'On' : 'Off'}`, () => { sound.wake(); sound.toggle(ROAD); start(5); }]], typeof focus === 'number' ? focus : kept.taught ? 1 : 0));
 }
 document.fonts.load("20px 'Jersey 10'").finally(() => start());

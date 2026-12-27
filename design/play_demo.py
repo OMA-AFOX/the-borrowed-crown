@@ -53,6 +53,10 @@ def main():
             elif step[0]=='door': door(step[1])
             else:
                 g.J("([x,y])=>{const p=(%s)().sort((a,b)=>Math.hypot(a[0]-x*16,a[1]-y*16)-Math.hypot(b[0]-x*16,b[1]-y*16))[0];game.me.x=p[0];game.me.y=p[1]}"%WALK,[step[1],step[2]]); c.wait_for_timeout(300); rest()
+                # The cow takes a few seconds to get to the stage. Leaving before she has was the test's mistake, not the game's
+                for _ in range(60):
+                    if g.J("game.flags.cow==='done'"): break
+                    c.wait_for_timeout(250); rest()
             if g.J('game.place.id')=='roofnight': break
         c.wait_for_timeout(1500); rest(); where('roofnight'); talk(ROOF)
         c.wait_for_timeout(800); over=not g.J("document.body.classList.contains('playing')"); print('finished:',over,'|',log[-2:]); print('errors',len(g.err)); sys.exit(not over or bool(g.err))

@@ -18,6 +18,7 @@
 - Only Tam, Corvin and three enemies are done. Kneel, Food out of battle, the others and the rest of the enemies are not.
 - `node design/try-battle.mjs` plays both fights hundreds of times with the real rules, for five kinds of player. `python3 design/play_battle.py` plays the page with real keys and taps.
 - Stand In costs one Nerve less than what it copies. Without that, he could steal every turn for nothing.
+- **The game teaches itself.** Arthur wants people to learn from prompts in the game, not from anything written elsewhere. `battle/lesson.js` is the first fight: Corvin shows Tam each thing, everything stops and waits the first time, and then you try it at full speed. When the battles go into the game, this is the first fight. A new rule in the battles needs a moment like this when it first turns up.
 
 **Next**
 

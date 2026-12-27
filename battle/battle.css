@@ -23,3 +23,12 @@
   .real.orders, .real.health { left: 8px; right: 8px; width: auto; } .real.health { height: calc(var(--text) * 4.6px); bottom: max(calc(var(--px) * 3), env(safe-area-inset-bottom)); } .real.orders { height: calc(var(--text) * 7.6px); bottom: calc(max(var(--px) * 3, env(safe-area-inset-bottom)) + var(--text) * 4.6px + var(--px) * 2); } .real .menu button { padding: 0.12em 0; } .real.health table { line-height: 1.05; }
 }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+
+/* The lesson: "Now! Press J", and a frame round whatever's being talked about */
+.nowpress { position: fixed; z-index: 3; left: 50%; top: 24%; translate: -50% 0; padding: 0.25em 0.7em 0.35em; background: #ffd23f; color: #1c1530; font-size: 1.6em; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 calc(var(--px) * 1) #17101f, 0 0 0 calc(var(--px) * 2) #fffaf0, 0 0 0 calc(var(--px) * 3) #17101f; animation: beckon 0.7s steps(2, jump-none) infinite; pointer-events: none; } .nowpress[hidden] { display: none; }
+@keyframes beckon { to { transform: translateY(calc(var(--px) * 2)); } }
+.pointed .nerve { outline: calc(var(--px) * 1) solid #ffd23f; outline-offset: calc(var(--px) * 1); animation: glowing 0.8s steps(2, jump-none) infinite; } @keyframes glowing { to { outline-color: #ffd23f55; } }
+@media (prefers-reduced-motion: reduce) { .nowpress, .pointed .nerve { animation: none; } }
+/* Below the speech window, so it can always be reached */
+.leave { z-index: 5; cursor: pointer; top: calc(max(12px, env(safe-area-inset-top)) + var(--text) * 6.2px); font: 21px/1 'Jersey 10', monospace; }
+@media (max-width: 600px) { .leave { top: calc(max(12px, env(safe-area-inset-top)) + var(--text) * 7.6px); } }

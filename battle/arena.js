@@ -18,12 +18,12 @@ function flat(img, colour) { let all = tints.get(img); if (!all) tints.set(img, 
 
 /** The windows of a fight. `ui` is the one in engine/ui.js */
 export function makePanel(ui, px) {
-  const left = el('div', { className: 'orders low win real' }), right = el('div', { className: 'health low win real' }), words = el('div', { className: 'pops', ariaHidden: 'true' }), live = el('span', { className: 'sr', role: 'status' }); ui.layer.append(left, right, words, live); let size = '';
+  const left = el('div', { className: 'orders low win real' }), right = el('div', { className: 'health low win real' }), words = el('div', { className: 'pops', ariaHidden: 'true' }), live = el('span', { className: 'sr', role: 'status' }), layer = el('div', { className: 'nowpress', hidden: true, ariaHidden: 'true' }); ui.layer.append(left, right, words, live, layer); let size = '';
   const dress = () => { for (const w of [left, right]) { w.style.width = w.style.height = ''; } ui.dress(left); ui.dress(right); };
   const fill = (win, ...kids) => { [...win.children].forEach((c) => c.className !== 'back' && c.remove()); win.append(...kids); };
   dress();
   return {
-    height: () => Math.round((innerHeight - left.getBoundingClientRect().top) / px()) + 1, close() { left.remove(); right.remove(); words.remove(); live.remove(); },
+    height: () => Math.round((innerHeight - left.getBoundingClientRect().top) / px()) + 1, close() { left.remove(); right.remove(); words.remove(); live.remove(); layer.remove(); },
     fit() { const s = `${innerWidth}x${innerHeight}x${px()}x${ui.colour}`; if (s !== size) { size = s; dress(); } },
     rows(list, nerve, most) {
       fill(right, el('table', { ariaLabel: 'The company' }, el('tbody', {}, ...list.map((r) => { const bar = el('i'); bar.style.width = `${Math.max(0, r.hp / r.max * 100)}%`; return el('tr', { className: `${r.now ? 'now' : ''} ${r.hp <= 0 ? 'out' : r.hp < r.max / 3 ? 'weak' : ''}` }, el('td', { textContent: r.name }), el('td', { textContent: r.hp }), el('td', {}, el('span', { className: 'bar' }, bar))); }))),
@@ -39,6 +39,8 @@ export function makePanel(ui, px) {
         fill(left, el('h2', { textContent: title }), ul, note); if (back) { const b = el('button', { type: 'button', className: 'goback', textContent: 'Back', onclick: () => end(-1) }); left.append(b); } setTimeout(() => { if (all[start]?.isConnected) all[start].focus({ preventScroll: true }); look(start); }, 0);
       });
     },
+    /** A big instruction in the middle of the picture, for the moment the lesson stops to wait */
+    prompt(text) { layer.textContent = text ?? ''; layer.hidden = !text; if (text) live.textContent = text; }, point(at) { right.classList.toggle('pointed', at === 'nerve'); },
     /** A number or a word that floats up. x and y are in art pixels */
     pop(text, x, y, kind = '') { const p = el('span', { className: `pop ${kind}`, textContent: text }); p.style.left = `${x * px()}px`; p.style.top = `${y * px()}px`; words.append(p); setTimeout(() => p.remove(), 1000); if (words.children.length > 14) words.firstChild.remove(); },
   };
@@ -52,7 +54,7 @@ export function makePanel(ui, px) {
 export function fight(o) {
   const clock = o.clock ?? (() => performance.now() / 1000), sleep = o.sleep ?? ((s) => new Promise((r) => setTimeout(r, Math.max(0, s) * 1000))), rnd = o.rnd ?? Math.random, B = o.music?.beat ?? 0.21, fx = (n) => o.sound?.sfx?.(n), panel = o.panel, windows = WINDOWS[o.timing ?? 'Standard'];
   const heroes = o.heroes.map((h, i) => ({ ...h, i, wide: 26, pics: o.clock ? null : person(h.id), next: 10 / h.speed * 0.5 + i * 0.01, p: {}, home: [0, 0] })), foes = o.foes.map((f, i) => ({ ...f, hp: f.hp ?? f.max, i, foe: true, turns: 0, kind: f.kind ?? f.id, next: 10 / f.speed * (o.first === 'us' ? 1.6 : 1) + i * 0.013, p: {}, home: [0, 0], wide: 40 }));
-  const alive = (l) => l.filter((q) => q.hp > 0), food = { ...o.food }, seen = {}, bits = [], ghosts = [], tally = { perfect: 0, good: 0, missed: 0, blockPerfect: 0, blockGood: 0, blockMissed: 0, off: [], rounds: 0, taken: 0 }; let nerve = o.nerve ?? 10, act = null, over = false, turning = null, aim = null, shake = 0, cam = 0, shape = '', back, floor = 100, W = 480, most = Math.max(10, nerve), learnt = o.learnt ?? {};
+  const alive = (l) => l.filter((q) => q.hp > 0), food = { ...o.food }, seen = {}, bits = [], ghosts = [], tally = { perfect: 0, good: 0, missed: 0, blockPerfect: 0, blockGood: 0, blockMissed: 0, off: [], rounds: 0, taken: 0 }; let nerve = o.nerve ?? 10, safe = 0, act = null, over = false, turning = null, aim = null, shake = 0, cam = 0, shape = '', back, floor = 100, W = 480, most = Math.max(10, nerve), learnt = o.learnt ?? {};
   const show = () => panel.rows(heroes.map((h) => ({ name: h.name, hp: h.hp, max: h.max, now: h === turning })), nerve, most);
   const spot = (q) => [q.p.x ?? q.home[0], q.home[1] - Math.min(q.tall ?? 30, 62) - (q.p.z ?? 0) * 0.5];
   const pop = (q, text, kind, up = 0) => { const [x, y] = spot(q); panel.pop(text, x - cam, Math.max(56, y) - up, kind); };
@@ -60,15 +62,16 @@ export function fight(o) {
   const gain = (n) => { nerve = Math.max(0, Math.min(most, nerve + n)); };
   const heal = (q, n) => { q.hp = Math.min(q.max, q.hp + Math.round(n)); pop(q, Math.round(n), 'heal'); o.sound?.chime?.(); show(); };
   const tell = async (key) => { if (seen[key] || !o.says?.[key]) return; seen[key] = true; await o.says[key](b); };
-  const b = { heroes, foes, say: (who, ...l) => o.say(who, ...l), get over() { return over; }, heal };
+  const b = { heroes, foes, say: async (who, ...l) => { if (!over) await o.say(who, ...l); }, get over() { return over; }, heal, hero: (h, set) => hero(h, set), foe: (f, set) => foe(f, set), stance(f, k) { f.stance = k; }, point: (at) => panel.point?.(at), setNerve(n) { nerve = n; show(); }, show: () => show(), wait: sleep };
 
   /** Marks a press. Which beat it belongs to depends on when it came. `at` is the time of the press itself, not of the next frame */
   function press(at = clock()) {
     if (!act) return false; const i = act.beats.findIndex((q) => q.mark === undefined); if (i < 0) { const q = act.beats.at(-1); if (q.mark === 0 && !q.word && at - q.time < 0.42) { q.word = true; pop(q.on, 'Late', 'miss', 16); tally.off.push(at - q.time); } return true; }
+    if (act.hold && at < act.beats[i].time - 0.12) return true; // the lesson stops and waits, so there's no such thing as too soon
     const q = act.beats[i], d = at - q.time, before = act.beats[i - 1];
     if (before?.mark === 0 && !before.word && at - before.time < 0.3 && d < -0.16) { before.word = true; pop(before.on, 'Late', 'miss', 16); return true; }
     if (!windows || d < -Math.min(0.5, before ? (q.time - before.time) * 0.55 : 0.5)) return true;
-    const inside = ([a, z]) => d >= a && d <= z; q.off = d; q.pressed = at; q.mark = inside(windows.perfect) ? 2 : inside(windows.good) ? 1 : 0; if (q.mark === 0) q.word = d < 0 ? 'Early' : 'Late'; return true;
+    const inside = ([a, z]) => d >= a && d <= z; q.off = d; q.pressed = at; q.mark = act.hold || inside(windows.perfect) ? 2 : inside(windows.good) ? 1 : 0; if (q.mark === 0) q.word = d < 0 ? 'Early' : 'Late'; return true;
   }
   /** Works out one beat once its press is in: damage, words and noise */
   function land(q, me, move, share) {
@@ -78,37 +81,42 @@ export function fight(o) {
       tally[['missed', 'good', 'perfect'][mark]]++; if (mark) learnt[move.key] = (learnt[move.key] ?? 0) + 1;
       if (q.steal) { t.skip = true; t.stance = null; me.again = mark > 0; fx('steal'); pop(t, mark ? 'Stolen!' : 'Upstaged', mark ? 'perfect' : 'good', 8); if (mark === 2) gain(1); show(); return; }
       let times = [1, RULES.good, RULES.perfect][mark]; if (t.away) times *= RULES.offBalance; const light = t.stance === 'brace' && move.kind !== 'heavy'; if (light) times *= 0.5;
-      const n = Math.max(1, Math.round(q.power * me.attack * times - t.defence / 2 * share)); t.hp = Math.max(0, t.hp - n); t.hurt = clock(); pop(t, n, mark === 2 ? 'big' : ''); fx(move.big ? 'slam' : 'hit'); if (move.big || mark === 2) shake = clock();
+      const n = Math.max(1, Math.round(q.power * me.attack * times - t.defence / 2 * share)); t.hp = Math.max(safe, t.hp - n); t.hurt = clock(); pop(t, n, mark === 2 ? 'big' : ''); fx(move.big ? 'slam' : 'hit'); if (move.big || mark === 2) shake = clock();
       const [x, y] = [t.home[0], t.home[1] - (t.tall ?? 30) * 0.5]; dust(x, y, mark === 2 ? 18 : 7, mark === 2 ? ['#ffd23f', '#fffaf0', '#ff9a3f'] : '#fffaf0', mark === 2 ? 1.5 : 1); if (mark) { fx(mark === 2 ? 'perfect' : 'good'); pop(t, mark === 2 ? 'Perfect!' : 'Good', mark === 2 ? 'perfect' : 'good', 15); } else if (typeof q.word === 'string') pop(t, q.word, 'miss', 15);
       if (mark === 2 && !act.paid) { act.paid = true; gain(1); show(); }
       if (light && t.kind === 'hog' && !act.prickled) { act.prickled = true; const w = Math.max(1, Math.round(me.max * 0.05)); me.hp = Math.max(1, me.hp - w); pop(me, w, 'pain'); show(); }
       if ((t.stance === 'brace' && move.kind === 'heavy') || (t.stance === 'windup' && move.kind === 'quick')) { t.stance = null; t.away = true; t.skip = true; act.broke = t; }
     } else {
-      tally[['blockMissed', 'blockGood', 'blockPerfect'][mark]]++; if (mark) learnt[move.key] = (learnt[move.key] ?? 0) + 1; const times = [1, RULES.blockGood, RULES.blockPerfect][mark] * (t.guard ? 0.5 : 1), n = Math.max(1, Math.round((q.power * me.attack * (0.94 + rnd() * 0.12) - t.defence / 2 * share) * times)); t.hp = Math.max(0, t.hp - n); tally.taken += n; t.hurt = clock(); t.block = mark ? t.hurt : 0; pop(t, n, 'pain'); fx(mark ? 'block' : 'ouch'); if (!o.calm && (!mark || move.big)) shake = clock();
+      tally[['blockMissed', 'blockGood', 'blockPerfect'][mark]]++; if (mark) learnt[move.key] = (learnt[move.key] ?? 0) + 1; const times = [1, RULES.blockGood, RULES.blockPerfect][mark] * (t.guard ? 0.5 : 1), n = Math.max(1, Math.round((q.power * me.attack * (0.94 + rnd() * 0.12) - t.defence / 2 * share) * times)); t.hp = Math.max(safe, t.hp - n); tally.taken += n; t.hurt = clock(); t.block = mark ? t.hurt : 0; pop(t, n, 'pain'); fx(mark ? 'block' : 'ouch'); if (!o.calm && (!mark || move.big)) shake = clock();
       if (mark) { pop(t, mark === 2 ? 'Perfect!' : 'Good', mark === 2 ? 'perfect' : 'good', 15); if (mark === 2) { fx('perfect'); if (!act.paid) { act.paid = true; gain(1); } } dust(t.home[0] - 12, t.home[1] - 15, mark === 2 ? 14 : 6, ['#c4e2ff', '#fffaf0'], 1.2); } else { dust(t.home[0], t.home[1] - 14, 6, '#ff8a88'); if (typeof q.word === 'string') pop(t, q.word, 'miss', 15); }
       show();
     }
   }
   /** Plays one move from start to finish */
   async function perform(me, key, move, on, extra = {}) {
-    const plan = move.plan({ me, on, home: me.home, W, rnd, cross: me.cross }), start = clock() + 0.06, first = plan.beats[0].at * B, zero = (o.onBeat ? o.onBeat(start + first) : start + first) - first; move = { ...move, key };
+    const plan = move.plan({ me, on, home: me.home, W, rnd, cross: me.cross }), start = clock() + 0.06, first = plan.beats[0].at * B, zero = (o.onBeat ? o.onBeat(start + first) : start + first) - first; move = { ...move, key }; let late = 0, was = clock();
     const total = plan.beats.length > 1 && !move.all ? plan.beats.length : 1; act = { me, plan, zero, move, ring: !!windows && (o.rings === 'Always' || (o.rings !== 'Never' && (learnt[key] ?? 0) < 2)), beats: plan.beats.map((q) => ({ ...q, time: zero + q.at * B, power: move.power * q.k * (extra.power ?? 1) })) }; const a = act;
     if (o.auto) for (const q of a.beats) q.planned = o.auto(q.time, me, move);
-    const cues = (plan.cues ?? []).map(([at, n]) => ({ at: zero + at * B, n })).sort((x, y) => x.at - y.at), end = zero + plan.end * B + HOLD; let now;
-    while ((now = clock()) < end && !over) {
+    const cues = (plan.cues ?? []).map(([at, n]) => ({ at: zero + at * B, n })).sort((x, y) => x.at - y.at), end = zero + plan.end * B + HOLD; let now; a.hold = !!extra.hold && !!windows;
+    while ((now = clock()) < end + late && !over) {
+      // In the lesson, everything stops at the moment of the blow until it's been pressed
+      const due = a.hold && a.beats.find((q) => q.mark === undefined); if (due && now > due.time) { const slip = now - Math.max(was, due.time); a.zero += slip; late += slip; for (const q of a.beats) if (!q.done && q.mark === undefined) q.time += slip; for (const c of cues) c.at += slip; if (!a.asked) { a.asked = true; panel.prompt?.(extra.hold); } } else if (a.asked) { a.asked = false; panel.prompt?.(null); } was = now;
       while (cues.length && cues[0].at <= now) { const c = cues.shift(); fx(c.n); if (['step', 'thud', 'slam'].includes(c.n)) dust(me.p.x ?? me.home[0], me.home[1], c.n === 'step' ? 2 : 7, '#d9c49a', 0.6); }
       if (o.auto) for (const q of a.beats) if (q.planned != null && q.planned <= now) { const w = q.planned; q.planned = null; press(w); }
       for (const q of a.beats) { if (q.done) continue; if (q.mark === undefined && now > q.time + (windows ? windows.good[1] : 0)) q.mark = 0; if (q.mark !== undefined && now >= q.time) { q.done = true; land(q, me, move, 1 / total); } break; }
       await sleep(0.008);
     }
-    me.p = {}; act = null; if (a.broke && a.broke.hp > 0) { fx('dizzy'); pop(a.broke, 'Off balance!', 'perfect', 6); await sleep(0.55); }
+    panel.prompt?.(null); me.p = {}; act = null; if (a.broke && a.broke.hp > 0) { fx('dizzy'); pop(a.broke, 'Off balance!', 'perfect', 6); await sleep(0.55); }
+    return a.beats.map((q) => ({ mark: q.mark ?? 0, word: q.word ?? null }));
   }
-  async function hero(me) {
-    turning = me; me.guard = false; me.bowing = false; show(); if (o.says?.stance && alive(foes).some((f) => f.stance)) await tell('stance');
+  /** `set` is for the lesson: { only: the one thing that can be chosen, on: who it's aimed at, hold: words to wait with } */
+  async function hero(me, set) {
+    turning = me; me.guard = false; me.bowing = false; show(); if (!set && o.says?.stance && alive(foes).some((f) => f.stance)) await tell('stance');
     const friend = heroes.find((h) => h !== me && h.last); let at = 0;
     for (;;) {
       if (over) return; const keys = KNOWS[me.id], n = Object.values(food).reduce((s, v) => s + v, 0);
       const list = [...keys.map((k) => { const m = MOVES[k], copy = m.copy && friend ? MOVES[friend.last] : null; const cost = copy ? Math.max(0, copy.cost - 1) : m.cost; return { key: k, name: m.name, cost: cost || '', nerve: cost, text: m.copy ? (copy ? `Does what ${friend.name} just did: ${copy.name}.` : `Copies ${heroes.find((h) => h !== me)?.name ?? 'a friend'}’s last move. He hasn’t done one yet.`) : m.text, off: cost > nerve || (m.copy && !copy), why: m.copy && !copy ? 'There’s nothing to copy yet.' : 'Not enough Nerve. Perfect presses give you more.' }; }), { key: 'guard', name: 'Guard', text: 'Halves whatever hits him, and gives 1 Nerve.' }, { key: 'food', name: 'Food', text: n ? 'Eat something, or wake somebody up.' : 'There’s none left.', off: !n, why: 'There’s none left.' }];
+      if (set) { list.forEach((q) => { if (q.key !== set.only) { q.off = true; q.why = `Not yet. Choose ${list.find((x) => x.key === set.only).name}.`; } }); at = list.findIndex((q) => q.key === set.only); }
       at = await panel.choose(me.name, list, { start: at, two: true, me, nerve, foes, heroes, food, last: friend?.last }); if (over) return; const pick = list[at], key = pick.key;
       if (key === 'guard') { me.guard = true; gain(1); show(); panel.message(`${me.name} waits and watches.`); await sleep(0.5); break; }
       if (key === 'food') {
@@ -116,22 +124,23 @@ export function fight(o) {
         const j = await panel.choose('Who for?', who.map((h) => ({ name: h.name, text: `${h.hp} of ${h.max}` })), { back: true, heroes, aim: (k) => { aim = [who[k]]; } }); aim = null; if (j < 0) continue; food[have[i]]--; panel.message(`${who[j].name} has a ${it.name}.`); if (it.wake) who[j].next = me.next + 10 / who[j].speed; heal(who[j], it.wake ? who[j].max / 3 : it.heal); await sleep(0.6); break;
       }
       const own = MOVES[key], copied = own.copy ? friend.last : key, move = MOVES[copied], list2 = alive(foes); let on = list2;
-      if (move.self) on = [me]; else if (!move.all && list2.length > 0) { let i = 0; if (list2.length > 1 || (list2[0].stance && !seen.looked)) { i = await panel.choose(move.name, list2.map((f) => ({ name: f.name, foe: f, text: f.away ? 'Off balance. Everything hurts it more.' : f.stance ? `${f.she ? 'She' : 'It'}’s ${LOOKS[f.kind]?.[f.stance] ?? 'up to something.'}` : `${Math.ceil(f.hp / f.max * 4) > 3 ? 'Hardly hurt.' : f.hp > f.max * 0.5 ? 'Hurt a bit.' : f.hp > f.max * 0.25 ? 'Not looking well.' : 'Nearly done.'}` })), { back: true, move, aim: (k) => { aim = [list2[k]]; } }); aim = null; if (i < 0) continue; } on = [list2[i]]; }
-      if (o.says?.press) await tell('press'); if (over) return; gain(-pick.nerve); show(); panel.message(own.copy ? `${me.name} stands in: ${move.name}` : move.name); turning = null;
-      const power = own.copy ? friend.attack / me.attack : 1; me.again = false; if (!own.copy) me.last = key; await perform(me, copied, move, on, { power }); if (move.self) me.bowing = true;
+      if (set?.on) on = [set.on]; else if (move.self) on = [me]; else if (!move.all && list2.length > 0) { let i = 0; if (list2.length > 1 || (list2[0].stance && !seen.looked)) { i = await panel.choose(move.name, list2.map((f) => ({ name: f.name, foe: f, text: f.away ? 'Off balance. Everything hurts it more.' : f.stance ? `${f.she ? 'She' : 'It'}’s ${LOOKS[f.kind]?.[f.stance] ?? 'up to something.'}` : `${Math.ceil(f.hp / f.max * 4) > 3 ? 'Hardly hurt.' : f.hp > f.max * 0.5 ? 'Hurt a bit.' : f.hp > f.max * 0.25 ? 'Not looking well.' : 'Nearly done.'}` })), { back: true, move, aim: (k) => { aim = [list2[k]]; } }); aim = null; if (i < 0) continue; } on = [list2[i]]; }
+      if (o.says?.press && !set) await tell('press'); if (over) return; gain(-pick.nerve); show(); panel.message(own.copy ? `${me.name} stands in: ${move.name}` : move.name); turning = null;
+      const power = own.copy ? friend.attack / me.attack : 1; me.again = false; if (!own.copy) me.last = key; const marks = await perform(me, copied, move, on, { power, hold: set?.hold }); if (set) { turning = null; show(); return marks; } if (move.self) me.bowing = true;
       if (me.again && alive(foes).length && !over) { panel.message(`${me.name} takes the turn as well!`); me.last = key; me.next -= 10 / me.speed; } break;
     }
     turning = null; show();
   }
-  async function foe(me) {
-    me.turns++; if (me.skip) { me.skip = false; const its = me.she ? 'her' : 'its'; panel.message(me.away ? `${me.name} finds ${its} feet.` : `${me.name} has lost ${its} place.`); fx('dizzy'); await sleep(0.7); me.away = false; me.last = 'skip'; return; }
-    const what = (HABIT[me.kind] ?? (() => 'dash'))(me, rnd); if (what === 'brace' || what === 'windup') { me.stance = what; me.last = what; me.tense = clock(); fx(what === 'brace' ? 'curl' : 'charge'); panel.message(`${me.name} is ${LOOKS[me.kind][what]}`); await sleep(1.25); return; }
-    const move = FOES[what], up = alive(heroes), bow = up.find((h) => h.bowing), on = move.all ? up : [bow ?? up[Math.floor(rnd() * up.length)]]; if (o.says?.block) await tell('block'); if (over) return; panel.message(`${me.name} ${move.does.replace('@', on[0].name)}`); me.last = what; me.stance = null; await perform(me, what, move, on);
+  async function foe(me, set) {
+    me.turns++; if (me.skip && !set) { me.skip = false; const its = me.she ? 'her' : 'its'; panel.message(me.away ? `${me.name} finds ${its} feet.` : `${me.name} has lost ${its} place.`); fx('dizzy'); await sleep(0.7); me.away = false; me.last = 'skip'; return; }
+    const what = set?.what ?? (HABIT[me.kind] ?? (() => 'dash'))(me, rnd); if (what === 'brace' || what === 'windup') { me.stance = what; me.last = what; me.tense = clock(); fx(what === 'brace' ? 'curl' : 'charge'); panel.message(`${me.name} is ${LOOKS[me.kind][what]}`); await sleep(1.25); return; }
+    const move = FOES[what], up = alive(heroes), bow = up.find((h) => h.bowing), on = set?.on ? [set.on] : move.all ? up : [bow ?? up[Math.floor(rnd() * up.length)]]; if (o.says?.block && !set) await tell('block'); if (over) return; panel.message(`${me.name} ${move.does.replace('@', on[0].name)}`); me.last = what; me.stance = null; return perform(me, what, move, on, { hold: set?.hold });
   }
   const queue = (n) => { const all = [...alive(heroes), ...alive(foes)].map((q) => ({ q, at: q.next, skip: q.skip })), out = []; while (out.length < n && all.length) { all.sort((x, y) => x.at - y.at); const f = all[0]; out.push({ q: f.q, skip: f.skip }); f.skip = false; f.at += 10 / f.q.speed; } return out; };
   let order = [];
   const done = (async () => {
-    show(); order = queue(7); await sleep(0.7); await tell('start');
+    show(); if (!o.lesson) order = queue(7); await sleep(0.7); await tell('start');
+    if (o.lesson) { safe = 1; await o.lesson(b, () => { order = queue(7); }); safe = 0; if (over) return null; }
     while (!over && alive(foes).length && alive(heroes).length) {
       const q = [...alive(heroes), ...alive(foes)].sort((x, y) => x.next - y.next)[0]; order = queue(7); tally.rounds++; await (q.foe ? foe(q) : hero(q)); if (over) return null; q.next += 10 / q.speed; order = queue(7);
       const boss = foes.find((f) => f.boss); if (boss && !boss.cross && boss.hp > 0 && boss.hp <= boss.max * 0.5) { boss.cross = true; boss.stance = null; await tell('half'); } if (over) return null;
