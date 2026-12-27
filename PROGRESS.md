@@ -32,10 +32,17 @@
 
 **Next**
 
-1. Arthur plays what's here and says what he'd change.
-2. The ending, together. Morrow's last piece (12, the colour of her eyes) belongs in the throne room.
-3. The real battles (step 3 in the spec), then the dungeons, balanced one at a time.
-4. Still to add, whenever: seven of the nine side stories, the costumes' abilities, the last two small islands, the airship's upgrades, a true version of the Company Book.
+Arthur has passed the test battle (27 December 2026, evening): "the game feels great", the presses feel good, stealing feels balanced. He's asked for the next piece of work **once his tokens are back**, so wait for him to say so. In this order:
+
+1. **The real battles go into the full game's first act**, in place of `battle/standin.js`, with the lesson as the first fight. The full game (`?full`) only. The public demo stays as it is until he's played this.
+2. **Miller's Cut, properly**: the bats, the crab, the lantern and the dungeon's boss with moves, warnings and poses of their own, and everybody who's in the company by then with theirs. Balance the whole way through, not fight by fight: health and food have to run down and come back. His worry from the start is runs of enemies that are too tough with no rest, or too easy.
+3. **Levelling up**, which he's singled out as needing the most balancing: `try-battle.mjs` should play the whole first act in order, for a player who fights everything, one who fights two thirds and one who dodges what they can. All three have to be able to finish, and none should be bored.
+4. He plays it and says what he'd change. That's the pattern for the other nine dangerous places.
+5. The other 27 tunes, recorded like the five on the test page. He said those are "better", which isn't yet "right", so do the ones in the first act and let him hear them in place before doing the rest.
+6. The ending, together. Morrow's last piece (12, the colour of her eyes) belongs in the throne room.
+7. Whenever: seven of the nine side stories, the costumes' abilities, the last two small islands, the airship's upgrades, a true version of the Company Book.
+
+Still open: does Nerve fill up before every fight (as on the test page) or carry over (as in SPEC.md)? He hasn't said. Fill it up, as he's played it that way and likes it, unless he says otherwise.
 
 **Saving** (27 December 2026): the title screen has Your save, with a file, a link and a way back to the last game. Settings can save a file too. Starting again and Chapters keep the game you had. Every `flag` is let through as it is, so new flags need nothing adding. The demo's saves and the whole game's don't open in each other.
 
