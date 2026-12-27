@@ -48,8 +48,15 @@ def main():
         for q in ['mortimer','ottoline','pim','corvin']:
             if g.J('game.place.id')=='roadcamp': talk(q)
         c.wait_for_timeout(1500); rest(); where('village')
-        for step in STEPS:
-            if step[0]=='talk': talk(*step[1:])
+        # What each errand should have changed. Villagers wander, so now and then the wrong person's in the way, and it takes a second go
+        need={0:'plumb',1:'specs',2:'ladder',3:'askedDell',5:'bun',7:'cow',10:'clerk',11:'ledger'}
+        for i,step in enumerate(STEPS):
+            if step[0]=='talk':
+                talk(*step[1:])
+                for go in range(4):
+                    if i not in need or g.J("(k)=>!!game.flags[k]",need[i]): break
+                    print(f'  {step[1]}: had to ask again. It said {log[-2:]}'); c.wait_for_timeout(700); talk(*step[1:])
+                else: raise SystemExit(f'STUCK: {step[1]} never gave {need[i]}. Last: {log[-4:]}')
             elif step[0]=='door': door(step[1])
             else:
                 g.J("([x,y])=>{const p=(%s)().sort((a,b)=>Math.hypot(a[0]-x*16,a[1]-y*16)-Math.hypot(b[0]-x*16,b[1]-y*16))[0];game.me.x=p[0];game.me.y=p[1]}"%WALK,[step[1],step[2]]); c.wait_for_timeout(300); rest()

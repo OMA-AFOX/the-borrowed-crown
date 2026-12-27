@@ -20,6 +20,14 @@
 - Stand In costs one Nerve less than what it copies. Without that, he could steal every turn for nothing.
 - **The game teaches itself.** Arthur wants people to learn from prompts in the game, not from anything written elsewhere. `battle/lesson.js` is the first fight: Corvin shows Tam each thing, everything stops and waits the first time, and then you try it at full speed. When the battles go into the game, this is the first fight. A new rule in the battles needs a moment like this when it first turns up.
 
+**What Arthur said after playing the test battle** (27 December 2026): it was fun, and the boss was "just the right amount of difficult", so leave Mercy's numbers alone. Turn-based is fine, no ATB gauge needed. The music was repetitive and uninspired (he names Nobuo Uematsu), deaths were flat, Nerve wasn't clear, the victory screen was plain text, and he couldn't tell when to press once the ring had gone.
+
+- **Music** is now written in `design/music/scores.py` and recorded by `design/music/make.py` with sampled instruments (FluidR3, free to use). `clash.py` finds notes that rub and `listen.py` measures loudness and the joins. `music/band.js` is what the game loads. Five pieces so far: battle, boss, victory, defeat and the lantern theme. **Only the test page uses them.** If he likes them, the other 27 tunes in `music/tunes.js` get the same treatment. No AI can hear these, so his ear decides.
+- **Every blow gives the same warning**, two beats before it lands: a flash on whoever's striking, a ting, and a sound that climbs and peaks as it lands. A new move gets this by itself. Swings have to be slow enough to see: about a beat, with a held breath before them. Never let anything on the screen cover whoever's striking.
+- **The ring fades as a move's timing is learnt and comes back after misses** (`know` in `battle/arena.js`), as the "!" does in the Super Mario RPG remake.
+- `battle/spoils.js` is the victory screen: a review in stars, and every press on a line from early to late.
+- On the test page Nerve fills up before every fight. SPEC.md says it carries over. Ask him.
+
 **Next**
 
 1. Arthur plays what's here and says what he'd change.

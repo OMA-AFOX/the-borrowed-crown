@@ -3,7 +3,7 @@ let ctx, out, tune = null, timer, on = true, began = 0;
 try { on = localStorage.getItem('borrowed-crown-music') !== 'off'; } catch {}
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const pitch = (n) => 440 * 2 ** ((STEP[n[0]] + (n.includes('#') ? 1 : 0) - (n.includes('b') ? 1 : 0) + (Number(n.at(-1)) - 4) * 12 - 9) / 12);
-export function wake() { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ctx = new A(); out = ctx.createGain(); out.gain.value = 0.5; const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 6200; out.connect(soft).connect(ctx.destination); } if (ctx.state === 'suspended') ctx.resume(); }
+export function wake() { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ctx = new A(); out = ctx.createGain(); out.gain.value = 0.5; const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 6200; out.connect(soft).connect(ctx.destination); } if (ctx.state === 'suspended') ctx.resume(); if (tune?.file && !band && on) { const t = tune; tune = null; play(t); } }
 function voice(kind, f, at, len, vol) {
   const g = ctx.createGain(), osc = (type, ratio = 1, amp = 1, detune = 0) => { const o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.value = f * ratio; o.detune.value = detune; a.gain.value = amp; o.connect(a).connect(g); o.start(at); o.stop(at + len + 0.6); return o; };
   const env = (attack, hold, release) => { g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(vol, at + attack); g.gain.setValueAtTime(vol, at + Math.max(attack, hold)); g.gain.exponentialRampToValueAtTime(0.0001, at + Math.max(attack, hold) + release); };
@@ -19,16 +19,25 @@ function voice(kind, f, at, len, vol) {
   else { osc('triangle'); osc('sine', 0.5, 0.5); env(0.01, len * 0.5, 0.25); }
   g.connect(out);
 }
+// Recorded pieces (music/recorded.js) are { file, beat, from, loop, volume }: a finished track that jumps back inside itself
+let band = null; const tracks = {};
+/** Fetches a recorded piece before it's needed */
+export const ready = (t) => (ctx ? (tracks[t.file] ??= fetch(t.file).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).catch((e) => { delete tracks[t.file]; console.warn(`No music: ${e.message}`); return null; })) : Promise.resolve(null));
+function hush(slow = 0.25) { clearInterval(timer); if (!band) return; const { g, n } = band, t = ctx.currentTime; band = null; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + slow); n?.stop(t + slow + 0.05); }
+async function record(t) {
+  const mine = (band = { g: ctx.createGain(), n: null }), b = await ready(t); if (!b || band !== mine || !on) { if (band === mine) band = null; return; }
+  const n = ctx.createBufferSource(); n.buffer = b; if (t.loop) { n.loop = true; n.loopStart = t.from; n.loopEnd = t.from + t.loop; } mine.n = n; mine.g.gain.value = t.volume ?? 0.42; n.connect(mine.g).connect(ctx.destination); began = ctx.currentTime + 0.06; n.start(began);
+}
 export function play(t) {
-  if (tune === t) return; tune = t; clearInterval(timer); if (!t || !on || !ctx) return;
+  if (tune === t) return; tune = t; hush(); if (!t || !on || !ctx) return; if (t.file) { void record(t); return; }
   began = ctx.currentTime + 0.15;
   const parts = t.parts.map((p) => ({ ...p, i: 0, at: began, list: p.notes.trim().split(/\s+/).map((n) => { const [a, b] = n.split(':'); return { f: a === '-' ? null : a.split('+').map(pitch), len: Number(b) * t.beat }; }) }));
   const ahead = () => { for (const p of parts) while (p.at < ctx.currentTime + 0.5) { const n = p.list[p.i]; if (n.f) for (const f of n.f) voice(p.play, f, p.at, n.len, p.volume); p.at += n.len; p.i = (p.i + 1) % p.list.length; } };
   // If the tab was asleep, pick the tune up again together instead of rushing to catch up
   timer = setInterval(() => { const late = ctx.currentTime - Math.min(...parts.map((p) => p.at)); if (late > 1) { parts.forEach((p) => { p.at += late + 0.1; }); began += late + 0.1; } ahead(); }, 120); ahead();
 }
-export function stop() { clearInterval(timer); tune = null; }
-export function toggle(t) { on = !on; try { localStorage.setItem('borrowed-crown-music', on ? 'on' : 'off'); } catch {} clearInterval(timer); tune = null; if (on) play(t); return on; }
+export function stop(slow) { hush(slow); tune = null; }
+export function toggle(t) { on = !on; try { localStorage.setItem('borrowed-crown-music', on ? 'on' : 'off'); } catch {} hush(); tune = null; if (on) play(t); return on; }
 export const musicOn = () => on;
 export function blip(f = 440, vol = 0.05, len = 0.03) { if (!ctx || !on) return; const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime; o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + 0.02); }
 export const door = () => { blip(180, 0.12, 0.07); setTimeout(() => blip(120, 0.12, 0.1), 80); };
@@ -37,7 +46,7 @@ export const quack = () => { blip(420, 0.12, 0.07); setTimeout(() => blip(330, 0
 
 /** The first moment at or after `at` (seconds, on the page's clock) that falls on a beat of the music, as it's heard and not as it's sent. Timed presses use it, so blows land with the drum */
 export function onBeat(at) {
-  if (!ctx || !on || !tune || ctx.state !== 'running') return at; const s = ctx.getOutputTimestamp?.(), page = performance.now() / 1000, heard = s?.performanceTime > 0 ? s.contextTime + (page - s.performanceTime / 1000) : ctx.currentTime - (ctx.outputLatency || 0);
+  if (!ctx || !on || !tune || (tune.file && !band?.n) || ctx.state !== 'running') return at; const s = ctx.getOutputTimestamp?.(), page = performance.now() / 1000, heard = s?.performanceTime > 0 ? s.contextTime + (page - s.performanceTime / 1000) : ctx.currentTime - (ctx.outputLatency || 0);
   const first = page + (began - heard), n = Math.ceil((at - first) / tune.beat - 0.01); return first + n * tune.beat;
 }
 let hiss;
@@ -47,10 +56,13 @@ function rush(from, to, len, vol, q = 1, wait = 0, kind = 'bandpass') {
   const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + wait; n.buffer = hiss; n.loop = true; f.type = kind; f.Q.value = q; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + len + 0.02);
 }
 function slide(type, from, to, len, vol, wait = 0) { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + wait; o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + 0.02); }
+/** The same warning before every blow: a ting, then a sound that climbs and gets to the top exactly as it lands. `s` is how long that is */
+function lead(s, foe) { const late = Math.min(0.12, ctx.outputLatency || 0), d = Math.max(0.09, s - late), t = ctx.currentTime, o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), [a, b] = foe ? [196, 784] : [294, 1175]; o.type = 'triangle'; o2.type = 'sine'; for (const [q, k] of [[o, 1], [o2, 2]]) { q.frequency.setValueAtTime(a * k, t); q.frequency.exponentialRampToValueAtTime(b * k, t + d); q.connect(g); q.start(t); q.stop(t + d + 0.05); } g.gain.setValueAtTime(0.03, t); g.gain.exponentialRampToValueAtTime(0.3, t + d * 0.94); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.03); g.connect(out); if (s > 0.3) { slide('sine', 2349, 2349, 0.16, 0.2); slide('sine', 3520, 3520, 0.1, 0.1); } rush(500, 5200, d, 0.16, 0.9); }
 const FX = {
+  lead,
   whoosh: () => rush(500, 2600, 0.2, 0.35), swoop: () => rush(300, 3000, 0.45, 0.4), hit: () => { rush(1800, 300, 0.13, 0.7); slide('sine', 190, 60, 0.14, 0.7); }, slam: () => { rush(900, 90, 0.35, 0.9); slide('sine', 130, 34, 0.4, 0.95); },
   perfect: () => [1319, 1976, 2637].forEach((f, i) => slide('triangle', f, f, 0.24, 0.2, i * 0.045)), good: () => slide('triangle', 988, 988, 0.14, 0.18), block: () => { slide('square', 1400, 1250, 0.16, 0.12); slide('triangle', 2100, 1900, 0.26, 0.18); rush(4000, 2500, 0.06, 0.35); },
   ouch: () => { rush(900, 200, 0.16, 0.6); slide('square', 210, 90, 0.15, 0.1); }, step: () => rush(700, 300, 0.05, 0.18), thud: () => { slide('sine', 120, 50, 0.13, 0.6); rush(500, 150, 0.09, 0.35); }, hop: () => slide('triangle', 260, 520, 0.12, 0.14),
-  hiss: () => rush(5200, 3600, 0.3, 0.4, 0.7), honk: () => { slide('sawtooth', 330, 290, 0.2, 0.2); slide('square', 495, 430, 0.2, 0.09); }, flap: () => rush(320, 900, 0.16, 0.5, 0.8), curl: () => rush(300, 1300, 0.5, 0.25, 2), charge: () => slide('sawtooth', 70, 210, 0.55, 0.12), dizzy: () => [700, 560, 640, 500].forEach((f, i) => slide('triangle', f, f * 0.8, 0.12, 0.14, i * 0.09)), fall: () => slide('triangle', 500, 70, 0.5, 0.2), steal: () => [660, 880, 1109, 1319].forEach((f, i) => slide('square', f, f, 0.07, 0.07, i * 0.05)),
+  hiss: () => rush(5200, 3600, 0.3, 0.4, 0.7), honk: () => { slide('sawtooth', 330, 290, 0.2, 0.2); slide('square', 495, 430, 0.2, 0.09); }, flap: () => rush(320, 900, 0.16, 0.5, 0.8), curl: () => rush(300, 1300, 0.5, 0.25, 2), charge: () => slide('sawtooth', 70, 210, 0.55, 0.12), dizzy: () => [700, 560, 640, 500].forEach((f, i) => slide('triangle', f, f * 0.8, 0.12, 0.14, i * 0.09)), fall: () => slide('triangle', 500, 70, 0.5, 0.2), die: () => { rush(2600, 160, 0.9, 0.4, 0.8); slide('sawtooth', 420, 45, 0.85, 0.09); [1175, 880, 698, 523, 349].forEach((f, i) => slide('triangle', f, f * 0.55, 0.3, 0.12, 0.08 + i * 0.09)); }, last: () => { rush(1400, 60, 1.1, 0.9); slide('sine', 160, 28, 1, 1); slide('square', 90, 30, 0.7, 0.12); rush(6000, 900, 0.5, 0.35, 0.6, 0.02); }, nerve: () => [784, 1175].forEach((f, i) => slide('sine', f, f * 1.02, 0.16, 0.22, i * 0.07)), steal: () => [660, 880, 1109, 1319].forEach((f, i) => slide('square', f, f, 0.07, 0.07, i * 0.05)),
 };
-export function sfx(name) { if (ctx && on) FX[name]?.(); }
+export function sfx(name, ...how) { if (ctx && on) FX[name]?.(...how); }

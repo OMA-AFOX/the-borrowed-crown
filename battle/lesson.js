@@ -11,6 +11,7 @@ export const lesson = ({ key, rings, timed }) => async (b, line) => {
   // 1. Pressing as you hit
   await b.hero(corvin, { only: 'attack', on: sprat, hold: now }); if (done()) return;
   if (timed) { await b.say('Corvin', 'See? It’s only a cue. You don’t come in when the sword goes up. You come in when it lands.'); await b.say(null, `This time it won’t wait for you. ${key} just as the blow lands${rings ? ', when the ring closes' : ''}.`); }
+  if (timed) await b.say(null, 'Every blow warns you first: a flash, then a sound that climbs. Press when it gets to the top.');
   const hit = await practise(() => b.hero(tam, { only: 'attack', on: sprat }), 'Too early. Wait for the sword to get there.', 'A bit late. Press as it lands, not after.'); if (done()) return;
   await b.say('Corvin', hit ? 'There! You’re a natural.' : 'You’ll get it. It took me a week.'); if (done()) return;
 
@@ -20,9 +21,9 @@ export const lesson = ({ key, rings, timed }) => async (b, line) => {
 
   // 3. A warning, a quick move, and Nerve
   await b.foe(sprat, { what: 'windup' }); if (done()) return; await b.say('Tam', 'Why’s it scrunching itself up like that?'); await b.say('Corvin', 'Because it’s about to do something horrible. Get in first!');
-  b.point('nerve'); await b.say(null, 'Red marks mean a big blow is coming. A quick move stops it. Quick Step costs 1 Nerve, and the two of you share it.'); if (done()) return;
+  b.point('nerve'); await b.say(null, 'Red marks mean a big blow is coming. A quick move stops it. Quick Step costs 1 Nerve. You both share it, and it’s full at the start of every fight.'); if (done()) return;
   await b.hero(tam, { only: 'quick', on: sprat, hold: now }); if (done()) return;
-  await b.say(null, 'It’s off balance. It misses its next turn, and everything hurts it more.'); await b.say(null, timed ? 'And that press was perfect, so you got the Nerve back.' : 'Nerve comes back when you guard.'); b.point(null); if (done()) return;
+  await b.say(null, 'It’s off balance. It misses its next turn, and everything hurts it more.'); await b.say(null, timed ? 'And that press was perfect, so you got the Nerve back. Guarding gives you 1 as well.' : 'Nerve comes back when you guard.'); b.point(null); if (done()) return;
 
   // 4. A shield, and a heavy move
   await b.say('Corvin', 'What about the big one? It’s just sitting there. This’ll be easy.'); await b.hero(corvin, { only: 'attack', on: hog }); if (done()) return;
