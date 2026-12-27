@@ -1,0 +1,188 @@
+// The real battles: turns, timed presses, moves that each have a rhythm, and enemies that show what they're up to.
+// It takes what battle/standin.js takes and gives back the same, so it can replace it. The moves are in battle/moves.js and the numbers in battle/numbers.js.
+import { person, crown, INK } from '../sprites.js';
+import { backdrop } from '../art/backdrops.js';
+import { pose as picture, ready } from './poses.js';
+import { RULES } from './numbers.js';
+import { FOOD } from './people.js';
+import { FOES, HABIT, KNOWS, LOOKS, MOVES } from './moves.js';
+
+/** Seconds either side of the beat. A little kinder to late presses, since the picture reaches the eye late */
+export const WINDOWS = { Standard: { perfect: [-0.05, 0.065], good: [-0.13, 0.155] }, Generous: { perfect: [-0.09, 0.11], good: [-0.24, 0.27] }, Off: null };
+const FALL = 0.6, HOLD = 0.09;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const tints = new WeakMap();
+/** The same picture in one flat colour, for flashes and shadows of where somebody just was */
+function flat(img, colour) { let all = tints.get(img); if (!all) tints.set(img, all = {}); if (!all[colour]) { const c = make(img.width, img.height), g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = colour; g.fillRect(0, 0, c.width, c.height); all[colour] = c; } return all[colour]; }
+
+/** The windows of a fight. `ui` is the one in engine/ui.js */
+export function makePanel(ui, px) {
+  const left = el('div', { className: 'orders low win real' }), right = el('div', { className: 'health low win real' }), words = el('div', { className: 'pops', ariaHidden: 'true' }), live = el('span', { className: 'sr', role: 'status' }); ui.layer.append(left, right, words, live); let size = '';
+  const dress = () => { for (const w of [left, right]) { w.style.width = w.style.height = ''; } ui.dress(left); ui.dress(right); };
+  const fill = (win, ...kids) => { [...win.children].forEach((c) => c.className !== 'back' && c.remove()); win.append(...kids); };
+  dress();
+  return {
+    height: () => Math.round((innerHeight - left.getBoundingClientRect().top) / px()) + 1, close() { left.remove(); right.remove(); words.remove(); live.remove(); },
+    fit() { const s = `${innerWidth}x${innerHeight}x${px()}x${ui.colour}`; if (s !== size) { size = s; dress(); } },
+    rows(list, nerve, most) {
+      fill(right, el('table', { ariaLabel: 'The company' }, el('tbody', {}, ...list.map((r) => { const bar = el('i'); bar.style.width = `${Math.max(0, r.hp / r.max * 100)}%`; return el('tr', { className: `${r.now ? 'now' : ''} ${r.hp <= 0 ? 'out' : r.hp < r.max / 3 ? 'weak' : ''}` }, el('td', { textContent: r.name }), el('td', { textContent: r.hp }), el('td', {}, el('span', { className: 'bar' }, bar))); }))),
+        el('p', { className: 'nerve', ariaLabel: `Nerve: ${nerve} of ${most}` }, 'Nerve ', el('b', { textContent: nerve }), el('span', { className: 'pips' }, ...Array.from({ length: most }, (_, i) => el('i', { className: i < nerve ? 'on' : '' })))));
+    },
+    message(line) { fill(left, el('p', { textContent: line })); live.textContent = line; },
+    /** options: [{ name, cost, text, off }]. `note` is said under the list as each one's looked at. Gives back which, or -1 for going back */
+    choose(title, options, { start = 0, aim, back = false, two = false } = {}) {
+      return new Promise((done) => {
+        const note = el('p', { className: 'note' }), ul = el('ul', { className: `menu ${two ? 'two' : ''}` }), look = (i) => { note.textContent = options[i].text ?? ''; aim?.(i); }, end = (i) => { fill(left); done(i); };
+        const all = options.map((o, i) => { const b = el('button', { type: 'button', onclick: () => { if (o.off) { note.textContent = o.why ?? ''; ui.no?.(); } else end(i); } }, el('span', { textContent: o.name }), ...(o.cost ? [el('small', { textContent: o.cost })] : [])); if (o.off) { b.classList.add('off'); b.ariaDisabled = 'true'; } b.onfocus = b.onmouseenter = () => look(i); ul.append(el('li', {}, b)); return b; });
+        ul.onkeydown = (e) => { const k = e.key.toLowerCase(), i = all.indexOf(document.activeElement), side = two ? 2 : 1, d = { arrowdown: side, s: side, arrowup: -side, w: -side, arrowright: 1, d: 1, arrowleft: -1, a: -1 }[k]; if (d) { e.preventDefault(); const n = i + d; all[n >= 0 && n < all.length ? n : side === 1 || Math.abs(d) === 1 ? (n + all.length) % all.length : i].focus(); ui.tick?.(); } if ((k === 'k' || k === 'escape' || k === 'backspace') && back) { e.preventDefault(); e.stopPropagation(); end(-1); } };
+        fill(left, el('h2', { textContent: title }), ul, note); if (back) { const b = el('button', { type: 'button', className: 'goback', textContent: 'Back', onclick: () => end(-1) }); left.append(b); } setTimeout(() => { if (all[start]?.isConnected) all[start].focus({ preventScroll: true }); look(start); }, 0);
+      });
+    },
+    /** A number or a word that floats up. x and y are in art pixels */
+    pop(text, x, y, kind = '') { const p = el('span', { className: `pop ${kind}`, textContent: text }); p.style.left = `${x * px()}px`; p.style.top = `${y * px()}px`; words.append(p); setTimeout(() => p.remove(), 1000); if (words.children.length > 14) words.firstChild.remove(); },
+  };
+}
+
+/**
+ * o: { view: () => [W, H], panel, sound, heroes, foes, place, food, calm, nerve, timing: a key of WINDOWS, rings: 'At first' | 'Always' | 'Never',
+ *   say(who, line), says: { start, press, block, stance, half, end }, scenes that happen once, music: { beat }, onBeat, first }
+ * For testing: clock() gives the time in seconds, sleep(s) waits, rnd() is chance, and auto(beat) gives back when a player would press.
+ */
+export function fight(o) {
+  const clock = o.clock ?? (() => performance.now() / 1000), sleep = o.sleep ?? ((s) => new Promise((r) => setTimeout(r, Math.max(0, s) * 1000))), rnd = o.rnd ?? Math.random, B = o.music?.beat ?? 0.21, fx = (n) => o.sound?.sfx?.(n), panel = o.panel, windows = WINDOWS[o.timing ?? 'Standard'];
+  const heroes = o.heroes.map((h, i) => ({ ...h, i, wide: 26, pics: o.clock ? null : person(h.id), next: 10 / h.speed * 0.5 + i * 0.01, p: {}, home: [0, 0] })), foes = o.foes.map((f, i) => ({ ...f, hp: f.hp ?? f.max, i, foe: true, turns: 0, kind: f.kind ?? f.id, next: 10 / f.speed * (o.first === 'us' ? 1.6 : 1) + i * 0.013, p: {}, home: [0, 0], wide: 40 }));
+  const alive = (l) => l.filter((q) => q.hp > 0), food = { ...o.food }, seen = {}, bits = [], ghosts = [], tally = { perfect: 0, good: 0, missed: 0, blockPerfect: 0, blockGood: 0, blockMissed: 0, off: [], rounds: 0, taken: 0 }; let nerve = o.nerve ?? 10, act = null, over = false, turning = null, aim = null, shake = 0, cam = 0, shape = '', back, floor = 100, W = 480, most = Math.max(10, nerve), learnt = o.learnt ?? {};
+  const show = () => panel.rows(heroes.map((h) => ({ name: h.name, hp: h.hp, max: h.max, now: h === turning })), nerve, most);
+  const spot = (q) => [q.p.x ?? q.home[0], q.home[1] - Math.min(q.tall ?? 30, 62) - (q.p.z ?? 0) * 0.5];
+  const pop = (q, text, kind, up = 0) => { const [x, y] = spot(q); panel.pop(text, x - cam, Math.max(56, y) - up, kind); };
+  const dust = (x, y, n, colour, force = 1) => { if (!o.clock) for (let i = 0; i < n; i++) bits.push({ x, y, vx: (rnd() - 0.5) * 120 * force, vy: -rnd() * 90 * force, t: clock(), life: 0.3 + rnd() * 0.35, colour: Array.isArray(colour) ? colour[i % colour.length] : colour, size: rnd() < 0.4 ? 3 : 2 }); };
+  const gain = (n) => { nerve = Math.max(0, Math.min(most, nerve + n)); };
+  const heal = (q, n) => { q.hp = Math.min(q.max, q.hp + Math.round(n)); pop(q, Math.round(n), 'heal'); o.sound?.chime?.(); show(); };
+  const tell = async (key) => { if (seen[key] || !o.says?.[key]) return; seen[key] = true; await o.says[key](b); };
+  const b = { heroes, foes, say: (who, ...l) => o.say(who, ...l), get over() { return over; }, heal };
+
+  /** Marks a press. Which beat it belongs to depends on when it came. `at` is the time of the press itself, not of the next frame */
+  function press(at = clock()) {
+    if (!act) return false; const i = act.beats.findIndex((q) => q.mark === undefined); if (i < 0) { const q = act.beats.at(-1); if (q.mark === 0 && !q.word && at - q.time < 0.42) { q.word = true; pop(q.on, 'Late', 'miss', 16); tally.off.push(at - q.time); } return true; }
+    const q = act.beats[i], d = at - q.time, before = act.beats[i - 1];
+    if (before?.mark === 0 && !before.word && at - before.time < 0.3 && d < -0.16) { before.word = true; pop(before.on, 'Late', 'miss', 16); return true; }
+    if (!windows || d < -Math.min(0.5, before ? (q.time - before.time) * 0.55 : 0.5)) return true;
+    const inside = ([a, z]) => d >= a && d <= z; q.off = d; q.pressed = at; q.mark = inside(windows.perfect) ? 2 : inside(windows.good) ? 1 : 0; if (q.mark === 0) q.word = d < 0 ? 'Early' : 'Late'; return true;
+  }
+  /** Works out one beat once its press is in: damage, words and noise */
+  function land(q, me, move, share) {
+    const mark = windows ? q.mark : 1, t = q.on, mine = !me.foe; if (q.off !== undefined) tally.off.push(q.off);
+    if (q.heal) { if (mark === 2) { gain(1); fx('perfect'); } pop(t, ['', 'Good', 'Perfect!'][mark], ['', 'good', 'perfect'][mark], 14); heal(t, t.max * move.heal * [0.75, 1, 1.35][mark]); tally[['missed', 'good', 'perfect'][mark]]++; return; }
+    if (mine) {
+      tally[['missed', 'good', 'perfect'][mark]]++; if (mark) learnt[move.key] = (learnt[move.key] ?? 0) + 1;
+      if (q.steal) { t.skip = true; t.stance = null; me.again = mark > 0; fx('steal'); pop(t, mark ? 'Stolen!' : 'Upstaged', mark ? 'perfect' : 'good', 8); if (mark === 2) gain(1); show(); return; }
+      let times = [1, RULES.good, RULES.perfect][mark]; if (t.away) times *= RULES.offBalance; const light = t.stance === 'brace' && move.kind !== 'heavy'; if (light) times *= 0.5;
+      const n = Math.max(1, Math.round(q.power * me.attack * times - t.defence / 2 * share)); t.hp = Math.max(0, t.hp - n); t.hurt = clock(); pop(t, n, mark === 2 ? 'big' : ''); fx(move.big ? 'slam' : 'hit'); if (move.big || mark === 2) shake = clock();
+      const [x, y] = [t.home[0], t.home[1] - (t.tall ?? 30) * 0.5]; dust(x, y, mark === 2 ? 18 : 7, mark === 2 ? ['#ffd23f', '#fffaf0', '#ff9a3f'] : '#fffaf0', mark === 2 ? 1.5 : 1); if (mark) { fx(mark === 2 ? 'perfect' : 'good'); pop(t, mark === 2 ? 'Perfect!' : 'Good', mark === 2 ? 'perfect' : 'good', 15); } else if (typeof q.word === 'string') pop(t, q.word, 'miss', 15);
+      if (mark === 2 && !act.paid) { act.paid = true; gain(1); show(); }
+      if (light && t.kind === 'hog' && !act.prickled) { act.prickled = true; const w = Math.max(1, Math.round(me.max * 0.05)); me.hp = Math.max(1, me.hp - w); pop(me, w, 'pain'); show(); }
+      if ((t.stance === 'brace' && move.kind === 'heavy') || (t.stance === 'windup' && move.kind === 'quick')) { t.stance = null; t.away = true; t.skip = true; act.broke = t; }
+    } else {
+      tally[['blockMissed', 'blockGood', 'blockPerfect'][mark]]++; if (mark) learnt[move.key] = (learnt[move.key] ?? 0) + 1; const times = [1, RULES.blockGood, RULES.blockPerfect][mark] * (t.guard ? 0.5 : 1), n = Math.max(1, Math.round((q.power * me.attack * (0.94 + rnd() * 0.12) - t.defence / 2 * share) * times)); t.hp = Math.max(0, t.hp - n); tally.taken += n; t.hurt = clock(); t.block = mark ? t.hurt : 0; pop(t, n, 'pain'); fx(mark ? 'block' : 'ouch'); if (!o.calm && (!mark || move.big)) shake = clock();
+      if (mark) { pop(t, mark === 2 ? 'Perfect!' : 'Good', mark === 2 ? 'perfect' : 'good', 15); if (mark === 2) { fx('perfect'); if (!act.paid) { act.paid = true; gain(1); } } dust(t.home[0] - 12, t.home[1] - 15, mark === 2 ? 14 : 6, ['#c4e2ff', '#fffaf0'], 1.2); } else { dust(t.home[0], t.home[1] - 14, 6, '#ff8a88'); if (typeof q.word === 'string') pop(t, q.word, 'miss', 15); }
+      show();
+    }
+  }
+  /** Plays one move from start to finish */
+  async function perform(me, key, move, on, extra = {}) {
+    const plan = move.plan({ me, on, home: me.home, W, rnd, cross: me.cross }), start = clock() + 0.06, first = plan.beats[0].at * B, zero = (o.onBeat ? o.onBeat(start + first) : start + first) - first; move = { ...move, key };
+    const total = plan.beats.length > 1 && !move.all ? plan.beats.length : 1; act = { me, plan, zero, move, ring: !!windows && (o.rings === 'Always' || (o.rings !== 'Never' && (learnt[key] ?? 0) < 2)), beats: plan.beats.map((q) => ({ ...q, time: zero + q.at * B, power: move.power * q.k * (extra.power ?? 1) })) }; const a = act;
+    if (o.auto) for (const q of a.beats) q.planned = o.auto(q.time, me, move);
+    const cues = (plan.cues ?? []).map(([at, n]) => ({ at: zero + at * B, n })).sort((x, y) => x.at - y.at), end = zero + plan.end * B + HOLD; let now;
+    while ((now = clock()) < end && !over) {
+      while (cues.length && cues[0].at <= now) { const c = cues.shift(); fx(c.n); if (['step', 'thud', 'slam'].includes(c.n)) dust(me.p.x ?? me.home[0], me.home[1], c.n === 'step' ? 2 : 7, '#d9c49a', 0.6); }
+      if (o.auto) for (const q of a.beats) if (q.planned != null && q.planned <= now) { const w = q.planned; q.planned = null; press(w); }
+      for (const q of a.beats) { if (q.done) continue; if (q.mark === undefined && now > q.time + (windows ? windows.good[1] : 0)) q.mark = 0; if (q.mark !== undefined && now >= q.time) { q.done = true; land(q, me, move, 1 / total); } break; }
+      await sleep(0.008);
+    }
+    me.p = {}; act = null; if (a.broke && a.broke.hp > 0) { fx('dizzy'); pop(a.broke, 'Off balance!', 'perfect', 6); await sleep(0.55); }
+  }
+  async function hero(me) {
+    turning = me; me.guard = false; me.bowing = false; show(); if (o.says?.stance && alive(foes).some((f) => f.stance)) await tell('stance');
+    const friend = heroes.find((h) => h !== me && h.last); let at = 0;
+    for (;;) {
+      if (over) return; const keys = KNOWS[me.id], n = Object.values(food).reduce((s, v) => s + v, 0);
+      const list = [...keys.map((k) => { const m = MOVES[k], copy = m.copy && friend ? MOVES[friend.last] : null; const cost = copy ? Math.max(0, copy.cost - 1) : m.cost; return { key: k, name: m.name, cost: cost || '', nerve: cost, text: m.copy ? (copy ? `Does what ${friend.name} just did: ${copy.name}.` : `Copies ${heroes.find((h) => h !== me)?.name ?? 'a friend'}’s last move. He hasn’t done one yet.`) : m.text, off: cost > nerve || (m.copy && !copy), why: m.copy && !copy ? 'There’s nothing to copy yet.' : 'Not enough Nerve. Perfect presses give you more.' }; }), { key: 'guard', name: 'Guard', text: 'Halves whatever hits him, and gives 1 Nerve.' }, { key: 'food', name: 'Food', text: n ? 'Eat something, or wake somebody up.' : 'There’s none left.', off: !n, why: 'There’s none left.' }];
+      at = await panel.choose(me.name, list, { start: at, two: true, me, nerve, foes, heroes, food, last: friend?.last }); if (over) return; const pick = list[at], key = pick.key;
+      if (key === 'guard') { me.guard = true; gain(1); show(); panel.message(`${me.name} waits and watches.`); await sleep(0.5); break; }
+      if (key === 'food') {
+        const have = Object.keys(food).filter((k) => food[k] > 0), i = await panel.choose('Food', have.map((k) => ({ name: `${FOOD[k].name} (${food[k]})`, text: FOOD[k].text, key: k })), { back: true, heroes }); if (i < 0) continue; const it = FOOD[have[i]], who = heroes.filter((h) => (it.wake ? h.hp <= 0 : h.hp > 0 && h.hp < h.max)); if (!who.length) { panel.message(it.wake ? 'Everybody’s awake.' : 'Nobody’s hurt.'); await sleep(0.9); continue; }
+        const j = await panel.choose('Who for?', who.map((h) => ({ name: h.name, text: `${h.hp} of ${h.max}` })), { back: true, heroes, aim: (k) => { aim = [who[k]]; } }); aim = null; if (j < 0) continue; food[have[i]]--; panel.message(`${who[j].name} has a ${it.name}.`); if (it.wake) who[j].next = me.next + 10 / who[j].speed; heal(who[j], it.wake ? who[j].max / 3 : it.heal); await sleep(0.6); break;
+      }
+      const own = MOVES[key], copied = own.copy ? friend.last : key, move = MOVES[copied], list2 = alive(foes); let on = list2;
+      if (move.self) on = [me]; else if (!move.all && list2.length > 0) { let i = 0; if (list2.length > 1 || (list2[0].stance && !seen.looked)) { i = await panel.choose(move.name, list2.map((f) => ({ name: f.name, foe: f, text: f.away ? 'Off balance. Everything hurts it more.' : f.stance ? `${f.she ? 'She' : 'It'}’s ${LOOKS[f.kind]?.[f.stance] ?? 'up to something.'}` : `${Math.ceil(f.hp / f.max * 4) > 3 ? 'Hardly hurt.' : f.hp > f.max * 0.5 ? 'Hurt a bit.' : f.hp > f.max * 0.25 ? 'Not looking well.' : 'Nearly done.'}` })), { back: true, move, aim: (k) => { aim = [list2[k]]; } }); aim = null; if (i < 0) continue; } on = [list2[i]]; }
+      if (o.says?.press) await tell('press'); if (over) return; gain(-pick.nerve); show(); panel.message(own.copy ? `${me.name} stands in: ${move.name}` : move.name); turning = null;
+      const power = own.copy ? friend.attack / me.attack : 1; me.again = false; if (!own.copy) me.last = key; await perform(me, copied, move, on, { power }); if (move.self) me.bowing = true;
+      if (me.again && alive(foes).length && !over) { panel.message(`${me.name} takes the turn as well!`); me.last = key; me.next -= 10 / me.speed; } break;
+    }
+    turning = null; show();
+  }
+  async function foe(me) {
+    me.turns++; if (me.skip) { me.skip = false; const its = me.she ? 'her' : 'its'; panel.message(me.away ? `${me.name} finds ${its} feet.` : `${me.name} has lost ${its} place.`); fx('dizzy'); await sleep(0.7); me.away = false; me.last = 'skip'; return; }
+    const what = (HABIT[me.kind] ?? (() => 'dash'))(me, rnd); if (what === 'brace' || what === 'windup') { me.stance = what; me.last = what; me.tense = clock(); fx(what === 'brace' ? 'curl' : 'charge'); panel.message(`${me.name} is ${LOOKS[me.kind][what]}`); await sleep(1.25); return; }
+    const move = FOES[what], up = alive(heroes), bow = up.find((h) => h.bowing), on = move.all ? up : [bow ?? up[Math.floor(rnd() * up.length)]]; if (o.says?.block) await tell('block'); if (over) return; panel.message(`${me.name} ${move.does.replace('@', on[0].name)}`); me.last = what; me.stance = null; await perform(me, what, move, on);
+  }
+  const queue = (n) => { const all = [...alive(heroes), ...alive(foes)].map((q) => ({ q, at: q.next, skip: q.skip })), out = []; while (out.length < n && all.length) { all.sort((x, y) => x.at - y.at); const f = all[0]; out.push({ q: f.q, skip: f.skip }); f.skip = false; f.at += 10 / f.q.speed; } return out; };
+  let order = [];
+  const done = (async () => {
+    show(); order = queue(7); await sleep(0.7); await tell('start');
+    while (!over && alive(foes).length && alive(heroes).length) {
+      const q = [...alive(heroes), ...alive(foes)].sort((x, y) => x.next - y.next)[0]; order = queue(7); tally.rounds++; await (q.foe ? foe(q) : hero(q)); if (over) return null; q.next += 10 / q.speed; order = queue(7);
+      const boss = foes.find((f) => f.boss); if (boss && !boss.cross && boss.hp > 0 && boss.hp <= boss.max * 0.5) { boss.cross = true; boss.stance = null; await tell('half'); } if (over) return null;
+      if (!o.clock) await sleep(0.12);
+    }
+    if (over) return null; const won = alive(heroes).length > 0; panel.message(''); if (won) { for (const h of alive(heroes)) h.cheer = clock(); await sleep(0.6); await tell('end'); } await sleep(0.5); act = null; return { won, hp: Object.fromEntries(heroes.map((h) => [h.id, Math.max(won ? 1 : 0, h.hp)])), food, kneel: 0, tally, nerve, learnt };
+  })();
+
+  // ---- Drawing ------------------------------------------------------------------------------------
+  function place(w, h) {
+    W = w; floor = h - panel.height(); const small = W < 260, k = small ? 0.66 : floor < 175 ? 0.82 : 1, key = `${W}x${h}x${floor}`; if (key === shape) return; shape = key; back = backdrop(o.place ?? 'field', W + 36, floor + 10); const room = floor * 0.36, n = foes.length;
+    foes.forEach((f) => { f.k = k * (f.scale ?? 1); ready(f.kind, f.k); const img = picture(f.kind, 'stand', f.k); f.wide = Math.round(img.width * (f.kind === 'goose' ? 0.6 : 0.92)); f.tall = img.height; const one = n === 1; f.home = [Math.round(W * (one ? (small ? 0.25 : 0.27) : small ? 0.17 + (f.i % 2) * 0.17 : 0.2 + (f.i % 2) * 0.13)), Math.round(floor - (one ? 14 + room * 0.22 : 12 + (n - 1 - f.i) * room / Math.max(1, n - 1)))]; });
+    heroes.forEach((q) => { q.tall = 30; q.home = [Math.round(W * (small ? 0.7 : 0.7) + q.i * (small ? 22 : 34)), Math.round(floor - 18 - q.i * Math.min(34, room * 0.62))]; });
+  }
+  function blade(g, id, p) { const a = (p.sword - 90) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), hand = [-6 - (p.reach ?? 0), 0], long = id === 'corvin' ? 19 : 16; for (const [w, c] of [[id === 'corvin' ? 3 : 5, INK], [id === 'corvin' ? 1 : 3, '#e4ecf6'], [1, '#fffaf0']]) { g.fillStyle = c; for (let i = w > 3 ? -2 : 0; i <= long + (c === INK ? 1 : 0); i++) g.fillRect(Math.round(hand[0] + dx * i - w / 2), Math.round(hand[1] + dy * i - w / 2), w, w); } g.fillStyle = '#ffd23f'; g.fillRect(Math.round(hand[0] - 2), Math.round(hand[1] - 2), 4, 4); }
+  function draw(g, _time) {
+    const [w, h] = o.view(), t = clock(); g.imageSmoothingEnabled = false; panel.fit?.(); place(w, h);
+    for (const q of [...heroes, ...foes]) q.p = {};
+    let focus = 0; if (act) { const { me, plan, zero, beats } = act, end = beats.at(-1).time, tt = t <= end ? t : Math.max(end, t - HOLD), k = (tt - zero) / B; plan.pose(Math.max(0, k), me.p); me.p.x ??= me.home[0]; me.p.y ??= me.home[1]; focus = (me.p.x < -10 || me.p.x > w + 10 ? 0 : ((me.p.x - w / 2) / w) * 26) * (o.calm ? 0 : 1); if (me.p.trail && Math.floor(t * 40) % 2 === 0) ghosts.push({ q: me, p: { ...me.p }, t }); }
+    cam += (Math.max(-15, Math.min(15, focus)) - cam) * 0.09; const c = Math.round(cam), s = !o.calm && t - shake < 0.26 ? Math.round(Math.sin(t * 75) * 4 * (1 - (t - shake) / 0.26)) : 0;
+    g.fillStyle = INK; g.fillRect(0, 0, w, h); g.save(); g.translate(-c, s); g.drawImage(back, -18, 0); if (act?.me.p.light || act?.me.p.shine) { g.globalAlpha = 0.45; g.fillStyle = '#120a2a'; g.fillRect(-20, -8, w + 40, floor + 20); g.globalAlpha = 0.28; g.fillStyle = '#ffe9a0'; const x = Math.round(act.me.p.x), y = Math.round(act.me.p.y); if (act.me.p.light) { g.beginPath(); g.moveTo(x - 5, -10); g.lineTo(x + 5, -10); g.lineTo(x + 25, y); g.lineTo(x - 25, y); g.fill(); } g.globalAlpha = 1; }
+    const pad = (x, y, r, a = 0.32) => { g.globalAlpha = a; g.fillStyle = '#14103a'; for (let j = -3; j <= 3; j++) { const u = Math.round(Math.sqrt(1 - (j / 3.5) ** 2) * r); g.fillRect(Math.round(x) - u, Math.round(y) + j, u * 2, 1); } g.globalAlpha = 1; };
+    const one = (q, p, ghost) => {
+      const down = q.hp <= 0, gone = q.foe && down ? (t - q.hurt) / FALL : 0; if (gone >= 1) return; const jolt = q.hurt && t - q.hurt < 0.28 && !ghost ? Math.round(Math.sin(t * 60) * 3 * (1 - (t - q.hurt) / 0.28)) : 0, knock = q.hurt && t - q.hurt < 0.24 && !ghost && !p.x ? Math.sin((t - q.hurt) / 0.24 * Math.PI) * (q.foe ? -7 : 7) : 0; let x = (p.x ?? q.home[0]) + jolt + knock, y = p.y ?? q.home[1], z = p.z ?? 0, img, sx = p.sx ?? 1, sy = p.sy ?? 1, r = p.r ?? 0, up = 0;
+      if (q.foe) { img = picture(q.kind, q.away ? 'dizzy' : p.pose ?? (q.stance === 'brace' ? 'ball' : q.stance === 'windup' && q.kind === 'goose' ? 'up' : 'stand'), q.k); if (!p.x) { const v = Math.sin(t * 2.4 + q.i * 1.7); sy *= 1 + v * 0.018; if (q.stance === 'windup') { x += Math.round(Math.sin(t * 38)); if (q.kind !== 'goose') { sy *= 0.76; sx *= 1.12; } } if (q.stance === 'brace') x += Math.sin(t * 24) > 0.8 ? 1 : 0; if (q.away) r = Math.sin(t * 4) * 0.08 + 0.1; } if (gone) { sy *= 1 - gone; sx *= 1 + gone * 0.4; } if (p.flip) sx = -sx; }
+      else {
+        const pics = q.pics, wing = p.up && pics.up; img = down ? pics.side[0] : wing ? pics.up : p.arms ? pics.front[1 + (Math.floor(t * 9) % 2)] : pics.side[p.f ?? 0]; if (q.cheer) { img = pics.up && Math.floor((t - q.cheer) * 3) % 2 === 0 ? pics.up : pics.front[0]; z += Math.abs(Math.sin((t - q.cheer) * 7 + q.i)) * 7; } if (down) { r = Math.PI / 2; up = -9; } else if (!p.x && !q.cheer) { if (q === turning) { x -= 9; } if (q.guard) sy *= 0.93; if (q.block && t - q.block < 0.22) { x += 4; sx *= 0.94; } if (q.hp < q.max / 3) { sy *= 0.86 + Math.sin(t * 5) * 0.02; } else sy *= 1 + Math.sin(t * 2.6 + q.i) * 0.012; } if (p.flip) sx = -sx; if (p.flipx !== undefined) sx *= Math.abs(p.flipx) < 0.15 ? 0.15 : p.flipx;
+      }
+      if (ghost) { const a = 0.34 * (1 - (t - ghost) / 0.16); if (a <= 0) return; g.globalAlpha = a; img = flat(img, q.foe ? '#fffaf0' : q.id === 'tam' ? '#ffb35c' : '#8f9bf0'); } else if (p.shadow !== 0) pad(x, y - 1, Math.max(4, (q.foe ? img.width * 0.4 : 9) * (1 - Math.min(0.6, z / 130))), 0.32 * (1 - gone));
+      const W2 = img.width / 2, H2 = q.foe ? img.height : 27, mid = r ? H2 * 0.5 : 0; g.save(); g.translate(Math.round(x), Math.round(y - z - mid - up)); if (r) g.rotate(r); if (sx !== 1 || sy !== 1) g.scale(sx, sy); if (gone) g.globalAlpha = 1 - gone; const ox = q.foe ? -W2 : -13, oy = -H2 + mid;
+      g.drawImage(img, Math.round(ox), Math.round(oy)); if (!ghost && q.hurt && t - q.hurt < (q.foe ? 0.07 : 0.06)) g.drawImage(flat(img, q.foe ? '#ffffff' : q.block === q.hurt ? '#c4e2ff' : '#ff8a88'), Math.round(ox), Math.round(oy)); if (p.sword != null && !q.foe && !ghost) { g.translate(0, mid - 11); blade(g, q.id, p); } if (q.crown) g.drawImage(crown(), -8, Math.round(oy) - 3); g.restore(); g.globalAlpha = 1;
+      if (ghost) return; const top = Math.round(y - z - (q.foe ? img.height * (q.stance === 'windup' ? sy : 1) : 30));
+      if (p.trail && p.sword != null && act) { const near = act.beats.find((v) => Math.abs(t - v.time) < 0.1); if (near && !['flourish'].includes(act.move.key) && q.id === 'tam') { const u = (t - near.time + 0.1) / 0.2; g.strokeStyle = '#fffaf0'; for (const [rad, wd] of [[25, 4], [21, 2]]) { g.lineWidth = Math.max(1, wd * (1 - u * 0.6)); g.beginPath(); g.arc(x - 6, y - z - 12, rad, -1.9 - u * 0.5, -3.7 - u * 0.4, true); g.stroke(); } } }
+      if (p.mark) { g.fillStyle = INK; g.fillRect(Math.round(x) - 5, top - 13, 11, 13); g.fillStyle = '#ffd23f'; for (const [a, d, u, v] of [[-3, -11, 6, 2], [1, -9, 2, 3], [-1, -6, 2, 2], [-1, -3, 2, 2]]) g.fillRect(Math.round(x) + a, top + d, u, v); }
+      if (q.away) for (let i = 0; i < 3; i++) { const a = t * 4 + i * 2.1; g.fillStyle = i ? '#ffd23f' : '#fffaf0'; g.fillRect(Math.round(x + Math.cos(a) * 15), Math.round(top + (q.kind === 'goose' ? 30 : 4) + Math.sin(a) * 4), 3, 3); }
+      if (q.stance === 'brace') badge(g, Math.round(x), top - 8, 'brace', t); if (q.stance === 'windup') badge(g, Math.round(x) - (top < 40 ? 48 : 0), Math.max(46, top - 8), 'windup', t);
+      if (q.guard) { g.fillStyle = '#c4e2ff'; g.fillRect(Math.round(x) - 16, y - 23, 2, 17); g.fillRect(Math.round(x) - 17, y - 20, 1, 11); } if (q.bowing) { g.fillStyle = '#ffe9a0'; g.globalAlpha = 0.6 + Math.sin(t * 5) * 0.2; for (let i = 0; i < 4; i++) g.fillRect(Math.round(x) - 13 + i * 8, y - 6 - Math.round((t * 14 + i * 9) % 24), 2, 2); g.globalAlpha = 1; }
+      if (aim?.includes(q)) { const Y = Math.max(28, top - 11) + (Math.sin(t * 8) > 0 ? 1 : 0), X = Math.round(x); g.fillStyle = INK; for (let i = 0; i < 6; i++) g.fillRect(X - 7 + i, Y + i, 14 - i * 2, 2); g.fillStyle = '#ffd23f'; for (let i = 0; i < 5; i++) g.fillRect(X - 5 + i, Y + i, 10 - i * 2, 1); }
+    };
+    while (ghosts.length && t - ghosts[0].t > 0.16) ghosts.shift(); for (const u of ghosts) one(u.q, u.p, u.t);
+    [...foes, ...heroes].sort((a, z) => (a.p.y ?? a.home[1]) - (z.p.y ?? z.home[1]) || (act?.me === a ? 1 : -1)).forEach((q) => one(q, q.p));
+    if (act?.me.p.gust) { const x = act.me.p.gust; for (let i = 0; i < 22; i++) { const u = (i * 37 % 22) / 22, X = Math.round(x - i * 2.6 + Math.sin(t * 9 + i) * 3), Y = Math.round(floor - 16 - u * floor * 0.42); g.globalAlpha = 0.85 - i * 0.03; g.fillStyle = i % 4 === 0 ? '#ffffff' : '#dff2ff'; g.fillRect(X, Y, i % 4 === 0 ? 4 : 15 - (i % 5) * 2, i % 4 === 0 ? 3 : 1); } g.globalAlpha = 1; }
+    if (act?.ring) for (const q of act.beats.filter((v, i, l) => v.mark === undefined && l.findIndex((u) => u.mark === undefined && u.on === v.on) === i)) { const d = q.time - t; if (d < -0.02 || d > 0.62 || q.mark !== undefined) continue; const x = q.on.home[0], y = q.on.home[1] - (q.on.tall ?? 30) * 0.5, near = d < 0.13; g.globalAlpha = Math.min(1, (0.62 - d) * 5); for (const [rad, wd, col] of [[13, 4, INK], [13, 2, near ? '#ffd23f' : '#fffaf0'], [13 + d * 62, 4, INK], [13 + d * 62, 2, near ? '#ffd23f' : '#8fd8ff']]) { g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); g.arc(x, y, rad, 0, 7); g.stroke(); } g.globalAlpha = 1; }
+    for (const m of bits) { const a = t - m.t; if (a > m.life) continue; g.globalAlpha = 1 - (a / m.life) ** 2; g.fillStyle = m.colour; g.fillRect(Math.round(m.x + m.vx * a), Math.round(m.y + m.vy * a + 190 * a * a), m.size, m.size); } g.globalAlpha = 1; while (bits.length && t - bits[0].t > 0.8) bits.shift(); g.restore();
+    line(g, w, t);
+  }
+  /** What a stance looks like from a distance: a shield, or steam */
+  function badge(g, x, y, kind, t) { if (kind === 'brace') { g.fillStyle = INK; g.fillRect(x - 6, y - 7, 12, 9); g.fillRect(x - 4, y + 2, 8, 3); g.fillRect(x - 2, y + 5, 4, 2); g.fillStyle = '#8fd8ff'; g.fillRect(x - 5, y - 6, 10, 7); g.fillRect(x - 3, y + 1, 6, 3); g.fillRect(x - 1, y + 4, 2, 2); g.fillStyle = '#fffaf0'; g.fillRect(x - 4, y - 5, 3, 5); } else { const u = Math.sin(t * 10) > 0 ? 1 : 0; for (const d of [-5, 2]) { g.fillStyle = INK; g.fillRect(x + d - 1, y - 10 - u, 5, 14); g.fillStyle = '#ff5a48'; g.fillRect(x + d, y - 9 - u, 3, 7); g.fillRect(x + d, y - u, 3, 3); } } }
+  const heads = new Map();
+  function headOf(q) { if (heads.has(q)) return heads.get(q); const c = make(18, 16), g = c.getContext('2d'); if (q.kind === 'goose') g.drawImage(picture('goose', 'stand', 0.36), -21, 1); else if (q.foe) { const img = picture(q.kind, 'stand', Math.min(0.4, 17 / q.wide * q.k)); g.drawImage(img, Math.round(9 - img.width / 2), Math.round(8.5 - img.height / 2)); } else g.drawImage(q.pics.front[0], 4, q.id === 'corvin' ? 1 : 1, 18, 16, 0, 1, 18, 16); heads.set(q, c); return c; }
+  /** Who goes next, along the top */
+  function line(g, w) { const n = order.length, x0 = Math.round(w / 2 - n * 11.5); order.filter(({ q }) => q.hp > 0).forEach(({ q, skip }, i) => { const x = x0 + i * 23, y = 5; g.fillStyle = INK; g.fillRect(x, y, 22, 20); g.fillStyle = i === 0 ? '#ffd23f' : '#c3c6da'; g.fillRect(x + 1, y + 1, 20, 18); g.fillStyle = q.foe ? '#8c3a52' : '#4a55ae'; g.fillRect(x + 2, y + 2, 18, 16); if (skip) g.globalAlpha = 0.35; g.drawImage(headOf(q), x + 2, y + 2); g.globalAlpha = 1; }); }
+  return { draw, done, press, get acting() { return !!act; }, get state() { return { nerve, act, heroes, foes }; }, stop: () => { over = true; panel.close?.(); } };
+}

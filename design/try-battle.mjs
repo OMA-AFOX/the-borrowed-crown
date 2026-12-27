@@ -1,0 +1,24 @@
+// Plays the two test battles thousands of times, with the real rules and real timing, and nobody watching. Run: node design/try-battle.mjs
+// A player is how far off the beat they usually are (seconds), how often they don't press at all, and whether they use their heads.
+// The art draws itself as it loads, so it gets a canvas that swallows everything
+const nothing = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'data' ? new Uint8ClampedArray(4e6) : k === Symbol.iterator ? undefined : nothing), set: () => true, apply: () => nothing }); globalThis.document ??= { createElement: () => ({ width: 1, height: 1, append() {}, getContext: () => nothing }) };
+const { fight } = await import('../battle/arena.js'), { setUp } = await import('../battle/tests.js'), { MOVES } = await import('../battle/moves.js');
+const PLAYERS = { 'never presses': { sd: 9, off: 1, wise: 0.5 }, 'new to it': { sd: 0.13, off: 0.15, wise: 0.4 }, average: { sd: 0.075, off: 0.06, wise: 0.7 }, good: { sd: 0.045, off: 0.02, wise: 0.9 }, 'very good': { sd: 0.025, off: 0, wise: 1 } };
+let seed = 11; const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296), bell = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.283 * rnd());
+/** Picks from the menus the way a person might */
+function brain(p, uses) {
+  let plan = null;
+  return { height: () => 0, close() {}, rows() {}, message() {}, pop() {}, async choose(title, options, { me, nerve, foes, heroes, food, move } = {}) {
+    if (title === 'Food') return Math.max(0, options.findIndex((q) => q.key === (heroes.some((h) => h.hp <= 0) && food2(options, 'egg') ? 'egg' : 'bun'))); if (title === 'Who for?') return options.map((q, i) => [Number(q.text.split(' ')[0]), i]).sort((a, b) => a[0] - b[0])[0][1];
+    if (move) { const l = options.map((q, i) => ({ f: q.foe, i })); return (l.find((q) => plan && q.f === plan) ?? l.sort((a, b) => a.f.hp - b.f.hp)[0]).i; }
+    const up = foes.filter((f) => f.hp > 0), has = (k) => { const i = options.findIndex((q) => q.key === k); return i >= 0 && !options[i].off ? i : -1; }, take = (k, on) => { plan = on ?? null; uses[k] = (uses[k] ?? 0) + 1; return has(k); }; plan = null;
+    if (heroes.some((h) => h.hp <= 0) && food.egg && has('food') >= 0) return take('food'); if (heroes.some((h) => h.hp > 0 && h.hp < h.max * 0.34) && food.bun && has('food') >= 0) return take('food');
+    if (rnd() < p.wise) { const wind = up.find((f) => f.stance === 'windup'), brace = up.find((f) => f.stance === 'brace'); if (wind) for (const k of me.id === 'tam' ? ['quick'] : ['flourish']) if (has(k) >= 0) return take(k, wind); if (brace && has('hands') >= 0) return take('hands', brace); if (up.length > 1 && has('swoop') >= 0) return take('swoop'); if (me.id === 'tam' && has('standin') >= 0 && !options[has('standin')].text.includes('Bow')) return take('standin'); if (nerve > 6 && has('steal') >= 0 && up[0].boss) return take('steal'); if (nerve > 4 && has('hands') >= 0) return take('hands'); if (has('flourish') >= 0 && nerve > 1) return take('flourish'); }
+    const free = options.map((q, i) => ({ q, i })).filter(({ q }) => !q.off && !['guard', 'food', 'bow'].includes(q.key)); const c = rnd() < 0.5 ? free[0] : free[Math.floor(rnd() * free.length)]; uses[c.q.key] = (uses[c.q.key] ?? 0) + 1; return c.i;
+  } };
+}
+const food2 = (l, k) => l.some((q) => q.key === k);
+async function once(id, p, uses) { let now = 0; const f = fight({ ...setUp(id), view: () => [480, 270], panel: brain(p, uses), clock: () => now, sleep: async (s) => { now += Math.max(0.004, s); }, rnd, auto: (t) => (rnd() < p.off ? null : t + bell() * p.sd), rings: 'Never', timing: p.timing }); const r = await f.done; return { ...r, now }; }
+const N = Number(process.argv[2] ?? 300); void MOVES;
+for (const id of ['sprats', 'goose']) { console.log(`\n${id}`); for (const [name, p] of Object.entries(PLAYERS)) { const uses = {}; let win = 0, left = 0, turns = 0, bun = 0, secs = 0, per = 0, all = 0; for (let i = 0; i < N; i++) { const r = await once(id, p, uses), s = setUp(id); win += r.won; turns += r.tally.rounds; secs += r.now; if (r.won) { left += s.heroes.reduce((n, h) => n + r.hp[h.id] / h.max, 0) / 2; } bun += s.food.bun - r.food.bun; per += r.tally.perfect + r.tally.blockPerfect; all += r.tally.perfect + r.tally.blockPerfect + r.tally.good + r.tally.blockGood + r.tally.missed + r.tally.blockMissed; }
+  console.log(name.padEnd(14), `wins ${Math.round(win / N * 100)}%`.padEnd(11), `health left ${win ? Math.round(left / win * 100) : 0}%`.padEnd(18), `turns ${(turns / N).toFixed(1)}`.padEnd(12), `buns ${(bun / N).toFixed(1)}`.padEnd(10), `action ${Math.round(secs / N)}s`.padEnd(12), `perfect ${Math.round(per / all * 100)}%`.padEnd(13), Object.entries(uses).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / N).toFixed(1)}`).join(', ')); } }

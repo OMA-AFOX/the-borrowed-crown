@@ -12,6 +12,13 @@
 | 4 | All of it | `world/act4/`: `hub` (the map, what's open, what happens after each chapter), `skerry` (Juniper), `brack` (Mortimer), `fort` (Ottoline), `archive` (Pim), `still` (Hesper), `harrow` (Tam), `dark` (Corvin inside the crown, six scenes), `after` (the old towns again, three islands, the Souldier's field) |
 | 5 | Up to the last door | `world/act5/vell.js`: Vell, the dinner table, the six rooms. **Not made:** the throne, Morrow, and everything after |
 
+**The test battle** (27 December 2026) is at `fight.html`, a page of its own that nothing links to: Tam and Corvin against an ordinary group, and against Mercy the goose. It's step 3 of the spec, begun. Arthur plays it and says what he'd change **before** it goes into the game. He agreed this order: the battle, then one whole dungeon, then the story after the demo, then the ending with him, and only then long runs without him.
+
+- `battle/arena.js` is the battle. It takes and gives back what `standin.js` does, so it can replace it. `battle/moves.js` has every move and enemy attack, timed in beats of the music. `battle/poses.js` has enemy drawings that move. `battle/tests.js` has the two fights and their numbers.
+- Only Tam, Corvin and three enemies are done. Kneel, Food out of battle, the others and the rest of the enemies are not.
+- `node design/try-battle.mjs` plays both fights hundreds of times with the real rules, for five kinds of player. `python3 design/play_battle.py` plays the page with real keys and taps.
+- Stand In costs one Nerve less than what it copies. Without that, he could steal every turn for nothing.
+
 **Next**
 
 1. Arthur plays what's here and says what he'd change.

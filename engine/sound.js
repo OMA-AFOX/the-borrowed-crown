@@ -1,5 +1,5 @@
 // A tiny 16-bit orchestra. A tune is { beat, parts: [{ play: 'flute', volume, notes: 'G4:1 -:2 ...' }] }, where the number is beats.
-let ctx, out, tune = null, timer, on = true;
+let ctx, out, tune = null, timer, on = true, began = 0;
 try { on = localStorage.getItem('borrowed-crown-music') !== 'off'; } catch {}
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const pitch = (n) => 440 * 2 ** ((STEP[n[0]] + (n.includes('#') ? 1 : 0) - (n.includes('b') ? 1 : 0) + (Number(n.at(-1)) - 4) * 12 - 9) / 12);
@@ -21,10 +21,11 @@ function voice(kind, f, at, len, vol) {
 }
 export function play(t) {
   if (tune === t) return; tune = t; clearInterval(timer); if (!t || !on || !ctx) return;
-  const parts = t.parts.map((p) => ({ ...p, i: 0, at: ctx.currentTime + 0.15, list: p.notes.trim().split(/\s+/).map((n) => { const [a, b] = n.split(':'); return { f: a === '-' ? null : a.split('+').map(pitch), len: Number(b) * t.beat }; }) }));
+  began = ctx.currentTime + 0.15;
+  const parts = t.parts.map((p) => ({ ...p, i: 0, at: began, list: p.notes.trim().split(/\s+/).map((n) => { const [a, b] = n.split(':'); return { f: a === '-' ? null : a.split('+').map(pitch), len: Number(b) * t.beat }; }) }));
   const ahead = () => { for (const p of parts) while (p.at < ctx.currentTime + 0.5) { const n = p.list[p.i]; if (n.f) for (const f of n.f) voice(p.play, f, p.at, n.len, p.volume); p.at += n.len; p.i = (p.i + 1) % p.list.length; } };
   // If the tab was asleep, pick the tune up again together instead of rushing to catch up
-  timer = setInterval(() => { const late = ctx.currentTime - Math.min(...parts.map((p) => p.at)); if (late > 1) parts.forEach((p) => { p.at += late + 0.1; }); ahead(); }, 120); ahead();
+  timer = setInterval(() => { const late = ctx.currentTime - Math.min(...parts.map((p) => p.at)); if (late > 1) { parts.forEach((p) => { p.at += late + 0.1; }); began += late + 0.1; } ahead(); }, 120); ahead();
 }
 export function stop() { clearInterval(timer); tune = null; }
 export function toggle(t) { on = !on; try { localStorage.setItem('borrowed-crown-music', on ? 'on' : 'off'); } catch {} clearInterval(timer); tune = null; if (on) play(t); return on; }
@@ -33,3 +34,23 @@ export function blip(f = 440, vol = 0.05, len = 0.03) { if (!ctx || !on) return;
 export const door = () => { blip(180, 0.12, 0.07); setTimeout(() => blip(120, 0.12, 0.1), 80); };
 export const chime = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => blip(f, 0.09, 0.16), i * 85));
 export const quack = () => { blip(420, 0.12, 0.07); setTimeout(() => blip(330, 0.12, 0.12), 60); };
+
+/** The first moment at or after `at` (seconds, on the page's clock) that falls on a beat of the music, as it's heard and not as it's sent. Timed presses use it, so blows land with the drum */
+export function onBeat(at) {
+  if (!ctx || !on || !tune || ctx.state !== 'running') return at; const s = ctx.getOutputTimestamp?.(), page = performance.now() / 1000, heard = s?.performanceTime > 0 ? s.contextTime + (page - s.performanceTime / 1000) : ctx.currentTime - (ctx.outputLatency || 0);
+  const first = page + (began - heard), n = Math.ceil((at - first) / tune.beat - 0.01); return first + n * tune.beat;
+}
+let hiss;
+/** Noise through a filter that slides from one pitch to another: whooshes, thuds, hisses */
+function rush(from, to, len, vol, q = 1, wait = 0, kind = 'bandpass') {
+  if (!hiss) { hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + wait; n.buffer = hiss; n.loop = true; f.type = kind; f.Q.value = q; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); n.connect(f).connect(g).connect(out); n.start(t); n.stop(t + len + 0.02);
+}
+function slide(type, from, to, len, vol, wait = 0) { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + wait; o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + 0.02); }
+const FX = {
+  whoosh: () => rush(500, 2600, 0.2, 0.35), swoop: () => rush(300, 3000, 0.45, 0.4), hit: () => { rush(1800, 300, 0.13, 0.7); slide('sine', 190, 60, 0.14, 0.7); }, slam: () => { rush(900, 90, 0.35, 0.9); slide('sine', 130, 34, 0.4, 0.95); },
+  perfect: () => [1319, 1976, 2637].forEach((f, i) => slide('triangle', f, f, 0.24, 0.2, i * 0.045)), good: () => slide('triangle', 988, 988, 0.14, 0.18), block: () => { slide('square', 1400, 1250, 0.16, 0.12); slide('triangle', 2100, 1900, 0.26, 0.18); rush(4000, 2500, 0.06, 0.35); },
+  ouch: () => { rush(900, 200, 0.16, 0.6); slide('square', 210, 90, 0.15, 0.1); }, step: () => rush(700, 300, 0.05, 0.18), thud: () => { slide('sine', 120, 50, 0.13, 0.6); rush(500, 150, 0.09, 0.35); }, hop: () => slide('triangle', 260, 520, 0.12, 0.14),
+  hiss: () => rush(5200, 3600, 0.3, 0.4, 0.7), honk: () => { slide('sawtooth', 330, 290, 0.2, 0.2); slide('square', 495, 430, 0.2, 0.09); }, flap: () => rush(320, 900, 0.16, 0.5, 0.8), curl: () => rush(300, 1300, 0.5, 0.25, 2), charge: () => slide('sawtooth', 70, 210, 0.55, 0.12), dizzy: () => [700, 560, 640, 500].forEach((f, i) => slide('triangle', f, f * 0.8, 0.12, 0.14, i * 0.09)), fall: () => slide('triangle', 500, 70, 0.5, 0.2), steal: () => [660, 880, 1109, 1319].forEach((f, i) => slide('square', f, f, 0.07, 0.07, i * 0.05)),
+};
+export function sfx(name) { if (ctx && on) FX[name]?.(); }
