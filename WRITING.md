@@ -25,4 +25,6 @@ Arthur played the demo on Christmas Eve 2026 and said the feel was right but the
 - **"You'll be in the wings?" "I'm always there."**
 - **The Miller's Three Regrets:** an old miller on his last night has to say the three things he's sorry for, so that his wife's ghost can take him home. The third page was blank. Corvin says, "It had started. It was right behind me, singing. And I never turned round."
 
-**Not to be changed without Arthur:** nothing about the ending, and never a past for the Souldier.
+**The ending** is in [ENDING.md](ENDING.md). Arthur trusted it to us and was told what it is.
+
+**Not to be changed without Arthur:** never a past for the Souldier.
