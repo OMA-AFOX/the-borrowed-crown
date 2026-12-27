@@ -4,7 +4,9 @@ const nothing = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimi
 const { fight } = await import('../battle/arena.js'), { company, foes, gains } = await import('../battle/act1.js'), { FOOD, needs, sheet } = await import('../battle/people.js'), { ROUTE } = await import('./act1-route.mjs');
 let seed = 5; const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296), bell = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.283 * rnd());
 const SKILL = { 'never presses': { sd: 9, off: 1, wise: 0.5 }, 'new to it': { sd: 0.13, off: 0.15, wise: 0.4 }, average: { sd: 0.075, off: 0.06, wise: 0.7 }, good: { sd: 0.045, off: 0.02, wise: 0.9 } };
-const HOW = { 'fights everything': () => true, 'skips a third': (q) => q.must || rnd() < 0.66, 'dodges most': (q) => q.must || (q.tight && rnd() < 0.5) };
+const HOW = { 'fights everything': () => true, 'skips a third': (q) => q.must || rnd() < 0.66, 'dodges most': (q) => q.must || (q.tight && rnd() < 0.5), 'only the forced fights': (q) => q.must };
+// `nofree` leaves out the levels the story gives you, to see what they're worth
+const FREE = !process.argv.includes('nofree');
 /** Picks from the menus the way a person might */
 function brain(p, uses) {
   let plan = null;
@@ -34,7 +36,7 @@ for (const [how, wants] of Object.entries(HOW)) for (const [skill, p] of Object.
   for (let i = 0; i < N; i++) {
     const f = { level: 1, xp: 0, coins: 0, bag: { bun: 2, pasty: 1 }, hp: {} };
     for (const [j, q] of ROUTE.entries()) {
-      const w = rows[j]; w.level += f.level; w.came++; if (q.set) Object.assign(f, q.set); if (q.level) f.level = Math.max(f.level, q.level); if (q.rest) f.hp = {}; if (q.find && wants({})) for (const [k, n] of Object.entries(q.find)) k === 'coins' ? (f.coins += n) : (f.bag[k] = (f.bag[k] ?? 0) + n);
+      const w = rows[j]; w.level += f.level; w.came++; if (q.set) Object.assign(f, q.set); if (q.level && FREE) f.level = Math.max(f.level, q.level); if (q.rest) f.hp = {}; if (q.find && wants({})) for (const [k, n] of Object.entries(q.find)) k === 'coins' ? (f.coins += n) : (f.bag[k] = (f.bag[k] ?? 0) + n);
       if (q.shop) { for (const [k, want] of [['egg', 2], ['pasty', 5], ['bun', 3]]) while ((f.bag[k] ?? 0) < want && f.coins >= FOOD[k].cost + (q.save ?? 0)) { f.coins -= FOOD[k].cost; f.bag[k] = (f.bag[k] ?? 0) + 1; } }
       if (!q.ids || !wants(q)) continue; const ids = Object.fromEntries(Object.keys(sheet(f, 'tam')).map((k) => [k, 0])); void ids;
       const health = (l) => l.reduce((n, h) => n + h.hp / h.max, 0) / l.length; let r; for (let go = 0; go < 6; go++) { const c = company(f, q.team); w.before += health([...c.on, ...c.wings]); w.n++; r = await play(f, q, p, uses); w.turns += r.tally.rounds; w.secs += r.now; end.secs += r.now; if (r.won) break; w.lost++; end.lost++; f.hp = {}; }
