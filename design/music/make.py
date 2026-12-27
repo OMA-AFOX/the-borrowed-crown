@@ -61,7 +61,7 @@ def record(name):
     lvl=np.sqrt(sosfilt(butter(1,6,'low',fs=RATE,output='sos'),(mix**2).mean(1)).clip(1e-9)); ref=np.sqrt((mix**2).mean()); gain=np.minimum(1,(ref*1.25/lvl))**0.35; mix*=gain[:,None]; mix*=0.17/np.sqrt((mix**2).mean()); mix=np.tanh(mix*1.05)*0.93
     if p.get('once'): f=int(3*RATE); mix[-f:]*=np.linspace(1,0,f)[:,None]
     else: # The jump back happens a little way into the loop, where both sides are the same bar, and the join is blended
-        a,b,f=int(round((intro+seam)*RATE)),int(round((intro+loop+seam)*RATE)),int(.06*RATE); k=np.linspace(0,1,f)[:,None]; mix[b-f:b]=mix[b-f:b]*(1-k)+mix[a-f:a]*k; mix[b:b+int(.2*RATE)]=mix[a:a+int(.2*RATE)]; mix=mix[:b+int(.2*RATE)]
+        a,b,f=int(round((intro+seam)*RATE)),int(round((intro+loop+seam)*RATE)),int(.12*RATE); g=int(.08*RATE); k=(0.5-0.5*np.cos(np.linspace(0,np.pi,f)))[:,None]; B,A=b-g,a-g; mix[B-f:B]=mix[B-f:B]*(1-k)+mix[A-f:A]*k; mix[B:b+int(.2*RATE)]=mix[A:a+int(.2*RATE)] # finished well before the jump, because an mp3 can start a few hundredths late; mix=mix[:b+int(.2*RATE)]
     out=f'{ROOT}/music/recorded/{name}.mp3'; tmp=f'/tmp/{name}.wav'; wavfile.write(tmp,RATE,(np.clip(mix,-1,1)*32767).astype(np.int16)); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',tmp,'-c:a','libmp3lame','-b:a','128k',out],check=True)
     print(f"{name}: {total:.1f}s, opening {intro:.2f}s, loop {loop:.2f}s, {os.path.getsize(out)//1024} KB"); print('   ',', '.join(f'{a} {b:.0f}' for a,b in report)); return {'beat':beat,'from':round(intro+seam,5),'loop':0 if p.get('once') else round(loop,5)}
 if __name__=='__main__':

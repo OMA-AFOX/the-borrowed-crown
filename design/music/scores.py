@@ -19,9 +19,13 @@ def spell(tones,near,n=3):
         if best is None or d<best[0]: best=(d,v)
     return best[1]
 def low(b,floor): n=floor-floor%12+b; return n if n>=floor else n+12
+METER=4
+def meter(n):
+    """How many quarter notes there are in a bar, for the pieces after this"""
+    global METER; METER=n
 def each(chords):
     for bar in bars(chords): 
-        for c in bar: yield ch(c),4/len(bar)
+        for c in bar: yield ch(c),METER/len(bar)
 def pad(chords,near=60,n=3): return ' '.join('+'.join(map(nm,spell(t,near,n)))+f':{d}' for (b,t),d in each(chords))
 def comp(chords,rhythm,near=60,n=3):
     """Chords in a rhythm: 'x.xx' is one letter per eighth note, X is louder"""
@@ -49,7 +53,7 @@ def arp(chords,shape,near=60,step=.5,n=4):
         v=spell(t,near,n)
         for i in range(int(d/step)): out.append(f'{nm(v[shape[i%len(shape)]%len(v)])}:{step}')
     return ' '.join(out)
-def rest(b): return f'-:{b*4}'
+def rest(b): return f'-:{b*METER}'
 def up(s,k):
     """The same tune, k semitones higher"""
     import re
@@ -156,14 +160,107 @@ def lantern():
         P('cellos',CELLO,q([rest(8),up(M,-12),rest(8),rest(8),rest(5)]),vel=92,pan=.3,gain=1,room=.5,hold=1,swell=True),P('violins',STR,q([rest(8),rest(8),T3,U,rest(5)]),vel=88,pan=-.3,gain=0,room=.55,hold=1,swell=True),P('violins high',SLOW,q([rest(24),up(U,12),rest(5)]),vel=70,pan=-.5,gain=-8,room=.6,hold=1,swell=True),
         P('strings',SLOW,q([rest(4),pad('C/E Am F,G C',57),pad(hM,57),pad(h3,57,4),pad(hU,57,4),pad(hZ,57),'-:4']),vel=68,pan=.1,gain=-9,room=.6,hold=1.02,swell=True),P('horn',HORN,q([rest(16),'-:8 | A3:2 C4:2 | B3:2 D4:2 | C4:4 | C4:2 E4:2 | F4:4 | F4:2 G4:2','F#4:4 | F#4:2 D4:2 | B3:1 C#4:.5 D4:.5 E4:1 F#4:1 | E4:4 | A4:4 | F#4:2 B4:2 | B3:2 C#4:2 | D4:4',rest(5)]),vel=80,pan=.4,gain=-6,room=.6,hold=1,swell=True),
         P('basses',CBASS,q([rest(8),bass(hM,'r_______',33),bass(h3,'r_______',33),bass(hU,'r___f___',33),bass(hZ,'r_______',33),'-:4']),vel=78,gain=-7,room=.25,hold=1,swell=True),P('celesta',CELESTA,q([rest(32),up('E5:1.5 D5:.5 C5:1 G4:1 | A4:1 C5:1 G4:2',2),'-:8','-:4']),vel=72,octave=0,pan=.15,gain=0,room=.6,hold=1.3),P('timpani',TIMP,q([rest(23),'A2:.25 '*15+'A2:.25','D3:4',rest(6),'-:2 A2:1 A2:1',rest(5)]),vel=62,gain=-12,room=.5,hold=1)])
-PIECES=dict(battle=battle,boss=boss,victory=victory,defeat=defeat,lantern=lantern)
+
+# ---- Act 1, away from the fights. Four tunes, and everything's made out of them: the lantern, the road, the village and the crown
+J=' | '.join
+WALKING_TUNE='E5:1 G5:.5 E5:.5 C5:1 E5:1 | D5:1.5 C5:.5 B4:1 G4:1 | C5:1 E5:.5 C5:.5 A4:1 C5:1 | A4:1 C5:1 F5:2 | E5:1 G5:.5 E5:.5 C5:1 G5:1 | A5:1.5 G5:.5 E5:2 | F5:1 E5:.5 D5:.5 B4:1 D5:1 | C5:3 G4:1'; hW1='C G Am F C Am Dm,G C'
+def road():
+    """The Long Way Round. For walking to, with somebody"""
+    M=WALKING_TUNE; M2=M.rsplit('|',1)[0]+'| C5:3 -:1'
+    B='A5:1.5 G5:.5 F5:1 A5:1 | G5:1.5 F5:.5 E5:2 | F5:1 E5:.5 F5:.5 D5:1 B4:1 | C5:2 E5:2 | A5:1.5 G5:.5 F5:1 A5:1 | G5:1 C6:1 B5:1 G5:1 | A5:1 F5:1 D5:1 F5:1 | G5:3 -:1'; hB='F C/E G Am F C/E,Em Dm G'
+    C='A4:2 C5:1 E5:1 | D5:1.5 C5:.5 B4:2 | C5:1 A4:1 F4:1 A4:1 | G4:3 E4:1 | A4:2 C5:1 E5:1 | G5:1.5 F5:.5 E5:2 | F5:1 E5:1 D5:1 C5:1 | B4:2 D5:2'; hC='Am Em F C Am Em F G'
+    L=f'{ASK} | {REPLY} | {ASK2} | {REPLY2}'; hL='C Am7 F G C/E Am F,G C'
+    third='C5:1 E5:.5 C5:.5 G4:1 C5:1 | B4:1.5 A4:.5 G4:1 D4:1 | A4:1 C5:.5 A4:.5 E4:1 A4:1 | F4:1 A4:1 C5:2 | C5:1 E5:.5 C5:.5 G4:1 E5:1 | E5:1.5 E5:.5 C5:2 | D5:1 C5:.5 A4:.5 G4:1 B4:1 | G4:3 -:1'
+    H=[hW1,hW1,hB,hC,hL,hW1]; hi='C C'; Z='-:4'; b16=lambda p,n:p*n
+    fl=J([rest(2),M,rest(8),B,rest(8),f'{ASK} | -:8 | {ASK2} | -:8',M2,Z]); fd=J([rest(2),rest(8),M2,rest(8),rest(8),f'-:8 | {REPLY} | -:8 | {REPLY2}',M2,Z]); hn=J([rest(2),rest(8),'E4:4 | D4:4 | C4:4 | C4:4 | E4:4 | E4:2 C4:2 | D4:4 | E4:3 -:1','C4:4 | C4:4 | D4:4 | C4:4 | C4:4 | E4:2 B3:2 | D4:4 | D4:4',up(C,-12),'E4:4 | E4:4 | F4:4 | G4:4 | G4:4 | A4:4 | F4:2 G4:2 | E4:4','E4:4 | D4:4 | C4:4 | C4:4 | E4:4 | E4:2 C4:2 | D4:4 | E4:3 -:1',Z])
+    vn=J([rest(2),rest(8),rest(8),pad(hB,64),C,pad(hL,64),up(M2,0),Z]); pic=J([rest(2),rest(8),third,rest(8),rest(8),rest(8),third,Z])
+    al=' '.join([hi]+H+['C'])
+    return dict(beat=.5,intro=8,loop=48*4,hall=1.7,parts=[
+        P('flute',FLUTE,fl,vel=90,pan=-.15,gain=1.5,room=.35,hold=.92,swell=.7),P('fiddle',VIOLIN,fd,vel=88,pan=.2,gain=.5,room=.35,hold=.92,swell=.7),P('clarinet',CLARINET,pic,vel=80,pan=-.3,gain=-4,room=.35,hold=.9,swell=.6),P('horn',HORN,hn,vel=82,pan=.4,gain=-6,room=.5,hold=.96,swell=True),P('strings',STR,vn,vel=78,pan=-.35,gain=-7,room=.5,hold=.96,swell=True),
+        P('guitar',GUITAR,comp(al,'x.xxx.xx',52,4),vel=70,pan=.35,gain=-8,room=.2,hold=1.1,strum=.018),P('accordion',ACCORD,J([rest(2),rest(8),comp(hW1,'..x...x.',57),pad(hB,57),rest(8),pad(hL,57),comp(hW1,'..x...x.',57),Z]),vel=62,pan=-.45,gain=-12,room=.25,hold=.8),P('basses',CBASS,bass(al,'r...f...',33),vel=88,gain=-5,room=.12,hold=.75,width=.2),P('bass',PIZZ,bass(al,'r...f..7',33),vel=82,gain=-9,room=.2,hold=.7),
+        P('bells',GLOCK,J([rest(2),rest(16),rest(8),rest(8),f'-:8 | {REPLY} | -:8 | {REPLY2}',rest(8),Z]),octave=1,vel=58,pan=.5,gain=-17,room=.5,hold=1),D(drums(('k',b16('X.......-.......',51)),('t',b16('x.-.X.-.x.-.X.-x',51)),('s',b16('................',2)+b16('....-.......-...',16)+b16('....-..-....-...',32)+b16('................',1))),gain=-13,room=.2,vel=70,beat=0)])
+
+VILLAGE_TUNE='D5:2 G5:1 | E5:2 C5:1 | D5:1 B4:1 G4:1 | A4:3 | D5:2 G5:1 | E5:1 G5:1 E5:1 | D5:1 C5:1 A4:1 | G4:3 | D5:2 G5:1 | E5:2 C5:1 | D5:1 B4:1 G4:1 | A4:2 D5:1 | G5:1 F#5:1 G5:1 | A5:1 G5:1 E5:1 | D5:1 F#4:1 A4:1 | G4:3'; hV='G C G D G C D G G C G D G C D G'
+def village():
+    """Little Wending. A waltz for a place with one inn, one pond and three ducks"""
+    meter(3); V=VILLAGE_TUNE; B='B4:2 E5:1 | D#5:2 B4:1 | E5:1 G5:1 E5:1 | C5:3 | D5:2 B4:1 | C5:1 E5:1 C5:1 | A4:1 B4:1 C5:1 | B4:3 | B4:2 E5:1 | D#5:2 B4:1 | E5:1 G5:1 B5:1 | A5:2 G5:1 | D5:1 G5:1 B5:1 | A5:1 E5:1 C5:1 | A4:1 D5:1 F#4:1 | G4:3'; hB='Em B7 Em C G Am D G Em B7 Em C G Am D G'
+    C='E5:2 G5:1 | C5:3 | D5:2 G5:1 | B4:3 | E5:1 F#5:1 G5:1 | A5:2 G5:1 | F#5:1 E5:1 C#5:1 | D5:3 | E5:2 G5:1 | C5:2 E5:1 | D5:2 B5:1 | G5:3 | C5:1 E5:1 A5:1 | G5:2 E5:1 | D5:1 E5:1 F#5:1 | G5:3'; hC='C C G G C Am A7 D C Am G Em Am Em D G'
+    run='G5:.5 D5:.5 B4:.5 D5:.5 G5:.5 B5:.5 | G5:.5 E5:.5 C5:.5 E5:.5 G5:.5 C6:.5 | G5:.5 D5:.5 B4:.5 D5:.5 G5:.5 B5:.5 | A5:.5 F#5:.5 D5:.5 F#5:.5 A5:.5 D6:.5 | G5:.5 D5:.5 B4:.5 D5:.5 G5:.5 B5:.5 | G5:.5 E5:.5 C5:.5 E5:.5 G5:.5 C6:.5 | A5:.5 F#5:.5 D5:.5 F#5:.5 A5:.5 C6:.5 | B5:1 G5:1 -:1'
+    oom=lambda h,near: ' '.join(f"-:1 {'+'.join(map(nm,spell(t,near)))}:1 {'+'.join(map(nm,spell(t,near)))}:1" for (b,t),d in each(h)); one=lambda h,f=33: ' '.join(f'{nm(low(b,f))}:1 -:2' for (b,t),d in each(h)); al=' '.join(['G D',hV,hB,hC,hV,'G']); b12=lambda p,n:p*n
+    r=dict(beat=.4,intro=6,loop=64*3,hall=1.7,parts=[
+        P('clarinet',CLARINET,J([rest(2),V,rest(16),rest(16),V,rest(1)]),vel=90,pan=-.15,gain=1,room=.33,hold=.9,swell=.6),P('oboe',OBOE,J([rest(2),rest(16),B,rest(16),rest(16),rest(1)]),vel=82,pan=.2,gain=.5,room=.38,hold=.92,swell=.8),P('flute',FLUTE,J([rest(2),rest(16),rest(16),C,rest(8)+' | '+run,rest(1)]),vel=88,pan=-.25,gain=0,room=.4,hold=.92,swell=.7),P('fiddle',VIOLIN,J([rest(2),rest(16),rest(16),C,V,rest(1)]),octave=0,vel=80,pan=.3,gain=-4,room=.4,hold=.92,swell=.7),
+        P('accordion',ACCORD,oom(al,57),vel=66,pan=.42,gain=-9,room=.22,hold=.6),P('guitar',GUITAR,oom(al,52),vel=72,pan=-.4,gain=-9,room=.2,hold=.9,strum=.014),P('basses',CBASS,one(al),vel=90,gain=-4.5,room=.12,hold=.9,width=.2),P('plucked',PIZZ,one(al,41),vel=80,gain=-8,room=.3,hold=.8),P('strings',STR,J([rest(2),rest(16),pad(hB,62),pad(hC,62),pad(hV,62),rest(1)]),vel=70,pan=-.35,gain=-9,room=.5,hold=1,swell=True),
+        P('bassoon',BASSOON,J([rest(2),rest(8)+' | -:3 | C3:1 D3:1 E3:1 | G3:3 | F#3:1 E3:1 D3:1 | B3:2 G3:1 | C4:1 B3:1 A3:1 | D3:2 D3:1 | G3:3',rest(16),rest(16),'G3:2 B3:1 | C4:2 G3:1 | B3:1 G3:1 B3:1 | F#3:3 | G3:2 B3:1 | C4:1 B3:1 A3:1 | F#3:1 E3:1 D3:1 | G3:3 | G3:2 B3:1 | C4:2 G3:1 | B3:1 G3:1 B3:1 | F#3:2 D3:1 | E3:1 D3:1 B2:1 | C3:1 E3:1 G3:1 | F#3:1 D3:1 F#3:1 | G3:3',rest(1)]),vel=82,pan=.1,gain=-4,room=.3,hold=.8),
+        P('bells',GLOCK,J([rest(2),rest(48),V,rest(1)]),octave=1,vel=56,pan=.5,gain=-17,room=.5,hold=1),D(drums(('t',b12('x...-.-.-.-.',67)),('k',b12('-...........',67))),gain=-17,room=.2,vel=62,beat=0)]); meter(4); return r
+
+def tolley():
+    """Market Day. The village tune's gone to town, and it's bought a hat"""
+    A='D5:1! G5:.5 D5:.5 E5:1 C5:1 | D5:.5 B4:.5 G4:1 A4:2 | D5:1! G5:.5 D5:.5 E5:.5 G5:.5 E5:1 | D5:.5 C5:.5 A4:1 G4:2 | D5:1! G5:.5 D5:.5 E5:1 C5:1 | D5:.5 B4:.5 G4:1 A4:1 D5:1 | G5:.5 F#5:.5 G5:.5 A5:.5 G5:1 E5:1 | D5:.5 F#4:.5 A4:1 G4:2'; hA='G,C G,D G,C D,G G,C G,D G,C D,G'
+    B='E5:.5 F#5:.5 G5:1 F#5:.5 E5:.5 D5:1 | E5:.5 D5:.5 C5:1 B4:2 | C5:.5 D5:.5 E5:1 D5:.5 C5:.5 B4:1 | A4:1 B4:1 A4:2 | E5:.5 F#5:.5 G5:1 F#5:.5 E5:.5 D5:1 | G5:.5 F#5:.5 E5:1 B5:2 | A5:.5 G5:.5 E5:1 C#5:1 E5:1 | D5:3 -:1'; hB='Em,Bm C,G Am,G D Em,Bm C,G A7 D'
+    C='G4:2 B4:1 D5:1 | C5:1.5 B4:.5 A4:2 | B4:2 D5:1 G5:1 | F#5:3 D5:1 | E5:2 D5:1 B4:1 | C5:1 E5:1 G5:1 E5:1 | D5:1 B4:1 A4:1 C5:1 | B4:3 -:1'; hC='G Am Em D C Am G,D G'
+    f='D4:.5 E4:.5 F#4:.5 A4:.5 D5:1! D5:1! | D5:.5 E5:.5 F#5:.5 A5:.5 D6:1! -:1'; H=[hA,hB,hA,hC,hB,hA]; al=' '.join(['D D']+H+['G']); b16=lambda p,n:p*n
+    return dict(beat=.46,intro=8,loop=48*4,hall=1.5,parts=[
+        P('fiddle',VIOLIN,J([f,A,rest(8),A,rest(8),B,A,'-:4']),vel=94,pan=-.15,gain=1,room=.3,hold=.85,swell=.5),P('trumpet',TRUMPET,J([f,rest(8),rest(8),rest(8),rest(8),rest(8),A,'-:4']),vel=84,pan=.3,gain=-5,room=.4,hold=.8,swell=.5),P('clarinet',CLARINET,J([rest(2),rest(8),B,rest(8),rest(8),up(B,-12),rest(8),'-:4']),vel=88,pan=.2,gain=0,room=.3,hold=.85,swell=.5),P('horn',HORN,J([rest(2),rest(24),C,rest(16),'-:4']),vel=92,pan=.4,gain=-.5,room=.5,hold=.95,swell=True),P('flute',FLUTE,J([rest(2),rest(24),rest(4)+' | G5:.5 A5:.5 B5:1 A5:1 G5:1 | E5:.5 G5:.5 A5:2 G5:1 | F#5:1 G5:1 F#5:1 A5:1 | G5:3 -:1',rest(8),A,'-:4']),vel=80,pan=-.4,gain=-5,room=.4,hold=.88),
+        P('accordion',ACCORD,comp(al,'.x.x.x.x',57),vel=70,pan=.45,gain=-8,room=.2,hold=.62),P('piano',PIANO,comp(al,'.x.x.x.X',62),vel=64,pan=-.45,gain=-12,room=.2,hold=.5),P('strings',STR,J([rest(2),rest(8),pad(hB,62),rest(8),pad(hC,62),pad(hB,62),comp(hA,'x...x...',62),'-:4']),vel=72,pan=-.3,gain=-9,room=.45,hold=.95,swell=True),P('basses',CBASS,bass(al,'r...f...',33),vel=94,gain=-4.5,room=.12,hold=.7,width=.2),P('tuba',TUBA,bass(al,'r...f...',33),vel=72,gain=-10,room=.3,hold=.6),
+        D(drums(('k',b16('X.......X.......',51)),('s',b16('................',2)+b16('....x..-....x...',48)+'....x...........'),('t',b16('..x.-.x...x.-.x.',51)),('c','................X...............'+'................'*49)),gain=-10,room=.2,vel=74,beat=0)])
+
+def camp():
+    """Somebody Built the Fire on Your Side. The lantern tune, by people who are too tired to play it properly"""
+    T='A5:1.5 G5:.5 F5:1 C5:1 | D5:1 F5:1 C5:2'; T2='D5:1 E5:.5 F5:.5 G5:1 A5:1 | G5:2 C5:2'; T3='A5:1.5 Bb5:.5 C6:1 A5:1 | D6:1 C6:1 A5:2'; T4='Bb5:1 A5:1 G5:1 E5:1 | F5:4'; h='F Dm7 Bb C F/A Dm Bb,C F'
+    M='F4:1.5 A4:.5 C5:2 | Bb4:1 A4:1 G4:2 | A4:1.5 G4:.5 F4:1 D4:1 | E4:3 C4:1 | F4:1.5 A4:.5 D5:2 | C5:1 Bb4:1 A4:1 F4:1 | G4:1 Bb4:1 A4:1 E4:1 | F4:4'; hM='Dm Gm Bb C Dm F Gm,C F'
+    pick=lambda q,near=48: arp(q,[0,2,1,3,2,1,3,2],near,.5,5); H=[h,hM,h]; al=' '.join(H+['F'])
+    return dict(beat=.72,intro=0,loop=24*4,hall=2.2,parts=[
+        P('guitar',GUITAR,pick(al),vel=68,pan=-.15,gain=-1,room=.3,hold=1.6,beat=.5),P('flute',FLUTE,J([f'{T} | -:8 | {T3} | -:8',rest(8),rest(8),'-:4']),octave=-1,vel=76,pan=-.2,gain=0,room=.45,hold=.97,swell=True),P('clarinet',CLARINET,J([f'-:8 | {T2} | -:8 | {T4}',rest(8),rest(8),'-:4']),octave=-1,vel=74,pan=.2,gain=-1,room=.45,hold=.97,swell=True),
+        P('cello',CELLO,J([rest(8),up(M,-12),rest(8),'-:4']),vel=86,pan=.25,gain=1,room=.45,hold=1,swell=True),P('fiddle',VIOLIN,J([rest(16),f'{T} | {T2} | {T3} | {T4}','-:4']),octave=-1,vel=74,pan=-.05,gain=0,room=.5,hold=1,swell=True),P('strings',SLOW,J([rest(8),pad(hM,55),pad(h,57),'-:4']),vel=60,pan=.1,gain=-10,room=.6,hold=1.02,swell=True),P('celesta',CELESTA,J([rest(16),f'-:8 | {T2} | -:8 | {T4}','-:4']),vel=56,pan=.4,gain=-13,room=.55,hold=1.2),P('basses',CBASS,bass(al,'r_______',33),vel=66,gain=-9,room=.25,hold=1,swell=True)])
+
+# The crown's tune is three notes: a middle one, a high one, and right down to your boots. The kilns in the Cut are tuned to it
+HUM='D4:1 A4:3 | C#3:4'
+def crown():
+    """What the crown hums. It's got no wrong notes in it"""
+    c='D4+A4:8 | D4+G#4:8 | D4+A4:8 | C#4+G4:8 | -:4'
+    return dict(beat=1.0,intro=0,loop=32,hall=3.4,parts=[P('bells',TUBULAR,'D4:2 A4:2 | C#3:4 | -:8 | D4:2 A4:2 | C#3:4 | -:8 | -:4',vel=70,gain=-3,room=.8,hold=2),P('celesta',CELESTA,'-:8 | D5:1 A5:3 | C#4:4 | -:8 | D5:1 A5:3 | G#4:4 | -:4',vel=66,pan=.3,gain=-4,room=.8,hold=1.6),P('choir',CHOIR,c,vel=60,gain=-3,room=.8,hold=1.02,swell=True),P('strings',TREM,c,octave=1,vel=42,pan=-.3,gain=-13,room=.7,hold=1.02),P('low',CBASS,'D2:16 | D2:16 | D2:4',vel=74,gain=-3,room=.4,hold=1.02),P('organ',ORGAN,'D2+D3:16 | D2+C#3:16 | D2+D3:4',vel=52,gain=-9,room=.6,hold=1)])
+
+def cut():
+    """Miller's Cut. A long way down, with water dripping, and something humming that isn't one of you"""
+    A='D5:1.5 E5:.5 F5:1 A5:1 | G5:1.5 F5:.5 E5:2 | F5:1 E5:.5 D5:.5 Bb4:1 D5:1 | C#5:3 A4:1 | D5:1.5 E5:.5 F5:1 A5:1 | Bb5:1.5 A5:.5 G5:2 | A5:1 G5:.5 E5:.5 C#5:1 E5:1 | D5:4'; hA='Dm C Bb A Dm Gm A Dm'
+    B='A4:2 D5:1 F5:1 | E5:3 C5:1 | D5:2 G4:1 Bb4:1 | A4:4 | F4:2 Bb4:1 D5:1 | C5:2 A4:1 F4:1 | G4:1 Bb4:1 E5:1 D5:1 | C#5:4'; hB='Dm Am Gm Dm Bb F Gm A'
+    hh='Dm Dm Bb A Dm Dm Gm A'; K='D4:1 A4:3 | C#3:4'; al=' '.join([hh,hA,hB,hA,'Dm']); b16=lambda p,n:p*n
+    return dict(beat=.62,intro=0,loop=32*4,hall=2.8,parts=[
+        P('plucked',PIZZ,arp(al,[0,1,2,1,3,1,2,1],50,.5,4),vel=80,pan=-.3,gain=-3,room=.4,hold=.8,beat=.8),P('harp',HARP,J([rest(8),rest(8),arp(hB,[0,1,2,3,4,3,2,1],50,.5,5),rest(8),'-:4']),vel=66,pan=.4,gain=-9,room=.5,hold=1.2),P('bassoon',BASSOON,J([rest(8),up(A,-12),rest(8),rest(8),'-:4']),vel=94,pan=.12,gain=0,room=.4,hold=.9,swell=.7),P('oboe',OBOE,J([rest(8),rest(8),rest(8),A,'-:4']),vel=80,pan=-.1,gain=-1,room=.45,hold=.94,swell=.8),P('cellos',CELLO,J([rest(16),B,rest(8),'-:4']),octave=-1,vel=90,pan=.25,gain=1,room=.45,hold=1,swell=True),
+        P('hum',CHOIR,J([f'-:8 | {K} | -:8 | {K}',rest(16),f'-:8 | {K} | -:8 | C#4:1 A4:3 | D3:4','-:4']),vel=64,pan=.0,gain=-8,room=.85,hold=1.05,swell=True),P('drips',CELESTA,J(['A5:.5 -:2 D6:.5 -:1 | -:4 | -:1.5 F5:.5 -:2 | -:4 | -:2.5 A5:.5 -:1 | D6:.5 -:3.5 | -:4 | -:3 E5:.5 -:.5']*4+['-:4']),octave=0,vel=54,pan=.5,gain=-13,room=.8,hold=1.4),P('strings',TREM,J([rest(8),pad(hA,57),pad(hB,57),pad(hA,62),'-:4']),vel=54,pan=-.4,gain=-12,room=.55,hold=1.02),P('basses',CBASS,bass(al,'r___..f.',33),vel=88,gain=-5,room=.25,hold=.95),
+        P('timpani',TIMP,J(['D2:1 -:3 | -:4 | -:4 | A2:.5 A2:.5 -:3']*8+['-:4']),vel=60,gain=-12,room=.6,hold=1),D(drums(('x',b16('....-.........-.',33)),('l',b16('x.......-.......',33))),gain=-16,room=.55,vel=62,beat=0)])
+
+def show():
+    """The Miller's Waltz: what the company plays before the curtain, whatever the play is"""
+    meter(3); T='E5:2 D5:1 | C5:2 G4:1 | A4:1 C5:1 E5:1 | G4:3 | A4:2 B4:1 | C5:1 D5:1 E5:1 | D5:3 | G4:3 | E5:2 F5:1 | G5:2 E5:1 | A5:1 G5:1 F5:1 | E5:3 | F5:1 E5:1 D5:1 | B4:1 D5:1 G5:1 | C5:3 | -:3'; h='C C Am Em F Dm G G C Em F C Dm G C C'
+    B='A5:1 F5:1 C5:1 | F5:1 A5:1 C6:1 | B5:2 G5:1 | E5:3 | A5:1 E5:1 C5:1 | D5:1 F5:1 A5:1 | G5:2 F#5:1 | G5:3 | A5:1 F5:1 C5:1 | F5:1 A5:1 C6:1 | B5:2 G5:1 | C6:3 | A5:1 G5:1 E5:1 | D5:1 E5:1 F5:1 | E5:1 D5:1 B4:1 | C5:3'; hB='F F G C Am Dm D7 G F F G Am F Dm G C'
+    oom=lambda q,near: ' '.join(f"-:1 {'+'.join(map(nm,spell(t,near)))}:1 {'+'.join(map(nm,spell(t,near)))}:1" for (b,t),d in each(q)); one=lambda q,f=33: ' '.join(f'{nm(low(b,f))}:1 -:2' for (b,t),d in each(q)); al=' '.join(['C C G G',h,hB,h,'C'])
+    r=dict(beat=.4,intro=12,loop=48*3,hall=1.4,parts=[P('piano',PIANO,J(['G4:.5 A4:.5 B4:.5 C5:.5 D5:.5 E5:.5 | G5:2 -:1 | F5:.5 E5:.5 D5:.5 C5:.5 B4:.5 A4:.5 | G4:2 -:1',T,B,rest(16),rest(1)]),vel=86,pan=-.1,gain=0,room=.25,hold=.9),P('fiddle',VIOLIN,J([rest(4),rest(16),B,T,rest(1)]),vel=86,pan=.2,gain=-1,room=.3,hold=.92,swell=.6),P('accordion',ACCORD,J([rest(4),oom(h,57),oom(hB,57),T,rest(1)]),vel=72,pan=.45,gain=-6,room=.2,hold=.75),P('piano left',PIANO,oom(al,57),vel=60,pan=-.35,gain=-9,room=.2,hold=.5),P('basses',CBASS,one(al),vel=90,gain=-5,room=.12,hold=.8,width=.2),P('bells',GLOCK,J([rest(4),rest(32),T,rest(1)]),octave=1,vel=56,pan=.5,gain=-16,room=.4,hold=1),D(drums(('k','x...........'*53),('t','....x...x...'*53),('s','....-...-...'*53)),gain=-14,room=.2,vel=66,beat=0)]); meter(4); return r
+
+def king():
+    """The King in the Corn. The crown's three notes, with a theatre drum behind them, so that nobody's frightened yet"""
+    A='D4:1! A4:2 F4:1 | C#4:4 | D4:1! A4:2 D5:1 | C5:2 Bb4:2 | Bb4:1 G4:1 D4:2 | A4:1 F4:1 D4:2 | E4:1 G4:1 C#4:2 | D4:4'; h='Dm A Dm F Gm Dm A Dm'
+    B='F4:2 A4:1 C5:1 | E5:2 C5:2 | D5:2 Bb4:1 D5:1 | C5:4 | Bb4:2 D5:1 G5:1 | F5:2 D5:2 | E5:1 C#5:1 A4:1 G4:1 | F4:2 E4:2'; hB='F C Bb F Gm Dm A A'; al=' '.join(['Dm Dm',h,hB,h,'Dm']); b16=lambda p,n:p*n
+    return dict(beat=.6,intro=8,loop=24*4,hall=2.2,parts=[P('horn',HORN,J([rest(2),A,rest(8),A,'-:4']),vel=94,pan=.25,gain=0,room=.5,hold=.96,swell=True),P('violins',STR,J([rest(2),rest(8),B,up(A,12),'-:4']),vel=80,pan=-.3,gain=-1,room=.5,hold=.98,swell=True),P('trombones',TROMBONE,J([rest(10),rest(8),pad(h,50),'-:4']),vel=74,pan=.35,gain=-8,room=.5,hold=.95,swell=True),P('harp',HARP,arp(al,[0,1,2,3,4,3,2,1],50,.5,5),vel=66,pan=-.45,gain=-8,room=.45,hold=1.2),P('basses',CBASS,bass(al,'r___f___',33),vel=86,gain=-5,room=.2,hold=.98),P('choir',CHOIR,J([rest(10),pad(hB,60),pad(h,60),'-:4']),vel=62,gain=-10,room=.7,hold=1.02,swell=True),P('timpani',TIMP,' | '.join(['D2:1! -:1 D2:.5 D2:.5 A2:1']*27),vel=74,gain=-8,room=.45,hold=1)])
+
+def river():
+    """The Best Week. The road's tune, lying on its back with its hat over its face"""
+    meter(3); T='E5:2 G5:1 | E5:1 C5:1 E5:1 | D5:2 C5:1 | B4:2 G4:1 | C5:2 E5:1 | C5:1 A4:1 C5:1 | A4:1 C5:2 | F5:3 | E5:2 G5:1 | E5:1 C5:1 G5:1 | A5:2 G5:1 | E5:3 | F5:2 E5:1 | D5:1 B4:1 D5:1 | C5:3 | -:3'; h='C C G G Am Am F F C C Am Am Dm G C C'
+    B='A5:2 F5:1 | A5:2 C6:1 | G5:3 | E5:3 | F5:2 E5:1 | D5:1 E5:1 F5:1 | G5:3 | -:3 | A5:2 F5:1 | A5:2 C6:1 | B5:2 G5:1 | E5:3 | F5:1 A5:1 G5:1 | F5:1 D5:1 B4:1 | C5:3 | -:3'; hB='F F C C Dm Dm G G F F Em Am Dm G C C'; al=' '.join([h,hB,h,'C'])
+    r=dict(beat=.5,intro=0,loop=48*3,hall=2.2,parts=[P('guitar',GUITAR,arp(al,[0,2,3,4,3,2],48,.5,5),vel=66,pan=-.2,gain=-3,room=.3,hold=1.5),P('harp',HARP,arp(al,[4,3,2,1,2,3],52,.5,5),vel=54,pan=.4,gain=-11,room=.45,hold=1.4),P('flute',FLUTE,J([T,rest(16),T,rest(1)]),vel=84,pan=-.1,gain=1,room=.45,hold=.97,swell=True),P('oboe',OBOE,J([rest(16),B,rest(16),rest(1)]),vel=78,pan=.2,gain=0,room=.45,hold=.97,swell=True),P('violins',STR,J([rest(16),pad(hB,64),T,rest(1)]),vel=70,pan=-.35,gain=-5,room=.55,hold=1.02,swell=True),P('cellos',CELLO,J([rest(16),'F3:3 | A3:3 | G3:3 | E3:3 | F3:3 | A3:3 | B3:3 | G3:3 | F3:3 | A3:3 | G3:3 | A3:3 | F3:3 | G3:3 | E3:3 | C3:3','C3:3 | E3:3 | G3:3 | D3:3 | A3:3 | E3:3 | F3:3 | A3:3 | G3:3 | E3:3 | A3:3 | C4:3 | F3:3 | G3:3 | E3:3 | C3:3',rest(1)]),vel=72,pan=.3,gain=-6,room=.5,hold=1.02,swell=True),P('basses',CBASS,bass(al,'r_____',33),vel=70,gain=-7,room=.2,hold=1,swell=True)]); meter(4); return r
+
+def alone():
+    """The lantern, with nobody answering"""
+    h='C Am7 F G C/E Am F,G C'; Q=f'{ASK} | -:8 | {ASK2} | -:8'
+    return dict(beat=.8,intro=0,loop=16*4,hall=3.2,parts=[P('flute',FLUTE,J([Q,rest(8),'-:4']),vel=70,pan=-.05,gain=0,room=.65,hold=.97,swell=True),P('piano',PIANO,J([rest(8),Q,'-:4']),vel=52,pan=.1,gain=-1,room=.5,hold=1.4),P('strings',SLOW,J([pad('C Am7 F G C/E Am F C',55),pad('C Am7 F G C/E Am F C',57),'-:4']),vel=48,gain=-9,room=.7,hold=1.02,swell=True),P('drops',CELESTA,J([rest(2),'-:3 G5:1 | -:4',rest(2),'-:2 E5:1 -:1 | -:4',rest(2),'-:3 G5:1 | -:4',rest(2),'-:2 C5:1 -:1 | -:4','-:4']),vel=44,pan=.4,gain=-14,room=.8,hold=1.6)])
+PIECES=dict(battle=battle,boss=boss,victory=victory,defeat=defeat,lantern=lantern,road=road,village=village,tolley=tolley,camp=camp,crown=crown,cut=cut,show=show,king=king,river=river,alone=alone)
 def check():
     """Every part has to be the same length as its piece, or it drifts out of step"""
     from make import parse
     for n,f in PIECES.items():
-        p=f(); want=p['intro']+p['loop']
+        p=f(); want=p['intro']+p['loop']; extra=3 if n in ('village','show','river') else 4
         for q in p['parts']:
             if q['play']=='drums': L=max(h[0] for h in q['hits']); print(f"  {n} drums last hit {L} of {want}") if L>want+4 else None; continue
             _,L=parse(q['notes'])
-            if abs(L-want-(0 if p.get('once') else 4))>.02: print(f"  {n} {q['play']}: {L} beats, wanted {want} or {want+4} ({(L-want)/4:+.2f} bars)")
+            if abs(L-want-(0 if p.get('once') else extra))>.02: print(f"  {n} {q['play']}: {L} beats, wanted {want} or {want+4} ({(L-want)/4:+.2f} bars)")
 if __name__=='__main__': check()

@@ -2,7 +2,16 @@
 
 **What visitors see:** a demo, from the first scene to the end of Little Wending (`DEMO` in `world/index.js`). The whole game so far, with Chapters, is at the same address with `?full` on the end, which is where Arthur tests. The two have separate saved games. When the game's ready for everybody, make `FULL` in `main.js` always true.
 
-**Now:** the whole story can be played with stand-in battles, from the first scene to the door of the throne room. "New game" starts at the very beginning. "Chapters" on the title screen starts anywhere. **The story stops at that door on purpose**: what's behind it is the ending, and Arthur wants to make that together. He hasn't walked round anything after Little Wending yet.
+**Now (27 December 2026):** the whole of Act 1 has real battles, a finished first dungeon, balanced levelling and recorded music, at `?full`. **Arthur's playing it next**, and his notes decide what's changed before the same treatment goes to Act 2. The demo's untouched until he's happy. Everything after Act 1 can be played with stand-in battles as far as the door of the throne room. The ending's decided and written in [ENDING.md](ENDING.md), and isn't built.
+
+**How the battles sit in the game**
+- `battle/real.js` is what `engine/game.js` loads for the whole game only. `known()` in `battle/act1.js` says which fights are real: Act 1's enemies, until `act1` is set. Everything else still uses `battle/standin.js`, and so does the demo. World files can ask `a.real`.
+- `battle/act1.js` has the enemies' numbers, who's in the company at each point, and what a fight's worth. You learn less from an enemy the further past it you are, so people who fight everything and people who dodge end up two levels apart and not six.
+- `battle/company.js` has Ottoline, Mortimer and Pim's moves, `battle/foes1.js` the enemies of Act 1, `LEARN` in `battle/moves.js` who learns what when, and `battle/words.js` what's said the first time each thing turns up.
+- Four go on and one waits in the wings. If somebody falls, the one in the wings steps in. "Company" in the menu says who waits.
+- **Kneel has no press.** It's the only move that doesn't need you. Keep that: the last button in the game answers it.
+- `node design/try-act1.mjs [how many] [all]` plays the act in order for three kinds of player at four skills. Its route is `design/act1-route.mjs`, which has to be kept the same as the world files. `python3 design/play_act1.py [first|road|cut|stag]` plays it in a browser, faster than life.
+- Music: `RECORDINGS` in `music/band.js` swaps the old little tunes for recorded ones in the whole game. Act 1 has four tunes, played different ways: the lantern, the road, the village, and the crown's three notes, which the kilns, the Kneel and Corvin's humming share. Acts 2 to 5 still have the little ones.
 
 | Act | Done | Where |
 | --- | --- | --- |
@@ -12,7 +21,7 @@
 | 4 | All of it | `world/act4/`: `hub` (the map, what's open, what happens after each chapter), `skerry` (Juniper), `brack` (Mortimer), `fort` (Ottoline), `archive` (Pim), `still` (Hesper), `harrow` (Tam), `dark` (Corvin inside the crown, six scenes), `after` (the old towns again, three islands, the Souldier's field) |
 | 5 | Up to the last door | `world/act5/vell.js`: Vell, the dinner table, the six rooms. **Not made:** the throne, Morrow, and everything after |
 
-**The test battle** (27 December 2026) is at `fight.html`, a page of its own that nothing links to: Tam and Corvin against an ordinary group, and against Mercy the goose. It's step 3 of the spec, begun. Arthur plays it and says what he'd change **before** it goes into the game. He agreed this order: the battle, then one whole dungeon, then the story after the demo, then the ending with him, and only then long runs without him.
+**The test battle** (27 December 2026) is at `fight.html`, a page of its own that nothing links to: Tam and Corvin against an ordinary group, and against Mercy the goose. It's step 3 of the spec, begun. He's played it and liked it. He agreed this order: the battle, then one whole dungeon, then the story after the demo, then the ending with him, and only then long runs without him.
 
 - `battle/arena.js` is the battle. It takes and gives back what `standin.js` does, so it can replace it. `battle/moves.js` has every move and enemy attack, timed in beats of the music. `battle/poses.js` has enemy drawings that move. `battle/tests.js` has the two fights and their numbers.
 - Only Tam, Corvin and three enemies are done. Kneel, Food out of battle, the others and the rest of the enemies are not.

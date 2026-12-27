@@ -46,12 +46,14 @@ export function openMenu(o) {
     const still = () => { const ul = el('ul', { className: `crew ${size}` }, ...ids.map((id) => el('li', {}, alone ? plain() : row(id)))); return ul; };
     const facts = () => win('facts', el('p', {}, el('em', { textContent: 'Time' }), el('span', { textContent: clock(f.time) })), alone ? null : el('p', {}, el('em', { textContent: 'Coins' }), el('span', { textContent: f.coins ?? 0 })));
     const next = () => { const t = o.todo().find((q) => !q.done); return win('next', el('em', { textContent: o.place || 'On the road' }), el('p', { textContent: t ? t.text : 'Nothing at the moment. Have a look round.' })); };
-    const orders = () => [{ name: 'Food', go: food, off: alone }, { name: 'Status', go: () => pick(), off: alone }, { name: 'To do', go: todo }, { name: 'Keepsakes', go: keep, off: alone }, { name: 'Settings', go: settings }, { name: 'Title screen', go: leave }, { name: 'Close', go: () => close() }].map((r, i) => ({ ...r, go: () => { at = i; r.go(); } }));
+    const orders = () => [{ name: 'Food', go: food, off: alone }, { name: 'Status', go: () => pick(), off: alone }, ...(o.company?.length > 4 ? [{ name: 'Company', go: () => waits() }] : []), { name: 'To do', go: todo }, { name: 'Keepsakes', go: keep, off: alone }, { name: 'Settings', go: settings }, { name: 'Title screen', go: leave }, { name: 'Close', go: () => close() }].map((r, i) => ({ ...r, go: () => { at = i; r.go(); } }));
     function home() { root.turn = null; back = () => close(); page(win('crew-pane', still()), win('orders-pane', choices(orders(), at)), facts(), next()); }
     /** Back to the first page, from any other */
     const sub = (title, ...kids) => { back = home; return win('wide', el('h2', { textContent: title }), ...kids); };
     const out = (start) => choices([{ name: 'Back', go: () => back() }], start);
 
+    /** Four go on, and one waits in the wings */
+    function waits() { back = home; const now = o.company.includes(f.waits) ? f.waits : o.company.at(-1); page(win('crew-pane', people((id) => { f.waits = id; sound.chime(); waits(); }, (id) => !o.company.includes(id))), win('orders-pane', el('p', { className: 'hint', textContent: 'Who waits in the wings?' }), choices([{ name: 'Back', go: () => back() }], -1)), win('facts', el('p', { className: 'hint', textContent: `${sheet(f, now).name} is waiting.` })), win('next', el('p', { textContent: 'Four of you go on. If anybody falls down, whoever’s in the wings steps in for them.' }))); root.querySelectorAll('.crew button')[ids.indexOf(now)]?.classList.add('waits'); setTimeout(() => root.querySelectorAll('.crew button')[ids.indexOf(now)]?.focus({ preventScroll: true }), 5); }
     function pick() { back = home; const o2 = win('orders-pane', el('p', { className: 'hint', textContent: 'Whose?' })); page(win('crew-pane', people(status)), o2, facts(), next()); }
     function status(id) {
       const h = sheet(f, id), lv = f.level ?? 1, xp = f.xp ?? 0, need = needs(lv), [job, line, note] = WHO[id] ?? ['', '', ''], mine = Object.entries(KEEP).find(([k, v]) => v[0] === id && f[`ch_${k}`])?.[1][1], bonus = f.gear?.[id] ?? 0;

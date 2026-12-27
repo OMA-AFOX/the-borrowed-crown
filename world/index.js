@@ -6,7 +6,7 @@ const FILES = [
   [act1('opening'), ['heathnight', 'roadcamp', 'roofnight']],
   [act1('hedgerow'), ['hedgerow']],
   [act1('tolley'), ['tolley', 'toll_inn', 'toll_smith', 'toll_odds', 'toll_warden', 'backstage']],
-  [act1('cut'), ['cut1', 'cut2', 'cutfloor', 'rivermorning']],
+  [act1('cut'), ['cut1', 'cutdark', 'cut2', 'cutfloor', 'rivermorning']],
   [act2('osier'), ['osier', 'os_inn', 'os_maud', 'os_hall', 'os_finch']],
   [act2('lock'), ['lock1', 'lockgate']],
   [act2('express'), ['express', 'exroof']],

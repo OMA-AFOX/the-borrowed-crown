@@ -26,6 +26,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catc
  */
 export async function play({ canvas, world, leave, from, demo }) {
   SAVE = demo?.save ?? 'borrowed-crown-save';
+  const real = demo ? null : await import('../battle/real.js'); sound.swap(real?.RECORDINGS ?? null);
   const g = canvas.getContext('2d'), ui = makeUI(document.body, (name) => faceOf(name)), calm = matchMedia('(prefers-reduced-motion: reduce)'), saved = from ? null : load();
   const flags = saved?.flags ?? { ...from?.flags }, built = {}, me = { pics: person('tam'), x: 0, y: 0, face: 'front', step: 0, player: true }, trail = [];
   let place, W, H, px, time = 0, fade = 0, busy = false, over = false, last = 0, cam = [0, 0], saveAt = 0, pan = null, extra = [], foes = [], scene = null, flying = null, arriving = null, shaking = 0, fired = 0, tune = null, titled = 0;
@@ -79,7 +80,7 @@ export async function play({ canvas, world, leave, from, demo }) {
   const kids = {}; function looksLike(w) { if (typeof w !== 'string') return npc(w); if (CAST[w]) return person(w); const id = w.split('-')[0]; return kids[id] ??= pictures({ ...CAST[id], child: true, tool: null, tail: CAST[id].tail && { ...CAST[id].tail, front: [CAST[id].tail.front[0], CAST[id].tail.front[1] - 1, CAST[id].tail.front[2]] } }); }
   // What a conversation or a scene can do. Every `talk` and `arrive` is given this. Places in scenes are in tiles
   const api = {
-    f: flags, me, wait, sound, ui, prepare, free: (x, y) => free(x, y, me), get busy() { return busy; }, get foes() { return foes; }, looks: (l) => looksLike(l),
+    f: flags, me, wait, sound, ui, prepare, real: !!real, free: (x, y) => free(x, y, me), get busy() { return busy; }, get foes() { return foes; }, looks: (l) => looksLike(l),
     async say(name, ...lines) { ui.low = scene?.low ?? me.y - cam[1] < H * 0.47; const p = people().find((q) => q.name === name) ?? (name === 'Tam' ? me : null); if (p && !p.lie) p.hop = time; let r; for (const l of lines) r = await ui.say(name, l); return r; },
     ask(name, line, options) { ui.low = scene?.low ?? me.y - cam[1] < H * 0.47; return ui.say(name, line, options); },
     set(k, v = true) { flags[k] = v; save(); }, find: (id) => people().find((p) => p.id === id),
@@ -100,6 +101,7 @@ export async function play({ canvas, world, leave, from, demo }) {
     /** A fight. ids is who's in it. o: { level, first, says, kneel, place, team, lose: true if losing is allowed } */
     async fight(ids, o = {}) {
       for (;;) {
+        if (real?.known(ids, flags)) { const r = await proper(ids, o); if (!r || r.won || o.lose || o.map) return r; continue; }
         const heroes = (o.team ?? party(flags)).slice(0, 5).map((id) => sheet(flags, id)); if (heroes.length > 4 && !o.team) heroes.length = 4; if (heroes.every((h) => h.hp <= 0)) heroes.forEach((h) => { h.hp = h.max; });
         sound.play(o.music ?? world.battleMusic); for (let i = 0; i < 3; i++) { fade = 0.7; await wait(0.06); fade = 0; await wait(0.06); } await dim(1, 0.2);
         const f = fight({ view: () => [W, H], ui, sound, calm: calm.matches, heroes, foes: ids.map((q) => (typeof q === 'string' ? foeSheet(q, o) : { ...foeSheet(q.id, o), ...q })), place: o.place ?? place.backdrop, first: o.first, food: flags.bag ?? {}, kneel: o.kneel ?? !!flags.crowned, worn: !!flags.crowned, says: o.says, say: async (who, ...l) => { ui.low = false; for (const x of l) await ui.say(who, x); } });
@@ -116,7 +118,17 @@ export async function play({ canvas, world, leave, from, demo }) {
     /** goods: [{ name, cost, text, take(a), have(f) }] */
     async shop(name, line, goods) { for (let at = 0; ;) { const list = goods.filter((q) => !q.have?.(flags)), i = await ui.menu(`${line}  You have ${flags.coins ?? 0} coins.`, [...list.map((q) => `${q.name}: ${q.cost}. ${q.text}`), 'That’s all, thank you'], Math.min(at, list.length)); if (i < 0 || i >= list.length) return; at = i; const q = list[i]; if ((flags.coins ?? 0) < q.cost) { await api.say(name, 'You’ll want a few more coins for that one, love.'); continue; } flags.coins -= q.cost; await q.take(api); sound.chime(); save(); } },
   };
-  async function run(fn) { if (busy) return; busy = acting = true; try { await fn(api); } finally { busy = acting = false; keys.clear(); stick = null; if (!over) save(); } }
+  /** A real battle: the whole game has them, and so far they go up to the end of Act 1 */
+  async function proper(ids, o) {
+    sound.play(real.music(o.music)); for (let i = 0; i < 3; i++) { fade = 0.7; await wait(0.06); fade = 0; await wait(0.06); } await dim(1, 0.2);
+    const r = await real.battle({ ...o, ids, ui, sound, flags, view: () => [W, H], calm: calm.matches, px: () => px, place: o.place ?? place.backdrop, dim, scene: (f) => { scene = { draw: f.draw, stop: f.stop }; }, say: async (who, ...l) => { ui.low = false; for (const x of l) await ui.say(who, x); } }); if (!r) return null;
+    await dim(1, 0.3); scene = null; flags.kneels = (flags.kneels ?? 0) + r.kneel; fired = time; keys.clear(); if (!r.won) flags.hp = {}; save(); sound.play(tune ?? place.music);
+    if (!r.won && o.map) { const c = flags.camp && built[flags.camp.place] ? flags.camp : null; if (c) enter(c.place, c.x, c.y, 'front'); await dim(0, 0.4); await api.say(null, 'You wake up by the last fire. Somebody must have carried you. Nobody will say who.'); return r; }
+    await dim(0, 0.25); return r;
+  }
+  /** The story can raise your level as well as fighting can. When it has, say so */
+  async function noticed() { const was = flags.shown, now = flags.level ?? 1; if (!real || scene || place.as || flags.act1) return; flags.shown = now; if (was && now > was) { flags.hp = {}; await real.grown(ui, sound, flags, real.here(flags), was, now); } }
+  async function run(fn) { if (busy) return; busy = acting = true; try { await fn(api); if (!over) await noticed(); } finally { busy = acting = false; keys.clear(); stick = null; if (!over) save(); } }
   const reach = () => { const [dx, dy] = TURN[me.face]; return [me.x + dx * 15, me.y - 3 + dy * 13]; };
   function target() {
     const [x, y] = reach(); let best = null, near = 17;
@@ -130,7 +142,7 @@ export async function play({ canvas, world, leave, from, demo }) {
   async function book() {
     if (busy || scene) return; busy = true; sound.wake(); sound.blip(660, 0.05, 0.08); save();
     const child = typeof place.as === 'string' && place.as.split('-')[0], alone = place.as ? { id: child || 'tam', name: child ? CAST[child] && NAME[child] : 'The healer', text: child ? 'Nine years old' : 'Four hundred years ago' } : null;
-    const r = await openMenu({ ui, flags, sound, me, alone, place: place.title, todo: () => world.todo(flags, place), options: () => [{ name: `Always run: ${always ? 'on' : 'off'}`, go() { always = !always; try { localStorage.setItem('borrowed-crown-run', always ? 'on' : 'off'); } catch {} label(); } }, { name: `Music: ${sound.musicOn() ? 'on' : 'off'}`, go: () => sound.toggle(tune ?? place.music) }, { name: `Window: ${ui.colour}`, go: () => ui.nextColour() }, { name: 'Save to a file', go: () => { save(); const keep = saves(demo), v = keep.read(); if (v) keep.give(v); } }] });
+    const r = await openMenu({ company: real && flags.bess && !flags.act1 ? real.here(flags) : null, ui, flags, sound, me, alone, place: place.title, todo: () => world.todo(flags, place), options: () => [...(real?.options() ?? []), { name: `Always run: ${always ? 'on' : 'off'}`, go() { always = !always; try { localStorage.setItem('borrowed-crown-run', always ? 'on' : 'off'); } catch {} label(); } }, { name: `Music: ${sound.musicOn() ? 'on' : 'off'}`, go: () => sound.toggle(tune ?? place.music) }, { name: `Window: ${ui.colour}`, go: () => ui.nextColour() }, { name: 'Save to a file', go: () => { save(); const keep = saves(demo), v = keep.read(); if (v) keep.give(v); } }] });
     busy = false; keys.clear(); held.clear(); if (r === 'quit') return quit(); save();
   }
 

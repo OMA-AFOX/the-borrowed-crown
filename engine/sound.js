@@ -28,8 +28,11 @@ async function record(t) {
   const mine = (band = { g: ctx.createGain(), n: null }), b = await ready(t); if (!b || band !== mine || !on) { if (band === mine) band = null; return; }
   const n = ctx.createBufferSource(); n.buffer = b; if (t.loop) { n.loop = true; n.loopStart = t.from; n.loopEnd = t.from + t.loop; } mine.n = n; mine.g.gain.value = t.volume ?? 0.42; n.connect(mine.g).connect(ctx.destination); began = ctx.currentTime + 0.06; n.start(began);
 }
+let instead = null;
+/** A list of better versions: whenever one of the keys is asked for, the other's played */
+export const swap = (map) => { instead = map; };
 export function play(t) {
-  if (tune === t) return; tune = t; hush(); if (!t || !on || !ctx) return; if (t.file) { void record(t); return; }
+  t = instead?.get(t) ?? t; if (tune === t) return; tune = t; hush(); if (!t || !on || !ctx) return; if (t.file) { void record(t); return; }
   began = ctx.currentTime + 0.15;
   const parts = t.parts.map((p) => ({ ...p, i: 0, at: began, list: p.notes.trim().split(/\s+/).map((n) => { const [a, b] = n.split(':'); return { f: a === '-' ? null : a.split('+').map(pitch), len: Number(b) * t.beat }; }) }));
   const ahead = () => { for (const p of parts) while (p.at < ctx.currentTime + 0.5) { const n = p.list[p.i]; if (n.f) for (const f of n.f) voice(p.play, f, p.at, n.len, p.volume); p.at += n.len; p.i = (p.i + 1) % p.list.length; } };
@@ -59,7 +62,10 @@ function slide(type, from, to, len, vol, wait = 0) { const o = ctx.createOscilla
 /** The same warning before every blow: a ting, then a sound that climbs and gets to the top exactly as it lands. `s` is how long that is */
 function lead(s, foe) { const late = Math.min(0.12, ctx.outputLatency || 0), d = Math.max(0.09, s - late), t = ctx.currentTime, o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), [a, b] = foe ? [196, 784] : [294, 1175]; o.type = 'triangle'; o2.type = 'sine'; for (const [q, k] of [[o, 1], [o2, 2]]) { q.frequency.setValueAtTime(a * k, t); q.frequency.exponentialRampToValueAtTime(b * k, t + d); q.connect(g); q.start(t); q.stop(t + d + 0.05); } g.gain.setValueAtTime(0.03, t); g.gain.exponentialRampToValueAtTime(0.3, t + d * 0.94); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.03); g.connect(out); if (s > 0.3) { slide('sine', 2349, 2349, 0.16, 0.2); slide('sine', 3520, 3520, 0.1, 0.1); } rush(500, 5200, d, 0.16, 0.9); }
 const FX = {
-  lead,
+  lead, pan: (v = 0.6) => { [523, 1318, 2093, 2794].forEach((f, i) => slide('triangle', f, f * 0.985, 0.5 - i * 0.08, v * (0.3 - i * 0.05))); rush(3200, 1800, 0.05, v * 0.5); }, flutter: () => { rush(700, 1500, 0.07, 0.3); rush(700, 1500, 0.07, 0.2, 1, 0.1); }, squeak: () => { slide('triangle', 2900, 3700, 0.08, 0.12); slide('triangle', 3300, 2500, 0.08, 0.1, 0.07); }, screech: () => { for (const d of [0, 0.02, 0.05]) slide('sawtooth', 3100 + d * 9000, 2100, 0.7, 0.06, d); rush(5200, 2600, 0.7, 0.35, 2); },
+  snip: () => { rush(6000, 3000, 0.04, 0.5); slide('square', 1900, 1500, 0.04, 0.09, 0.03); }, bubble: () => slide('sine', 340, 900, 0.13, 0.25), creak: () => { slide('sawtooth', 150, 190, 0.16, 0.05); slide('sawtooth', 300, 370, 0.16, 0.04, 0.05); }, stamp: () => { slide('sine', 105, 36, 0.26, 0.95); rush(700, 110, 0.2, 0.6); }, knock: () => { slide('square', 330, 240, 0.05, 0.16); rush(1500, 500, 0.06, 0.5); }, chime: () => chime(),
+  /** The crown: the same three notes, a little lower every time */
+  kneel: (i = 0) => { const f = [294, 440, 139][i % 3]; slide('sine', f / 2, f / 2, 1.3, 0.5); slide('triangle', f, f, 1.2, 0.16); slide('sine', f * 2.76, f * 2.76, 0.9, 0.05); slide('sine', 70, 40, 0.5, 0.7); },
   whoosh: () => rush(500, 2600, 0.2, 0.35), swoop: () => rush(300, 3000, 0.45, 0.4), hit: () => { rush(1800, 300, 0.13, 0.7); slide('sine', 190, 60, 0.14, 0.7); }, slam: () => { rush(900, 90, 0.35, 0.9); slide('sine', 130, 34, 0.4, 0.95); },
   perfect: () => [1319, 1976, 2637].forEach((f, i) => slide('triangle', f, f, 0.24, 0.2, i * 0.045)), good: () => slide('triangle', 988, 988, 0.14, 0.18), block: () => { slide('square', 1400, 1250, 0.16, 0.12); slide('triangle', 2100, 1900, 0.26, 0.18); rush(4000, 2500, 0.06, 0.35); },
   ouch: () => { rush(900, 200, 0.16, 0.6); slide('square', 210, 90, 0.15, 0.1); }, step: () => rush(700, 300, 0.05, 0.18), thud: () => { slide('sine', 120, 50, 0.13, 0.6); rush(500, 150, 0.09, 0.35); }, hop: () => slide('triangle', 260, 520, 0.12, 0.14),

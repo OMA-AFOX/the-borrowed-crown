@@ -28,6 +28,14 @@ const POSES = {
   },
   hog: { ball: () => ({ w: 62, h: 60, parts: [...spikes(31, 31, 19, 0, 345, 24, 11, '#5a6a34'), ['ball', 31, 31, 21, 21, '#7a5a3c', fur], ...spikes(31, 31, 11, 10, 350, 15, 12, '#7a8a44'), ...spikes(31, 31, 3, 20, 340, 9, 11, '#9aa85a'), ['dot', 18, 22, 2.4, '#d8304a'], ['dot', 42, 20, 2.4, '#5c2f8c'], ['dot', 36, 44, 2.4, '#d8304a']] }) },
 };
+// The rest are the same drawings, asked to stand differently
+const like = (id, all) => { POSES[id] = Object.fromEntries(Object.entries({ stand: undefined, ...all }).map(([k, how]) => [k, () => shapeOf(id, how)])); };
+const swing = { up: { arm: [-9, -26, -34], reach: 12 }, hit: { arm: [9, 1, 78], reach: 10 } };
+like('brother', swing); like('brother2', { up: { arm: [-10, -10, 20] }, hit: { arm: [4, 2, 84] } }); like('bess', { up: { arm: [-8, -24, -30], reach: 12 }, hit: { arm: [8, 0, 74], reach: 10 } });
+like('bat', { up: { wing: 1 }, down: { wing: 2 } }); like('crab', { open: { claw: 1 }, snap: { claw: 2 }, shut: { shut: true } }); like('dust', { bright: { hot: true } }); like('stag', { low: { low: true }, rear: { rear: true } });
+/** How each of them stands when it's braced, or winding up */
+const WAITING = { hog: { brace: 'ball' }, goose: { windup: 'up' }, crab: { brace: 'shut' }, bat: { windup: 'up' }, brother: { windup: 'up' }, brother2: { windup: 'up' }, bess: { windup: 'up' }, dust: { windup: 'bright' }, stag: { windup: 'low' } };
+export const waiting = (id, stance) => WAITING[id]?.[stance] ?? 'stand';
 const made = {};
 export function pose(id, name, scale = 1) { const make = POSES[id]?.[name]; if (!make) return foe(id, scale); return (made[`${id}/${name}/${scale}`] ??= sculpt(make(), scale)); }
 /**
@@ -42,4 +50,4 @@ function fuller(s, a) {
 const shape = (id, name) => POSES[id]?.[name]?.() ?? shapeOf(id);
 export function breath(id, name, scale, v) { const n = Math.round((v + 1) / 2 * (PUFF - 1)); return (made[`${id}/${name}/${scale}/puff${n}`] ??= sculpt(fuller(shape(id, name), n * 0.011), scale)); }
 /** Draws them all before the fight, so nothing stutters half way through a blow */
-export const ready = (id, scale) => { foe(id, scale); for (const k of Object.keys(POSES[id] ?? {})) pose(id, k, scale); for (const k of { goose: ['stand', 'up'], hog: ['stand', 'ball'] }[id] ?? ['stand']) for (let n = 0; n < PUFF; n++) breath(id, k, scale, n / (PUFF - 1) * 2 - 1); };
+export const ready = (id, scale) => { foe(id, scale); for (const k of Object.keys(POSES[id] ?? {})) pose(id, k, scale); for (const k of new Set(['stand', ...Object.values(WAITING[id] ?? {}), ...(id === 'bat' ? ['up', 'down'] : [])])) for (let n = 0; n < PUFF; n++) breath(id, k, scale, n / (PUFF - 1) * 2 - 1); };

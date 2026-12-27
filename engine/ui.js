@@ -76,7 +76,7 @@ export function makeUI(host, faceOf = () => null) {
     };
   }
   return {
-    layer, dress, goal, say, menu, read, title, card, fight, get busy() { return !!layer.querySelector('.speech, .book, .choice, .orders, .card, .bigmenu'); }, press: () => now?.press(), set low(v) { low = v; },
+    layer, dress, goal, say, menu, read, title, card, fight, get busy() { return !!layer.querySelector('.speech, .book, .choice, .orders, .card, .bigmenu, .sheet'); }, press: () => now?.press(), set low(v) { low = v; },
     size(p, t) { px = p; text = t; layer.style.setProperty('--px', `${p}px`); layer.style.setProperty('--text', t); layer.querySelectorAll('.win').forEach((w) => { w.style.width = w.style.height = ''; dress(w); }); },
     get colour() { return colour; }, nextColour() { const all = Object.keys(COLOURS); colour = all[(all.indexOf(colour) + 1) % all.length]; try { localStorage.setItem('borrowed-crown-window', colour); } catch {} return colour; },
     remove: () => layer.remove(),

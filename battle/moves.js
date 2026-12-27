@@ -1,16 +1,9 @@
 // What everybody can do in a fight, and exactly how it moves. Times are in beats of the music, so blows land with the drum.
 // A plan gives back { beats: when to press and who's hit, end, pose(t): where everybody is, cues: sounds and dust }.
-/** The value at time t, from a list of [time, value, 'in' | 'out' | 'hold']. The word says how it gets there */
-export function tr(t, keys) {
-  if (t <= keys[0][0]) return keys[0][1];
-  for (let i = 1; i < keys.length; i++) { const [a, v] = keys[i - 1], [b, w, how] = keys[i]; if (t < b) { let k = (t - a) / (b - a); k = how === 'in' ? k * k : how === 'out' ? 1 - (1 - k) ** 2 : how === 'hold' ? 0 : how === 'line' ? k : k * k * (3 - 2 * k); return v + (w - v) * k; } }
-  return keys.at(-1)[1];
-}
-/** A hop from a to b, h high */
-const hop = (t, a, b, h) => (t <= a || t >= b ? 0 : Math.sin((t - a) / (b - a) * Math.PI) * h);
-const run = (t, a, b) => (t > a && t < b ? 1 + (Math.floor(t * 2.6) % 2) : 0);
-/** Where to stand to hit somebody */
-const beside = (f, gap = 13) => [f.home[0] + f.wide * 0.42 + gap, f.home[1] + 1];
+import { tr, hop, run, beside, front } from './motion.js';
+import { MORE } from './company.js';
+import { FOES1, HABIT1, LOOKS1 } from './foes1.js';
+export { tr };
 
 // ---- The company. Power is how hard the whole move hits, shared between its beats ---------------
 export const MOVES = {
@@ -31,7 +24,7 @@ export const MOVES = {
       p.x = tr(t, [[0, hx], [2.4, x + 34, 'in'], [4.6, x + 38], [7, x + 4, 'out'], [8, x, 'in'], [9.8, x], [12, hx, 'out']]); p.y = tr(t, [[0, hy], [2.4, y], [9.8, y], [12, hy]]); p.z = tr(t, [[4.6, 0], [6.4, 58, 'out'], [6.9, 60], [8, 0, 'in']]) + hop(t, 9.8, 12, 20); p.f = run(t, 0, 2.4); p.sy = tr(t, [[2.4, 1], [4.2, 0.74], [4.8, 1.14], [6.4, 1], [8, 1], [8.1, 0.72, 'out'], [9.4, 1]]); p.sx = tr(t, [[2.4, 1], [4.2, 1.16], [4.8, 0.9], [6.4, 1], [8, 1], [8.1, 1.18, 'out'], [9.4, 1]]);
       p.sword = t > 2 && t < 10 ? tr(t, [[2.4, 40], [4.4, 100], [6.4, 142], [6.9, 152], [8, -48, 'in'], [10, -48]]) : null; p.r = tr(t, [[4.6, 0], [6.6, 0.3], [6.9, 0.34], [8, -0.34, 'in'], [9.4, 0]]); p.trail = t > 6.9 && t < 8.3 ? 1 : 0; p.shine = t > 2.4 && t < 7.4;
     } }; } },
-  standin: { name: 'Stand In', kind: 'own', cost: 0, power: 1, copy: true, text: 'Does whatever Corvin did last, as well as he did it.' },
+  standin: { name: 'Stand In', kind: 'own', cost: 0, power: 1, copy: true, text: 'Does whatever a friend did last, as well as they did it.' },
   flourish: { name: 'Flourish', kind: 'quick', cost: 1, power: 1.25, text: 'Quick. Three presses: tap, tap … tap.', plan: ({ on: [f], home: [hx, hy] }) => {
     const [x, y] = beside(f, 15), hits = [4, 5, 7];
     return { beats: [{ at: 4, on: f, k: 0.28 }, { at: 5, on: f, k: 0.28 }, { at: 7, on: f, k: 0.44 }], end: 11, cues: [[3.7, 'whoosh'], [4.7, 'whoosh'], [6.5, 'whoosh'], [8.6, 'hop']], pose(t, p) {
@@ -47,10 +40,16 @@ export const MOVES = {
   bow: { name: 'Bow', kind: 'own', cost: 2, power: 0, heal: 0.34, self: true, text: 'Heals him, and everybody goes for him next.', plan: ({ me, home: [hx, hy] }) => ({ beats: [{ at: 5, on: me, k: 1, heal: true }], end: 9, cues: [[0.5, 'step'], [2, 'flap']], pose(t, p) { p.x = tr(t, [[0, hx], [1.6, hx - 24], [7, hx - 24], [8.6, hx]]); p.y = hy; p.f = run(t, 0, 1.6) || run(t, 7, 8.6); p.up = t > 2 && t < 4.3; p.arms = p.up && me.id !== 'corvin'; p.r = tr(t, [[4.2, 0], [5, -0.62, 'in'], [6.2, -0.62], [7, 0]]); p.sy = tr(t, [[4.2, 1], [5, 0.86], [6.2, 0.86], [7, 1]]); p.light = t > 1.8 && t < 7; } }) },
   steal: { name: 'Steal the Scene', kind: 'own', cost: 4, power: 0, steal: true, text: 'They lose their next go, and he takes it. It won’t work twice in a row.', plan: ({ me, on: [f], home: [hx, hy] }) => { const [x, y] = beside(f, 10); return { beats: [{ at: 6, on: f, k: 0, steal: true }], end: 10.5, cues: [[0.4, 'step'], [1.4, 'step'], [2.4, 'step'], [5.4, 'flap'], [7.8, 'hop']], pose(t, p) { p.x = tr(t, [[0, hx], [3.4, x + 6], [7.6, x + 6], [10, hx, 'out']]); p.y = tr(t, [[0, hy], [3.4, y + 3], [7.6, y + 3], [10, hy]]); p.z = hop(t, 0, 1.1, 5) + hop(t, 1.1, 2.2, 5) + hop(t, 2.2, 3.4, 5) + hop(t, 7.6, 10, 26); p.flipx = t > 4 && t < 5.4 ? Math.cos((t - 4) / 1.4 * 6.283) : 1; p.up = t > 5.5 && t < 7.4; p.arms = p.up && me.id !== 'corvin'; p.light = t > 3.4 && t < 7.6; } }; } },
 };
+Object.assign(MOVES, MORE);
 export const KNOWS = { tam: ['attack', 'standin', 'quick', 'hands'], corvin: ['attack', 'steal', 'flourish', 'swoop', 'bow'] };
+/** Who learns what, and at what level. A few at a time, so there's always something new and never too much of it */
+export const LEARN = {
+  tam: [['attack', 1], ['standin', 1], ['quick', 1], ['hands', 1], ['cover', 4]], corvin: [['attack', 1], ['steal', 1], ['flourish', 1], ['bow', 2], ['swoop', 3]],
+  ottoline: [['attack', 1], ['parasol', 1], ['look', 3], ['projection', 5]], pim: [['attack', 1], ['prompt', 1], ['footnote', 1], ['prickle', 4]], mortimer: [['attack', 1], ['nail', 1], ['mallet', 1], ['prop', 4], ['flat', 6]],
+};
+export const movesAt = (id, level) => (LEARN[id] ?? [['attack', 1]]).filter(([, l]) => l <= level).map(([k]) => k);
 
 // ---- The enemies. `tell` is said the first time, so the rhythm's never a mystery ---------------
-const front = (h, f) => [h.home[0] - 13 - f.wide * 0.38, h.home[1] - 1];
 export const FOES = {
   /** Runs at you with its head down. Sometimes it stops for a think */
   dash: { power: 1, does: 'runs at @!', plan: ({ me, on: [h], home: [hx, hy], rnd }) => {
@@ -95,3 +94,4 @@ export const LOOKS = {
   sprat: { windup: 'scrunched right up. Next one’s going to hurt. Something quick would spoil it.' }, hog: { brace: 'curled up tight. Light hits only prickle. Something heavy would shift it.' },
   goose: { windup: 'drawing herself up to her full height. Something quick would spoil it.' },
 };
+Object.assign(FOES, FOES1); Object.assign(HABIT, HABIT1); Object.assign(LOOKS, LOOKS1);
