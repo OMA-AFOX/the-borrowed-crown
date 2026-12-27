@@ -10,6 +10,7 @@
 - `battle/company.js` has Ottoline, Mortimer and Pim's moves, `battle/foes1.js` the enemies of Act 1, `LEARN` in `battle/moves.js` who learns what when, and `battle/words.js` what's said the first time each thing turns up.
 - Four go on and one waits in the wings. If somebody falls, the one in the wings steps in. "Company" in the menu says who waits.
 - **Kneel has no press.** It's the only move that doesn't need you. Keep that: the last button in the game answers it.
+- **The game never gets easier because you're losing** (Arthur, 27 December 2026). Losing tells you what to work on, and offers a lesson with Corvin or leaving it for now. Ordinary enemies come back whenever you rest at a fire, so there's always somewhere to get stronger. Timed presses can still be turned off in Settings, for anybody who can't do them.
 - `node design/try-act1.mjs [how many] [all]` plays the act in order for three kinds of player at four skills. Its route is `design/act1-route.mjs`, which has to be kept the same as the world files. `python3 design/play_act1.py [first|road|cut|stag]` plays it in a browser, faster than life.
 - Music: `RECORDINGS` in `music/band.js` swaps the old little tunes for recorded ones in the whole game. Act 1 has four tunes, played different ways: the lantern, the road, the village, and the crown's three notes, which the kilns, the Kneel and Corvin's humming share. Acts 2 to 5 still have the little ones.
 

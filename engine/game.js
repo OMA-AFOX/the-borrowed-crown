@@ -65,7 +65,7 @@ export async function play({ canvas, world, leave, from, demo }) {
   /** Fetches the file a place is in, if it isn't here yet */
   async function prepare(id) { for (let i = 0; !built[id]; i++) try { built[id] = Object.assign((await world.load(id))(), { id }); } catch (e) { if (i > 2) throw e; await wait(0.6); } }
   function enter(id, x, y, face) {
-    place = built[id]; extra = []; pan = null; tune = null; for (const p of place.people) p.step ??= 0; Object.assign(me, { x, y, face, step: 0, lie: false, hidden: false, up: false, crown: false, pics: place.as ? looksLike(place.as) : person('tam') }); trail.length = 0;
+    place = built[id]; came = { place: id, x, y, face }; extra = []; pan = null; tune = null; for (const p of place.people) p.step ??= 0; Object.assign(me, { x, y, face, step: 0, lie: false, hidden: false, up: false, crown: false, pics: place.as ? looksLike(place.as) : person('tam') }); trail.length = 0;
     foes = (place.foes ?? []).filter((f) => !flags[`won:${id}:${f.id}`]).map((f) => ({ ...f, x: f.x * 16, y: f.y * 16, home: [f.x * 16, f.y * 16], step: 0, face: 'left', pause: time + 1 }));
     place.set?.(api); arriving = place.arrive ?? null; look(); sound.play(place.music); titled = time; if (place.title && !place.quiet) ui.title(place.title); save(true);
   }
@@ -97,11 +97,11 @@ export async function play({ canvas, world, leave, from, demo }) {
     async cam(x, y, slow = 1) { const from = pan?.at ?? [me.x, me.y - 12]; if (x === undefined) { pan = null; return; } const to = [x * 16, y * 16]; pan = { at: from }; for (let i = 1; i <= slow * 60; i++) { const k = i / (slow * 60), e = k * k * (3 - 2 * k); pan.at = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; await wait(1 / 60); } pan.at = to; },
     camAt(x, y) { pan = { at: [x * 16, y * 16] }; }, get place() { return place; }, get time() { return time; },
     coins(n) { flags.coins = Math.max(0, (flags.coins ?? 0) + n); save(); }, bag(id, n = 1) { flags.bag ??= {}; flags.bag[id] = (flags.bag[id] ?? 0) + n; save(); }, level(n) { flags.level = Math.max(flags.level ?? 1, n); }, rest() { flags.hp = {}; save(); },
-    async camp() { flags.hp = {}; flags.camp = { place: place.id, x: me.x, y: me.y }; save(true); sound.chime(); await api.say(null, 'Everyone feels better. Your game is saved.'); },
+    async camp() { rested(); flags.hp = {}; flags.camp = { place: place.id, x: me.x, y: me.y }; save(true); sound.chime(); await api.say(null, 'Everyone feels better. Your game is saved.'); },
     /** A fight. ids is who's in it. o: { level, first, says, kneel, place, team, lose: true if losing is allowed } */
     async fight(ids, o = {}) {
       for (;;) {
-        if (real?.known(ids, flags)) { const r = await proper(ids, o); if (!r || r.won || o.lose || o.map) return r; continue; }
+        if (real?.known(ids, flags)) { const r = await proper(ids, o); if (!r || r.won || o.lose || o.map) return r; if (r.then === 'practise') await proper(['sprat', 'hog'], { lesson: true, practice: true, level: 1, hp: 1.15, bite: 0.7, team: ['tam', 'corvin'], place: 'field' }); if (r.then === 'leave') { await dim(1, 0.3); await goBack(); throw LEFT; } if (over) return null; continue; }
         const heroes = (o.team ?? party(flags)).slice(0, 5).map((id) => sheet(flags, id)); if (heroes.length > 4 && !o.team) heroes.length = 4; if (heroes.every((h) => h.hp <= 0)) heroes.forEach((h) => { h.hp = h.max; });
         sound.play(o.music ?? world.battleMusic); for (let i = 0; i < 3; i++) { fade = 0.7; await wait(0.06); fade = 0; await wait(0.06); } await dim(1, 0.2);
         const f = fight({ view: () => [W, H], ui, sound, calm: calm.matches, heroes, foes: ids.map((q) => (typeof q === 'string' ? foeSheet(q, o) : { ...foeSheet(q.id, o), ...q })), place: o.place ?? place.backdrop, first: o.first, food: flags.bag ?? {}, kneel: o.kneel ?? !!flags.crowned, worn: !!flags.crowned, says: o.says, say: async (who, ...l) => { ui.low = false; for (const x of l) await ui.say(who, x); } });
@@ -118,17 +118,23 @@ export async function play({ canvas, world, leave, from, demo }) {
     /** goods: [{ name, cost, text, take(a), have(f) }] */
     async shop(name, line, goods) { for (let at = 0; ;) { const list = goods.filter((q) => !q.have?.(flags)), i = await ui.menu(`${line}  You have ${flags.coins ?? 0} coins.`, [...list.map((q) => `${q.name}: ${q.cost}. ${q.text}`), 'That’s all, thank you'], Math.min(at, list.length)); if (i < 0 || i >= list.length) return; at = i; const q = list[i]; if ((flags.coins ?? 0) < q.cost) { await api.say(name, 'You’ll want a few more coins for that one, love.'); continue; } flags.coins -= q.cost; await q.take(api); sound.chime(); save(); } },
   };
+  /** Out of a scene that hasn't finished, because somebody's decided to come back to it later. `run` knows about it */
+  const LEFT = { left: true }; let came = null;
+  /** Ordinary enemies come back whenever you rest, so there's always somewhere to get stronger. The ones that matter to the story don't */
+  const rested = () => { if (real) for (const k of Object.keys(flags)) if (k.startsWith('won:') && flags[k] !== 'kept' && k !== 'won:cut2:big') delete flags[k]; };
+  /** To the last fire, or to where you came into this place if there hasn't been one */
+  async function goBack() { rested(); flags.hp = {}; const c = flags.camp; if (c) try { await prepare(c.place); } catch {} const to = c && built[c.place] ? { ...c, face: 'front' } : came; enter(to.place, to.x, to.y, to.face); await dim(0, 0.4); }
   /** A real battle: the whole game has them, and so far they go up to the end of Act 1 */
   async function proper(ids, o) {
     sound.play(real.music(o.music)); for (let i = 0; i < 3; i++) { fade = 0.7; await wait(0.06); fade = 0; await wait(0.06); } await dim(1, 0.2);
     const r = await real.battle({ ...o, ids, ui, sound, flags, view: () => [W, H], calm: calm.matches, px: () => px, place: o.place ?? place.backdrop, dim, scene: (f) => { scene = { draw: f.draw, stop: f.stop }; }, say: async (who, ...l) => { ui.low = false; for (const x of l) await ui.say(who, x); } }); if (!r) return null;
-    await dim(1, 0.3); scene = null; flags.kneels = (flags.kneels ?? 0) + r.kneel; fired = time; keys.clear(); if (!r.won) flags.hp = {}; save(); sound.play(tune ?? place.music);
-    if (!r.won && o.map) { const c = flags.camp && built[flags.camp.place] ? flags.camp : null; if (c) enter(c.place, c.x, c.y, 'front'); await dim(0, 0.4); await api.say(null, 'You wake up by the last fire. Somebody must have carried you. Nobody will say who.'); return r; }
+    await dim(1, 0.3); scene = null; flags.kneels = (flags.kneels ?? 0) + r.kneel; fired = time; keys.clear(); if (!r.won && !o.practice) flags.hp = {}; save(); sound.play(tune ?? place.music);
+    if (!r.won && o.map) { await goBack(); await api.say(null, 'You wake up by the last fire. Somebody must have carried you. Nobody will say who.'); return r; }
     await dim(0, 0.25); return r;
   }
   /** The story can raise your level as well as fighting can. When it has, say so */
   async function noticed() { const was = flags.shown, now = flags.level ?? 1; if (!real || scene || place.as || flags.act1) return; flags.shown = now; if (was && now > was) { flags.hp = {}; await real.grown(ui, sound, flags, real.here(flags), was, now); } }
-  async function run(fn) { if (busy) return; busy = acting = true; try { await fn(api); if (!over) await noticed(); } finally { busy = acting = false; keys.clear(); stick = null; if (!over) save(); } }
+  async function run(fn) { if (busy) return; busy = acting = true; try { await fn(api); if (!over) await noticed(); } catch (e) { if (e !== LEFT) throw e; } finally { busy = acting = false; keys.clear(); stick = null; if (!over) save(); } }
   const reach = () => { const [dx, dy] = TURN[me.face]; return [me.x + dx * 15, me.y - 3 + dy * 13]; };
   function target() {
     const [x, y] = reach(); let best = null, near = 17;
@@ -194,7 +200,7 @@ export async function play({ canvas, world, leave, from, demo }) {
   function chase(dt) {
     for (const p of foes) {
       if (p.when && !p.when(flags)) continue; const dx = me.x - p.x, dy = me.y - p.y, near = Math.hypot(dx, dy);
-      if (near < 15 && time - fired > 1.6 && p.touch) { if (!(p.pause > time)) run((a) => p.touch(a, p)); return; } if (near < 15 && time - fired > 1.6) { const facing = p.face === 'left' ? dx < 0 : dx > 0, first = p.asleep ? 'us' : !facing && Math.abs(dx) > 5 ? 'us' : undefined; run(async (a) => { p.pause = time + 3; const r = await a.fight(p.group ?? [p.kind], { first, map: true, level: typeof p.level === 'function' ? p.level(flags) : p.level, ...p.fight }); if (r?.won) { flags[`won:${place.id}:${p.id}`] = true; foes = foes.filter((q) => q !== p); await p.after?.(a); } else p.pause = time + 4; }); return; }
+      if (near < 15 && time - fired > 1.6 && p.touch) { if (!(p.pause > time)) run((a) => p.touch(a, p)); return; } if (near < 15 && time - fired > 1.6) { const facing = p.face === 'left' ? dx < 0 : dx > 0, first = p.asleep ? 'us' : !facing && Math.abs(dx) > 5 ? 'us' : undefined; run(async (a) => { p.pause = time + 3; const r = await a.fight(p.group ?? [p.kind], { first, map: true, level: typeof p.level === 'function' ? p.level(flags) : p.level, ...p.fight }); if (r?.won) { flags[`won:${place.id}:${p.id}`] = p.after ? 'kept' : true; foes = foes.filter((q) => q !== p); await p.after?.(a); } else p.pause = time + 4; }); return; }
       if (p.asleep || p.pause > time) { p.step = 0; continue; } const keen = near < (p.sees ?? 74) && time - fired > 2.5, goal = keen ? [me.x, me.y] : (p.goal ??= [p.home[0] + (Math.random() - 0.5) * 2 * (p.roam ?? 30), p.home[1] + (Math.random() - 0.5) * 1.4 * (p.roam ?? 30)]);
       if (keen && !p.keen) { p.hop = time; sound.blip(660, 0.05, 0.06); } p.keen = keen; const gx = goal[0] - p.x, gy = goal[1] - p.y, n = Math.hypot(gx, gy), speed = keen ? p.speed ?? 58 : 22;
       if (n < 3 || (Math.hypot(p.x - p.home[0], p.y - p.home[1]) > (p.far ?? 130) && keen)) { p.goal = p.keen ? [...p.home] : null; p.pause = time + 0.6 + Math.random() * 2; continue; }

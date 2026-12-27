@@ -48,7 +48,7 @@ const up = (f) => ['mo', 'co', 'ot', 'pi'].filter((k) => f[`b_${k}`]).length;
 async function raid(a) {
   a.level(1); a.f.bag ??= {}; a.f.bag.bun ??= 2; a.f.bag.pasty ??= 1; a.sound.sfx('step'); await a.wait(0.3); a.sound.sfx('step'); await a.say(null, 'Something rustles in the hedge. Then something bigger rustles behind it.'); await a.say('Mortimer', 'Hedge sprats. They’ve smelled the porridge.'); await a.say('Dame Ottoline', 'Then LET them, darling.'); await a.say('Mortimer', 'That’s our breakfast!'); const c = a.find('corvin'); if (c) { await a.walk(c, [a.me.x / TI + 1.4, a.me.y / TI + 0.4], 120); c.face = 'left'; }
   await a.say('Corvin', 'We’ll see them off! Come on, Tam. We’ve done this on a stage a hundred times.'); await a.say('Tam', 'On a stage, they’ve agreed to lose.'); const i = await a.ask('Corvin', 'Shall I show you how I do it?', ['Show me', 'I know how it goes']);
-  await a.fight(['sprat', 'hog'], { place: 'field', lesson: i === 0, level: 1, hp: i === 0 ? 1.15 : 0.8, bite: 0.7, says: { end: async (b) => { await b.say('Tam', 'We did it. Two of us, and nobody had agreed to fall over.'); await b.say('Corvin', 'As long as there’s two of us, we’ll be fine.'); } } });
+  await a.fight(['sprat', 'hog'], { place: 'field', stay: true, lesson: i === 0, level: 1, hp: i === 0 ? 1.15 : 0.8, bite: 0.7, says: { end: async (b) => { await b.say('Tam', 'We did it. Two of us, and nobody had agreed to fall over.'); await b.say('Corvin', 'As long as there’s two of us, we’ll be fine.'); } } });
   a.set('raided'); a.rest(); await a.wait(0.3); await a.say('Mortimer', 'They got most of it.'); await a.say('Dame Ottoline', 'Poor little things. They weren’t to know.');
 }
 async function onward(a) {
