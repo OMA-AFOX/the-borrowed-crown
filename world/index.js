@@ -78,7 +78,7 @@ export const DEMO = {
   async end(a) { a.hush(); try { localStorage.removeItem(this.save); } catch {} await a.wait(0.6); await a.card('That’s the end of the demo. Thank you for playing.', 'There’s a whole world after this, and it’s being made now. Come back and see where the road goes.'); },
 };
 export default {
-  start: FIRST, battleMusic: BATTLE, party: COMPANY,
+  start: FIRST, battleMusic: BATTLE, party: COMPANY, has: (id) => Object.hasOwn(WHERE, id),
   async load(id) { if (!WHERE[id]) throw new Error(`No such place: ${id}`); const area = (await WHERE[id]()).default; return () => { const p = area.places[id](); p.todo ??= area.todo; return p; }; },
   todo: (f, place) => place.todo?.(f) ?? [{ text: 'Carry on', done: false }],
 };

@@ -27,6 +27,8 @@
 3. The real battles (step 3 in the spec), then the dungeons, balanced one at a time.
 4. Still to add, whenever: seven of the nine side stories, the costumes' abilities, the last two small islands, the airship's upgrades, a true version of the Company Book.
 
+**Saving** (27 December 2026): the title screen has Your save, with a file, a link and a way back to the last game. Settings can save a file too. Starting again and Chapters keep the game you had. Every `flag` is let through as it is, so new flags need nothing adding. The demo's saves and the whole game's don't open in each other.
+
 **Things that depend on what the player did**
 
 - `margside`: Ottoline put the parasol down and listened, so Marguerite and her army turn up at Vell. If she didn't, they don't.

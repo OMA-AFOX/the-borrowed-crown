@@ -1,5 +1,6 @@
 // Walking about: the camera, the controls, bumping into things, doors, and talking to people.
 import { makeUI } from './ui.js';
+import { saves } from './saves.js';
 import { openMenu } from './menu.js';
 import { face as faceFrom } from '../art/faces.js';
 import * as sound from './sound.js';
@@ -129,7 +130,7 @@ export async function play({ canvas, world, leave, from, demo }) {
   async function book() {
     if (busy || scene) return; busy = true; sound.wake(); sound.blip(660, 0.05, 0.08); save();
     const child = typeof place.as === 'string' && place.as.split('-')[0], alone = place.as ? { id: child || 'tam', name: child ? CAST[child] && NAME[child] : 'The healer', text: child ? 'Nine years old' : 'Four hundred years ago' } : null;
-    const r = await openMenu({ ui, flags, sound, me, alone, place: place.title, todo: () => world.todo(flags, place), options: () => [{ name: `Always run: ${always ? 'on' : 'off'}`, go() { always = !always; try { localStorage.setItem('borrowed-crown-run', always ? 'on' : 'off'); } catch {} label(); } }, { name: `Music: ${sound.musicOn() ? 'on' : 'off'}`, go: () => sound.toggle(tune ?? place.music) }, { name: `Window: ${ui.colour}`, go: () => ui.nextColour() }] });
+    const r = await openMenu({ ui, flags, sound, me, alone, place: place.title, todo: () => world.todo(flags, place), options: () => [{ name: `Always run: ${always ? 'on' : 'off'}`, go() { always = !always; try { localStorage.setItem('borrowed-crown-run', always ? 'on' : 'off'); } catch {} label(); } }, { name: `Music: ${sound.musicOn() ? 'on' : 'off'}`, go: () => sound.toggle(tune ?? place.music) }, { name: `Window: ${ui.colour}`, go: () => ui.nextColour() }, { name: 'Save to a file', go: () => { save(); const keep = saves(demo), v = keep.read(); if (v) keep.give(v); } }] });
     busy = false; keys.clear(); held.clear(); if (r === 'quit') return quit(); save();
   }
 
