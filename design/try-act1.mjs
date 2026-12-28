@@ -5,8 +5,8 @@ const { fight } = await import('../battle/arena.js'), { company, foes, gains } =
 let seed = 5; const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296), bell = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.283 * rnd());
 const SKILL = { 'never presses': { sd: 9, off: 1, wise: 0.5 }, 'new to it': { sd: 0.13, off: 0.15, wise: 0.4 }, average: { sd: 0.075, off: 0.06, wise: 0.7 }, good: { sd: 0.045, off: 0.02, wise: 0.9 } };
 const HOW = { 'fights everything': () => true, 'skips a third': (q) => q.must || rnd() < 0.66, 'dodges most': (q) => q.must || (q.tight && rnd() < 0.5), 'only the forced fights': (q) => q.must };
-// `nofree` leaves out the levels the story gives you, to see what they're worth
-const FREE = !process.argv.includes('nofree');
+// The story used to give levels away. `free` puts them back, to compare
+const FREE = process.argv.includes('free');
 /** Picks from the menus the way a person might */
 function brain(p, uses) {
   let plan = null;
