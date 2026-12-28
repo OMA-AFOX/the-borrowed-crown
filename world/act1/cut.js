@@ -167,5 +167,5 @@ async function asleep(a, me) {
   await a.say(null, 'He’s fast asleep in the sun, with his beak open. He’s still got the crown on. It’s slipped down over one eye.'); await a.say('Tam', '(That can’t be comfortable.)'); const i = await a.ask('Tam', '(I could lift it off him. He wouldn’t even wake up.)', ['Reach for the crown', 'Let him sleep']); if (i === 0) { a.me.face = 'front'; await a.wait(1); await a.say(null, 'You reach out. The crown’s warm. … It must be the sun.'); a.sound.play(CROWN); await a.wait(1.4); await a.say('Corvin', 'Mm? Tam? Are we there?'); await a.say('Tam', 'Not yet. Go back to sleep.'); a.sound.play(RIVER); await a.wait(0.8); await a.say('Tam', '(He looks so happy. I’ll do it later.)'); } else await a.say('Tam', '(He looks so happy. I’ll do it later.)');
   a.set('act1'); await a.wait(0.6); await a.cam(36, 14, 4); await a.fadeOut(2); await a.card('Act 1: The Company', 'It was the best week of my life.', 'I thought there’d be more of them.'); await onward(a);
 }
-async function onward(a) { a.level(7); await a.go('osier', 11, 37, 'back', 0.6); }
+async function onward(a) { await a.go('osier', 11, 37, 'back', 0.6); }
 export default { places: { cut1, cutdark, cut2, cutfloor, rivermorning } };
